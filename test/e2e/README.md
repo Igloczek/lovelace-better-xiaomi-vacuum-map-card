@@ -161,6 +161,7 @@ The manual steps below do the same thing and remain useful for a single step; th
 
 ```sh
 npm run build
+export XVMC_CONTAINER_USER="$(id -u):$(id -g)"   # rootful Docker only; see below
 docker compose -f test/e2e/compose.yaml up -d      # Home Assistant 2026.11.0 on $E2E_HA_PORT
 node test/e2e/setup.cjs                            # onboarding + storage dashboards
 node test/e2e/connect-github.cjs --restart         # Marketplace GitHub token (GITHUB_TOKEN or gh auth)
@@ -169,6 +170,23 @@ node test/e2e/install-local-build.cjs              # put this checkout's build i
 node test/e2e/fetch-upstream.cjs                   # pinned upstream release for the side-by-side spec
 npm run test:e2e
 ```
+
+### Who owns the files Home Assistant writes
+
+The container bind-mounts `ha/config` and `artifacts`, and Home Assistant writes `.storage`, `www`
+and logs there. On **rootful Docker** a container running as root leaves them root-owned, and the
+host-side steps (`setup.cjs`, `connect-github.cjs`, the reset) failed with `EACCES`. The scripts
+therefore run the container as your `uid:gid` there (`support/container-user.cjs`, exported to
+compose as `XVMC_CONTAINER_USER`); the image's s6-overlay init supports a non-root user. On
+**rootless Docker** container root already is you on the host, so it stays `0:0`; Docker Desktop
+writes shared files as you either way. Set `XVMC_CONTAINER_USER` to override the choice. The scripts
+also create `artifacts` and `ha/config/www` before the container starts, so the daemon never creates
+a missing mount source as root and `/local` is served from the first start.
+
+A bare `docker compose -f test/e2e/compose.yaml up -d` runs as root unless you export
+`XVMC_CONTAINER_USER="$(id -u):$(id -g)"`, so prefer the scripts. If a checkout still holds
+root-owned state from an older run, `test:e2e:fresh` hands it back once through the container
+before its reset.
 
 Screenshots are written to `test/e2e/artifacts/` (gitignored); attach the relevant ones to a pull
 request or release when a behaviour changes.
