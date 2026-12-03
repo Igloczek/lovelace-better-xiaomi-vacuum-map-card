@@ -7,8 +7,8 @@
 - The map refresh control no longer asks you to enable the map extractor's "Force map update"
   button first. Administrators no longer see a dimmed set-up control: the refresh icon appears
   next to the lock whenever that button is there, and nothing is shown when it is not. Better
-  Xiaomi Cloud Map Extractor `<EXTRACTOR_VERSION>` and later enable the button by default, also on
-  existing installs.
+  Xiaomi Cloud Map Extractor `v1.0.11` and later enable the button by default and no longer hide
+  it, also on existing installs.
 
 ## 1.18.0
 

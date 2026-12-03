@@ -362,7 +362,7 @@ With [Xiaomi Cloud Map Extractor](https://github.com/PiotrMachowski/Home-Assista
 or [Better Xiaomi Cloud Map Extractor](https://github.com/Igloczek/better-xiaomi-cloud-map-extractor),
 the card finds the extractor's **Force map update** button on the map camera's device and presses it;
 no configuration is needed. This requires Better Xiaomi Cloud Map Extractor with its **Force map
-update** button, enabled by default from version `<EXTRACTOR_VERSION>`. When that button entity is
+update** button, enabled by default from version `v1.0.11`. When that button entity is
 not there (an older extractor, or you disabled the entity on purpose), the card shows no control.
 While the extractor reloads, the control is greyed.
 
