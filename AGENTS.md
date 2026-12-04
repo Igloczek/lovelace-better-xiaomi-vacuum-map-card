@@ -89,6 +89,15 @@ Agents post on GitHub through the maintainer's account, so readers must be able 
 - A user's Home Assistant is for reproducing and verifying: read state, render templates, and drive the dashboard the way a user would. Installing a released card version to verify it is fine. Ask before changing the user's dashboard card configuration, and do not use it to work around a card bug.
 - When a vacuum or integration cannot do what a feature needs (for example it ignores the room order), say so, and solve it in the card for all affected platforms or document the limitation; do not ship a per-installation workaround as the fix.
 
+## Verification
+
+`scripts/verify` is the one entrypoint for local checks, and the Build workflow runs the same command, so add a new CI check to the script, not to `build.yml`.
+
+- `scripts/verify` (or `--full`): format check, documentation links, `npx tsc --noEmit`, `npm test` (all Vitest files, including the map-scale check) and `npm run build` (type-aware oxlint, bundle, version stamp), run in parallel; logs are printed only for a failing step. Add `--with-visual` for the Playwright visual suite (`--ignore-snapshots` on the host; `VERIFY_VISUAL_SNAPSHOTS=1` in the CI image) and `--with-e2e` for `npm run test:e2e:fresh`.
+- `scripts/verify --changed`: format, lint, type check and `vitest run --changed origin/master` (`VERIFY_BASE` overrides the ref). Use it while iterating and run the full mode once on the final head.
+- Vitest is the critical path (about 50 s of a full run on the shared VM; everything else finishes in under 6 s alongside it). `--changed` only saves time for leaf modules: anything the card element imports, which is most of `src/`, re-runs nearly every test file. The slowest file is `test/regressions/platform-defaults.test.ts` (about 30 s alone: it mounts every platform template four times).
+- On Linux the script puts `TMPDIR` on `/dev/shm` and removes it on exit, and unsets `DISPLAY`.
+
 ## Local checks
 
 - Run `npm test` (Vitest with a happy-dom harness) for unit and DOM tests, and `npm run test:e2e:fresh` for the real-Home-Assistant suite (see `test/e2e/README.md`). The fresh runner resets the gitignored HA state, recreates the instance and runs the whole documented sequence; `npm run test:e2e` alone targets an already prepared instance and re-authenticates a stale saved token (or fails fast with the reset command). Give parallel worktrees their own `E2E_CONTAINER`, `E2E_HA_PORT` and `COMPOSE_PROJECT_NAME`; a custom port (or container) derives its own container and compose project, so scripts never touch another checkout's instance (see the isolation table in `test/e2e/README.md`).
