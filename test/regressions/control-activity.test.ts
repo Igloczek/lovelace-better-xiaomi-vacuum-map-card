@@ -292,10 +292,17 @@ describe("an icon says it is working and that it worked", () => {
         await tap(card, icon(card));
         await wait(card, ACTIVITY_NO_ANSWER_MS + 50);
         expect(icon(card).classList.contains("activity-busy")).toBe(false);
-        // Named on screen: the control is free again, so the words say which tap is still out.
-        expect(text(bubble(card)?.querySelector(".feedback-title"))).toBe("Start: still waiting for Home Assistant");
-        expect(bubble(card)!.classList.contains("feedback-tone-neutral")).toBe(true);
-        expect(bubble(card)!.querySelector(".feedback-trailing")).toBeNull();
+        // Named on screen: the control is free again, so the words say which tap is still out. It
+        // may stay a while, so it is a line in the card's flow right under the icons' row, never a
+        // bubble over the rows around it.
+        expect(bubble(card)).toBeNull();
+        const line = query(card, ".inline-feedback");
+        expect(text(line?.querySelector(".feedback-title"))).toBe("Start: still waiting for Home Assistant");
+        expect(line!.closest(".inline-feedback-row")!.previousElementSibling?.tagName).toBe(
+            "BETTER-XVMC-ICONS-WRAPPER",
+        );
+        expect(line!.classList.contains("feedback-tone-neutral")).toBe(true);
+        expect(line!.querySelector(".feedback-trailing")).toBeNull();
         expect(icon(card).classList.contains("feedback-failure")).toBe(false);
         expect(spoken(card)).toBe("Start: still waiting for Home Assistant");
 
@@ -321,7 +328,9 @@ describe("an icon says it is working and that it worked", () => {
         const { card } = await mount({ icons: [PREPARE] as never }, { slow: true });
         await tap(card, icon(card));
         await wait(card, ACTIVITY_NO_ANSWER_MS + 50);
-        expect(text(bubble(card)?.querySelector(".feedback-title"))).toBe("Prepare: still running in Home Assistant");
+        expect(text(query(card, ".inline-feedback")?.querySelector(".feedback-title"))).toBe(
+            "Prepare: still running in Home Assistant",
+        );
         expect(spoken(card)).toBe("Prepare: still running in Home Assistant");
     });
 
@@ -461,6 +470,20 @@ describe("a dropdown icon shows the value that was chosen, never a check", () =>
 
 describe("a tile says it is working and that it worked", () => {
     const tile = (card: CardHandle): HTMLElement => query(card, "better-xvmc-tile")!;
+    it("says it is still waiting in a line under the tiles' row, not over the controls", async () => {
+        const { card } = await mount({ tiles: [FILTER_TILE] as never }, { slow: true });
+        await tap(card, query(card, "better-xvmc-tile > div")!);
+        await wait(card, ACTIVITY_NO_ANSWER_MS + 50);
+        expect(bubble(card)).toBeNull();
+        const line = query(card, ".inline-feedback");
+        expect(text(line?.querySelector(".feedback-title"))).toMatch(
+            /: still (waiting for|running in) Home Assistant$/,
+        );
+        expect(line!.closest(".inline-feedback-row")!.previousElementSibling?.tagName).toBe(
+            "BETTER-XVMC-TILES-WRAPPER",
+        );
+    });
+
     it("spins in its icon's place past 300 ms and rings in the success colour with a check", async () => {
         const { card, pending } = await mount({ tiles: [FILTER_TILE] as never }, { slow: true });
         await tap(card, query(card, "better-xvmc-tile > div")!);

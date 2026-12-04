@@ -197,7 +197,7 @@ export function anchoredControlKey(card: XiaomiVacuumMapCard): string | undefine
 export function renderFloatingFeedback(card: XiaomiVacuumMapCard): TemplateResult {
     const place = card.actionFeedbackPlace;
     const message = card.actionFeedback.message;
-    const floating = hasWords(message) && !!place && floats(place);
+    const floating = hasWords(message) && !!place && floats(place) && !message.inline;
     if (!floating) return html`<div class="floating-feedback-layer"></div>`;
     const expanded = card.actionFeedback.expanded;
     const run = place.kind === "run";
@@ -219,6 +219,30 @@ export function renderFloatingFeedback(card: XiaomiVacuumMapCard): TemplateResul
             @pointerleave="${(e: PointerEvent) => card.actionFeedback.pointerLeave(e)}">
             ${run ? nothing : html`<span class="feedback-arrow"></span>`}
             ${renderFeedbackContent(message, message.icon, expanded)}
+        </div>
+    </div>`;
+}
+
+/**
+ * A message that does not float (`FeedbackMessage.inline`), as a line in the card's flow right under
+ * the row of `controls` (the icons or the tiles) when its control is one of them: it pushes the rows
+ * below down instead of covering them, wherever the row is, and goes with the message.
+ */
+export function renderInlineFeedback(
+    card: XiaomiVacuumMapCard,
+    controls: readonly ActionableObjectConfig[] | undefined,
+): TemplateResult | typeof nothing {
+    const place = card.actionFeedbackPlace;
+    const message = card.actionFeedback.message;
+    if (!hasWords(message) || !message.inline || place?.kind !== "control") return nothing;
+    if (!controls?.some(control => feedbackKey(control) === place.key)) return nothing;
+    return html`<div class="inline-feedback-row">
+        <div
+            class="inline-feedback feedback-hit clickable ${feedbackClasses(message, card.actionFeedback.expanded)}"
+            style="${feedbackColours(card.shadowRoot?.querySelector("ha-card"), message.tone, CONTROL_SURFACE)}"
+            aria-hidden="true"
+            @click="${() => card.actionFeedback.activate()}">
+            ${renderFeedbackContent(message, message.icon, card.actionFeedback.expanded)}
         </div>
     </div>`;
 }
@@ -484,7 +508,9 @@ export function dismissOnEscape(card: XiaomiVacuumMapCard, event: KeyboardEvent)
  */
 export function dismissFloatingOnScroll(card: XiaomiVacuumMapCard, event: Event): void {
     const place = card.actionFeedbackPlace;
-    if (!place || !floats(place) || !hasWords(card.actionFeedback.message)) return;
+    const message = card.actionFeedback.message;
+    // A line in the card's flow scrolls with its row: a scroll cannot leave it misplaced.
+    if (!place || !floats(place) || !hasWords(message) || message.inline) return;
     if (isInsideMessage(event)) return;
     card.actionFeedback.dismiss();
 }
@@ -498,6 +524,7 @@ function isInsideMessage(event: Event): boolean {
  * after the card) are drawn, and keeps it placed while the card is resized.
  */
 export function scheduleFloatingFeedback(card: XiaomiVacuumMapCard): void {
+    revealInlineFeedback(card);
     const haCard = card.shadowRoot?.querySelector("ha-card");
     if (!haCard || !card.shadowRoot?.querySelector(".floating-feedback")) {
         card.floatingFeedbackObserver?.disconnect();
@@ -509,4 +536,26 @@ export function scheduleFloatingFeedback(card: XiaomiVacuumMapCard): void {
         card.floatingFeedbackObserver = new ResizeObserver(() => positionFloatingFeedback(card));
         card.floatingFeedbackObserver.observe(haCard);
     }
+}
+
+/** The inline messages already brought into view, so a later render never fights the user's scroll. */
+const revealed = new WeakSet<FeedbackMessage>();
+
+/**
+ * Brings a new inline message into view once, inside the horizontal layout's scrolling controls
+ * column only (never the page): there its row can sit at the column's bottom edge, and the line
+ * under it below the fold.
+ */
+function revealInlineFeedback(card: XiaomiVacuumMapCard): void {
+    const message = card.actionFeedback.message;
+    if (!message?.inline || revealed.has(message)) return;
+    const line = card.shadowRoot?.querySelector<HTMLElement>(".inline-feedback");
+    if (!line) return;
+    revealed.add(message);
+    requestAnimationFrame(() => {
+        const column = line.closest<HTMLElement>(".controls-wrapper");
+        if (!column || column.scrollHeight <= column.clientHeight) return;
+        const below = line.getBoundingClientRect().bottom + FLOAT_MARGIN - column.getBoundingClientRect().bottom;
+        if (below > 0) column.scrollTop += below;
+    });
 }

@@ -1,4 +1,5 @@
 import { forwardHaptic } from "custom-card-helpers";
+import { computeEntityName } from "../entity-name";
 
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { ACTION_REFUSAL_MS, dismissFeedbackAt, feedbackAt, FeedbackPlace, showActionFeedback } from "./action-feedback";
@@ -191,6 +192,7 @@ function stillWaiting(card: XiaomiVacuumMapCard, activity: Activity): void {
         icon: "mdi:timer-sand",
         title: named(card, activity.name, what),
         duration: ACTION_REFUSAL_MS,
+        inline: true,
     });
     publish(card);
 }
@@ -360,7 +362,8 @@ export function unavailableTitle(card: XiaomiVacuumMapCard, entityId: string): s
     if (!state) {
         return card._localize(["feedback.not_found_unchanged", "{0}", entityId]);
     }
-    const name = state.attributes?.friendly_name || entityId;
+    // Named as the card's tiles name an entity (Home Assistant's own entity name where it has one).
+    const name = computeEntityName(card.hass, state) || entityId;
     return card._localize(["feedback.unavailable_unchanged", "{0}", name] as [string, string, string]);
 }
 

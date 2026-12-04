@@ -146,6 +146,7 @@ import {
     activateFeedbackAt,
     renderActionFeedbackStatus,
     renderFloatingFeedback,
+    renderInlineFeedback,
     renderMapFeedback,
     scheduleFloatingFeedback,
 } from "./card/action-feedback";
@@ -806,6 +807,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                         .isInEditor=${this.isInEditor}
                         .onAction=${(c: ActionableObjectConfig, action?: string) => createActionWithConfigHandler(this, c, action)}>
                     </better-xvmc-icons-wrapper>
+                    ${renderInlineFeedback(this, icons?.flat())}
                     <better-xvmc-tiles-wrapper
                         .failedKey=${failedControlKey(this)}
                         .anchorKey=${anchoredControlKey(this)}
@@ -816,6 +818,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                         .onAction=${(c: ActionableObjectConfig, action?: string) => createActionWithConfigHandler(this, c, action)}
                         .internalVariables=${this.internalVariables}>
                     </better-xvmc-tiles-wrapper>
+                    ${renderInlineFeedback(this, tiles)}
                 </div>`,
         );
         // The wrapper exists only for the horizontal arrangement. With no controls there is nothing

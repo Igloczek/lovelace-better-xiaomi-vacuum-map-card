@@ -111,7 +111,11 @@ preset's name and arrows), painted where it is laid out; a busy icon is filled w
 colours, a tile's ring stands out from the card at 3:1 busy and done, the preset's name is tinted, a
 glyph on the card reaches 3:1, and a success fill keeps its white check at 3:1. A `run_immediately`
 tap's "Sending…" and "Sent" and a `state_entity` toggle's spinner are drawn in the map's pill, inside
-the map and clear of the zoom group and the lock.
+the map and clear of the zoom group and the lock. A call still out at 15 s says so by its control's
+name in a line under the control's row: at every variant above, with the icons' row last and for a
+tile, the line lies inside the card (and in view in the horizontal layout's scrolling column),
+overlaps no icon, menu trigger, tile, the mode's row, the preset's row or the map, and is painted
+where it is laid out.
 
 `default-zone.spec.ts` also runs in Chromium and WebKit, with no baselines. For `MANUAL_RECTANGLE` and
 `MANUAL_ROTATABLE_RECTANGLE`, at rotation 0 and 90, the zone mode opens with one zone inside the map

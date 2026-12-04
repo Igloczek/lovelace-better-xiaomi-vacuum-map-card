@@ -279,15 +279,16 @@ test.describe("the card says what came of an action, on the card", () => {
                 .poll(iconState, { timeout: 1500, intervals: [50] })
                 .toEqual({ busy: true, success: false, glyph: "mdi:loading", ariaBusy: "true" });
             expect(await cardMessage(target)).toBeUndefined();
-            // The icon itself changes, not only its glyph: it is filled like the run button.
-            const fills = await target.evaluate((element: any, sel: string) => {
-                const root = element.shadowRoot;
-                return {
-                    icon: getComputedStyle(root.querySelector(sel)).backgroundColor,
-                    run: getComputedStyle(root.querySelector(".map-actions-item.main")).backgroundColor,
-                };
-            }, icon);
-            expect(fills.icon).toBe(fills.run);
+            // The icon itself changes, not only its glyph: it is filled like the run button (once
+            // its colour transition has run).
+            const fills = () =>
+                target.evaluate((element: any, sel: string) => {
+                    const root = element.shadowRoot;
+                    const icon = getComputedStyle(root.querySelector(sel)).backgroundColor;
+                    const run = getComputedStyle(root.querySelector(".map-actions-item.main")).backgroundColor;
+                    return icon === run;
+                }, icon);
+            await expect.poll(fills, { timeout: 1500 }).toBe(true);
             await expectPaintedInPlace(page, target, `${icon} ha-icon`, "the spinner");
             await shot(page, `card-feedback-icon-busy-390-${browserName}`);
 
@@ -307,9 +308,16 @@ test.describe("the card says what came of an action, on the card", () => {
             await configure({ answer_seconds: 0, available: false });
             await expect.poll(() => shownState(page)).toBe("unavailable");
             await clickCentre(page, (await boxOf(target, icon))!);
+            // Named as Home Assistant's own UI names the entity (its friendly_name here repeats the
+            // device's name).
+            const name = await page.evaluate(entity => {
+                const hass = (document.querySelector("home-assistant") as any).hass;
+                return hass.formatEntityName(hass.states[entity], undefined);
+            }, VACUUM);
+            expect(name).toBe("Fake Vacuum");
             await expect
                 .poll(() => cardMessage(target))
-                .toMatchObject({ place: "control", title: "Fake Vacuum unavailable, nothing changed" });
+                .toMatchObject({ place: "control", title: `${name} unavailable, nothing changed` });
             expect((await iconState()).success).toBe(false);
             await shot(page, `card-feedback-icon-unchanged-390-${browserName}`);
         } finally {

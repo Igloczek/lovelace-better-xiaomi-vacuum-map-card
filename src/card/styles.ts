@@ -90,6 +90,22 @@ const actionFeedbackStyles = css`
         bottom: -5px;
     }
 
+    /* A message that may stay long ("still waiting") is a line in the card's flow under its
+       control's row: it moves the rows below down rather than covering them. */
+    .inline-feedback-row {
+        display: flex;
+        justify-content: center;
+        padding: 0 8px 8px;
+    }
+
+    .inline-feedback.feedback-control {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        border-radius: 18px;
+        background-color: var(--map-card-internal-secondary-color);
+    }
+
     /* A tap on the map answers in the map's bottom-left corner, clear of the zoom group (three
        36 px controls and their margins) on the right; it grows upward when its words wrap. */
     .map-feedback {

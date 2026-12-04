@@ -30,6 +30,12 @@ export interface FeedbackMessage {
     /** What a screen reader hears, when it is more than the words ("Start: still waiting…"). */
     spoken?: string;
     /**
+     * Shown in the card's flow, as a line under its control's row, instead of floating over the
+     * rows around it: for a message that may stay while Home Assistant keeps the call, which must
+     * cover no other control (`control-activity.ts`, "still waiting").
+     */
+    inline?: boolean;
+    /**
      * How long this message stays, in ms, in place of the control's duration for its tone: a
      * refusal that carries no reason needs less time than a failure with one, and an icon-only
      * success less still.

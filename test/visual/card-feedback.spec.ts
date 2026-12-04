@@ -916,3 +916,80 @@ async function expectMapPill(page: Page, label: string): Promise<void> {
     if (lock) expect(overlaps(pill, lock), `${label}: clear of the lock`).toBe(false);
     await expectPaintedInPlace(page, ".map-activity", label);
 }
+
+/*
+ * A call still out at 15 s frees its control and says so by its name. That message may stay while
+ * Home Assistant keeps the call, so it must cover nothing: it is a line in the card's flow under its
+ * control's row, which moves the rows below down. Proven at every variant, with the icons' row last
+ * (no tiles below it) and for a tile: the line lies inside the card and overlaps no control, no
+ * title, not the mode's row, the preset's row or the map, and it is painted where it is laid out.
+ */
+const STILL_WAITING_VARIANTS: ActivityVariant[] = [
+    ...ACTIVITY_VARIANTS,
+    { name: "390 px with the icons' row last", width: 390, options: { tiles: [] } },
+];
+
+/** Every control and title the line must leave uncovered. */
+const CONTROLS = [
+    ".single-icon",
+    ".icon-menu-fan .dropdown-menu-button-button",
+    "better-xvmc-tile",
+    ".map-controls .dropdown-menu-button",
+    ".map-controls .map-actions-item",
+    ".preset-label-wrapper",
+    ".preset-selector-icon-wrapper",
+    ".map-wrapper",
+];
+
+async function expectStillWaitingClear(page: Page, label: string): Promise<void> {
+    await expect
+        .poll(() => boxOf(page, ".inline-feedback"), { timeout: 20_000, message: `${label}: the line is drawn` })
+        .not.toBeNull();
+    await page.waitForTimeout(300);
+    const line = (await boxOf(page, ".inline-feedback"))!;
+    const card = (await boxOf(page, "ha-card"))!;
+    expect(inside(line, card), `${label}: inside the card`).toBe(true);
+    // The horizontal layout's controls column scrolls: the line is brought into its visible part.
+    const column = await boxOf(page, ".layout-content.horizontal > .controls-column > .controls-wrapper");
+    if (column) expect(inside(line, column), `${label}: in view in the controls column`).toBe(true);
+    expect(await boxOf(page, ".floating-feedback"), `${label}: nothing floats`).toBeNull();
+    const title = await page
+        .locator(CARD)
+        .evaluate(
+            (element: Element) => element.shadowRoot!.querySelector(".inline-feedback .feedback-title")?.textContent,
+        );
+    expect(title, `${label}: named`).toMatch(/^.+: still (waiting for|running in) Home Assistant$/);
+    for (const selector of CONTROLS) {
+        for (const box of await boxesOf(page, selector)) {
+            if (box.width === 0 || box.height === 0) continue;
+            expect(overlaps(line, box), `${label}: ${selector} stays uncovered`).toBe(false);
+        }
+    }
+    await expectPaintedInPlace(page, ".inline-feedback", label);
+}
+
+test.describe("a call still out at 15 s", () => {
+    for (const variant of STILL_WAITING_VARIANTS) {
+        test(`says so in a line that covers no control at ${variant.name}`, async ({ page }) => {
+            test.setTimeout(60_000);
+            await mountActivity(page, variant);
+            await page.locator(CARD).evaluate((card: Element) => {
+                const icon = card.shadowRoot!.querySelector(".single-icon")!;
+                icon.scrollIntoView({ block: "nearest" });
+                icon.dispatchEvent(new CustomEvent("action", { detail: { action: "tap" } }));
+            });
+            await expectStillWaitingClear(page, `icon at ${variant.name}`);
+        });
+    }
+
+    test("says so for a tile in a line under the tiles that covers no control", async ({ page }) => {
+        test.setTimeout(60_000);
+        await mountActivity(page, { name: "390 px", width: 390 });
+        await page.locator(CARD).evaluate((card: Element) => {
+            card.shadowRoot!.querySelector(".tile-filter-wrapper > div")!.dispatchEvent(
+                new CustomEvent("action", { detail: { action: "tap" } }),
+            );
+        });
+        await expectStillWaitingClear(page, "tile at 390 px");
+    });
+});
