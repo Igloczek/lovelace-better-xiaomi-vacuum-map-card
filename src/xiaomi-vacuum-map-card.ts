@@ -133,11 +133,13 @@ import {
 } from "./card/area-mapping";
 import { entityNamesChanged, refreshGeneratedIconsAndTiles, rememberRegistrySnapshot } from "./card/registry";
 import { handleServiceCallGet } from "./card/run";
+import { activityAt, activityStyle, resetActivities, type Activity, type ActivityState } from "./card/control-activity";
 import {
     createActionFeedback,
     dismissFloatingOnScroll,
     dismissOnEscape,
     failedControlKey,
+    anchoredControlKey,
     FeedbackPlace,
     lightDismiss,
     PRESET_PLACE,
@@ -252,6 +254,14 @@ export class XiaomiVacuumMapCard extends LitElement {
     readonly actionFeedback = createActionFeedback(this);
     /** Where `actionFeedback`'s message is shown. */
     actionFeedbackPlace?: FeedbackPlace;
+    /** Each control's call that is out or just answered (`control-activity.ts`), by its key. */
+    readonly activities = new Map<string, Activity>();
+    /** What each control shows of its activity, a new object on every change so the controls render. */
+    activityStates: Readonly<Record<string, ActivityState>> = {};
+    /** A control's activity in the live region, when no message with words is shown. */
+    activityAnnouncement = "";
+    /** When the card was last used (a pointerdown), for a late answer (`control-activity.ts`). */
+    lastInteraction = 0;
     /** The selection a run's refusal or failure was about (`selectionChangedFeedback`). */
     runFeedbackSelection?: string;
     /** Re-places a floating message when the card is resized while it shows. */
@@ -495,6 +505,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         // Its timer would outlive the card; a re-attached card starts with the control at rest.
         this.mapRefreshFeedback.reset();
         this.actionFeedback.reset();
+        resetActivities(this);
         this.floatingFeedbackObserver?.disconnect();
         this.floatingFeedbackObserver = undefined;
         this.mapResizeObserver?.disconnect();
@@ -789,12 +800,16 @@ export class XiaomiVacuumMapCard extends LitElement {
                     )}
                     <better-xvmc-icons-wrapper
                         .failedKey=${failedControlKey(this)}
+                        .anchorKey=${anchoredControlKey(this)}
+                        .activities=${this.activityStates}
                         .icons=${icons}
                         .isInEditor=${this.isInEditor}
                         .onAction=${(c: ActionableObjectConfig, action?: string) => createActionWithConfigHandler(this, c, action)}>
                     </better-xvmc-icons-wrapper>
                     <better-xvmc-tiles-wrapper
                         .failedKey=${failedControlKey(this)}
+                        .anchorKey=${anchoredControlKey(this)}
+                        .activities=${this.activityStates}
                         .hass=${this.hass}
                         .tiles=${tiles}
                         .isInEditor=${this.isInEditor}
@@ -821,7 +836,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                 class=${this._getCardLayout() === "horizontal" ? "layout-horizontal" : nothing}
                 style="--map-scale: ${this.mapScale}; --real-scale: ${this.realScale}; --map-rotation: ${
                     this.mapRotation
-                }deg;"
+                }deg;${activityStyle(this)}"
                 @pointerdown=${{ handleEvent: (e: Event) => lightDismiss(this, e), capture: true }}
                 @keydown=${(e: KeyboardEvent) => dismissOnEscape(this, e)}
                 @scroll=${{ handleEvent: (e: Event) => dismissFloatingOnScroll(this, e), capture: true }}>
@@ -831,6 +846,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                 )}
                 <better-xvmc-preset-selector
                     .activationFailed=${failedControlKey(this) === (PRESET_PLACE as { key: string }).key}
+                    .activity=${activityAt(this, PRESET_PLACE)}
                     .availablePresets=${availablePresets}
                     .availablePresetIndex=${availablePresetIndex}
                     .openPreviousPreset=${(): void => openPreviousPreset(this)}
