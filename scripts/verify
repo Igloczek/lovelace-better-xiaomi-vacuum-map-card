@@ -20,13 +20,18 @@
 
 set -uo pipefail
 
-mode=full
+mode=
 with_visual=0
 with_e2e=0
 for arg in "$@"; do
     case "$arg" in
-        --full) mode=full ;;
-        --changed) mode=changed ;;
+        --full | --changed)
+            if [ -n "$mode" ] && [ "$mode" != "${arg#--}" ]; then
+                echo "scripts/verify: --full and --changed are mutually exclusive" >&2
+                exit 2
+            fi
+            mode="${arg#--}"
+            ;;
         --with-visual) with_visual=1 ;;
         --with-e2e) with_e2e=1 ;;
         -h | --help)
@@ -39,6 +44,7 @@ for arg in "$@"; do
             ;;
     esac
 done
+mode="${mode:-full}"
 if [ "$mode" = changed ] && [ $((with_visual + with_e2e)) -gt 0 ]; then
     echo "scripts/verify: --with-visual and --with-e2e need the full checks; drop --changed" >&2
     exit 2
@@ -63,20 +69,38 @@ pids=()
 # Each step runs in its own process group (set -m below), so an interrupted run stops the whole
 # npm -> vitest -> worker tree, not only the subshell.
 cleanup() {
+    local pid tries
     for pid in "${pids[@]:-}"; do
         [ -n "$pid" ] && kill -TERM -- "-$pid" 2>/dev/null
     done
-    rm -rf "$TMPDIR"
+    # Let the stopped steps exit before removing their temp files (node writes its compile cache
+    # there until it dies), then force any straggler after about two seconds.
+    for pid in "${pids[@]:-}"; do
+        [ -n "$pid" ] || continue
+        tries=0
+        while kill -0 -- "-$pid" 2>/dev/null && [ $tries -lt 20 ]; do
+            sleep 0.1
+            tries=$((tries + 1))
+        done
+        kill -KILL -- "-$pid" 2>/dev/null
+    done
+    rm -rf "$TMPDIR" 2>/dev/null || { sleep 0.5; rm -rf "$TMPDIR"; }
 }
 trap cleanup EXIT
-trap 'exit 130' INT TERM
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 if [ ! -x node_modules/.bin/vitest ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
     echo "==> npm ci (dependencies missing or stale)"
     npm ci --no-audit --no-fund || exit 1
 fi
 
-now_ms() { date +%s%3N; }
+# Milliseconds since the epoch; BSD/macOS date has no %N, so fall back to whole seconds there.
+if [ "$(date +%N)" != N ] && [ "$(date +%N)" != %N ]; then
+    now_ms() { date +%s%3N; }
+else
+    now_ms() { echo $(($(date +%s) * 1000)); }
+fi
 
 names=()
 starts=()
@@ -151,6 +175,9 @@ if [ "$mode" = changed ]; then
     # --passWithNoTests: a change that touches no tested module is not a failure.
     start vitest npx vitest run --changed "$base" --passWithNoTests
     wait_all || status=1
+    if grep -qE "No (affected test|test|changed) files found" "$logs/vitest.log" 2>/dev/null; then
+        echo "  note: no test file is affected by the changes since $base; no tests ran"
+    fi
 else
     echo "==> full verification (matches .github/workflows/build.yml)"
     start format npm run --silent format:check
