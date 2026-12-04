@@ -16,11 +16,11 @@ export default defineConfig({
         forceRerunTriggers: [
             "**/package.json",
             "**/{vitest,vite}.config.*",
-            "test/fixtures/**",
-            "test/e2e/support/*.cjs",
-            "src/localize/languages/**",
-            "src/model/generators/platform_templates/**",
-            ".agents/skills/report-problem/**",
+            "**/test/fixtures/**",
+            "**/test/e2e/support/*.cjs",
+            "**/src/localize/languages/**",
+            "**/src/model/generators/platform_templates/**",
+            "**/.agents/skills/report-problem/**",
         ],
     },
 });
