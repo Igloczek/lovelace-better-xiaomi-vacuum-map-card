@@ -225,6 +225,16 @@ const BACKGROUND_TOLERANCE = 24;
 const MIN_SATURATION = 24;
 const MIN_BRIGHTNESS = 55;
 
+/**
+ * A pastel fill is a room colour too: a light tint, every channel at least `PASTEL_MIN_CHANNEL`,
+ * with a spread of at least `PASTEL_MIN_SATURATION`. roomba_v4 paints every room in such a tint on
+ * a near-white background (spread 4), and its opaque pink no-go zone was the only fill saturated
+ * enough to count, so the Living Room was traced as the zone (#154). White, light greys and the
+ * near-white background stay below the spread.
+ */
+const PASTEL_MIN_SATURATION = 8;
+const PASTEL_MIN_CHANNEL = 200;
+
 interface ColorComponent {
     /** Indexes into the room's window. */
     readonly pixels: Int32Array;
@@ -781,7 +791,7 @@ export class RoomColorDetector {
         };
     }
 
-    /** The colour key of a pixel that can be a room fill: opaque, saturated and not too dark. */
+    /** The colour key of a pixel that can be a room fill: opaque, and saturated and not too dark or a pastel. */
     private static _roomColorKey(imageData: ImageDataLike, offset: number): number | undefined {
         if (imageData.data[offset + 3] < 128) return undefined;
         const red = imageData.data[offset];
@@ -789,7 +799,8 @@ export class RoomColorDetector {
         const blue = imageData.data[offset + 2];
         const maximum = Math.max(red, green, blue);
         const minimum = Math.min(red, green, blue);
-        if (maximum - minimum < MIN_SATURATION || maximum < MIN_BRIGHTNESS) return undefined;
+        if (!this._isPastel(red, green, blue) && (maximum - minimum < MIN_SATURATION || maximum < MIN_BRIGHTNESS))
+            return undefined;
         return this.getColorKey(red, green, blue);
     }
 
@@ -1881,14 +1892,27 @@ export class RoomColorDetector {
             if (group.count * 10 >= total)
                 colors.push([group.red / group.count, group.green / group.count, group.blue / group.count]);
         });
-        return (offset: number): boolean =>
-            data[offset + 3] < 128 ||
-            colors.some(
-                color =>
+        // A pastel room fill is near a white or light grey background, but it is a colour and the
+        // background is not: it is background only beside a background that is a pastel itself (#154).
+        const pastelColors = colors.map(color => this._isPastel(color[0], color[1], color[2]));
+        return (offset: number): boolean => {
+            if (data[offset + 3] < 128) return true;
+            const pastel = this._isPastel(data[offset], data[offset + 1], data[offset + 2]);
+            return colors.some(
+                (color, index) =>
+                    (!pastel || pastelColors[index]) &&
                     Math.abs(data[offset] - color[0]) <= BACKGROUND_TOLERANCE &&
                     Math.abs(data[offset + 1] - color[1]) <= BACKGROUND_TOLERANCE &&
                     Math.abs(data[offset + 2] - color[2]) <= BACKGROUND_TOLERANCE,
             );
+        };
+    }
+
+    /** A light tint that can be a room fill although it is not saturated (`PASTEL_MIN_SATURATION`). */
+    private static _isPastel(red: number, green: number, blue: number): boolean {
+        const maximum = Math.max(red, green, blue);
+        const minimum = Math.min(red, green, blue);
+        return maximum - minimum >= PASTEL_MIN_SATURATION && minimum >= PASTEL_MIN_CHANNEL;
     }
 
     /**
