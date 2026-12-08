@@ -191,6 +191,22 @@ card_mod:
     {% endif %}
 ```
 
+The same tile coloured by its level, red below 20 %:
+
+```yaml
+card_mod:
+  style: |
+    {% if states('sensor.roomba_battery') | int(100) < 20 %}
+    [data-tile-id="battery"] {
+      --map-card-tile-icon-color: var(--error-color);
+      --map-card-tile-value-color: var(--error-color);
+    }
+    {% endif %}
+```
+
+A theme can set these variables too, but a theme applies them to every tile and icon on every
+card, with no conditions.
+
 A start icon on a red background:
 
 ```yaml
