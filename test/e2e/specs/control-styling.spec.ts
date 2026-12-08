@@ -1,6 +1,6 @@
 import { PNG } from "pngjs";
 
-import { card, expect, openDashboard, shot, test, waitForCard, type CardHandle } from "./helpers";
+import { card, expect, openDashboard, shot, test, waitForCard, wsSend, type CardHandle } from "./helpers";
 
 /**
  * Styling one tile (issue #156) in the real Home Assistant frontend, in Chromium and WebKit. The
@@ -12,14 +12,33 @@ import { card, expect, openDashboard, shot, test, waitForCard, type CardHandle }
 
 const GREEN: [number, number, number] = [0, 160, 0];
 
+/** The tiles' entities get a registry icon for the test, so each tile draws a glyph. */
+const ICONS: Record<string, string> = {
+    "sensor.fake_vacuum_filter": "mdi:air-filter",
+    "vacuum.fake_vacuum": "mdi:robot-vacuum",
+};
+
+test.beforeEach(async () => {
+    for (const [entity_id, icon] of Object.entries(ICONS)) {
+        await wsSend("config/entity_registry/update", { entity_id, icon });
+    }
+});
+
+test.afterEach(async () => {
+    for (const entity_id of Object.keys(ICONS)) {
+        await wsSend("config/entity_registry/update", { entity_id, icon: null });
+    }
+});
+
 async function iconShot(page: import("@playwright/test").Page, target: CardHandle, tile: string): Promise<PNG> {
     const box = await target.evaluate((element: Element, id: string) => {
         const icon = element.shadowRoot!.querySelector(`[data-tile-id="${id}"] .tile-icon ha-state-icon`);
         if (!icon) return null;
         const rect = icon.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return null;
         return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
     }, tile);
-    expect(box, `${tile}'s icon is rendered`).not.toBeNull();
+    expect(box, `${tile}'s icon is drawn`).not.toBeNull();
     return PNG.sync.read(await page.screenshot({ clip: box!, animations: "disabled" }));
 }
 
@@ -40,6 +59,17 @@ test("a card-mod style on a tile's data-tile-id colours Home Assistant's own ico
     await openDashboard(page, "/e2e-renames/renames");
     await waitForCard(page);
     const target = await card(page);
+    // Wait until both tiles draw their registry icon.
+    await expect
+        .poll(() =>
+            target.evaluate(
+                (element: Element) =>
+                    [...element.shadowRoot!.querySelectorAll(".tile-icon ha-state-icon")].filter(
+                        icon => icon.getBoundingClientRect().width > 0,
+                    ).length,
+            ),
+        )
+        .toBeGreaterThanOrEqual(2);
     const tiles = await target.evaluate((element: Element) =>
         [...element.shadowRoot!.querySelectorAll("better-xvmc-tile")].map(tile => ({
             id: tile.getAttribute("data-tile-id"),
