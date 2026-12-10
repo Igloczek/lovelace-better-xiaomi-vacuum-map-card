@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
+import { pinch, touchGesture } from "./touch";
 
 /**
  * Zooming keeps the map point where the user zooms: under the mouse wheel, between two pinching
@@ -140,60 +141,6 @@ function expectAt(actual: Point, expected: Point, label: string): void {
     ).toBeLessThanOrEqual(TOLERANCE);
 }
 
-/**
- * Two fingers either side of `centre` along a diagonal, spreading from `from` to `to` px apart.
- * Chromium gets real touch input through the DevTools protocol. WebKit has no such channel, so it
- * gets the same pointer events dispatched on the zoomer; pointer capture is a no-op for those
- * synthetic pointer ids, which have no real pointer behind them.
- */
-async function pinch(page: Page, browserName: string, centre: Point, from: number, to: number): Promise<void> {
-    const steps = 10;
-    const frames: Point[][] = [];
-    for (let step = 0; step <= steps; step++) {
-        const half = (from + ((to - from) * step) / steps) / 2 / Math.SQRT2;
-        frames.push([
-            { x: centre.x - half, y: centre.y - half },
-            { x: centre.x + half, y: centre.y + half },
-        ]);
-    }
-    if (browserName === "chromium") {
-        const session = await page.context().newCDPSession(page);
-        const points = (frame: Point[]) => frame.map((point, id) => ({ x: point.x, y: point.y, id }));
-        await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points(frames[0]) });
-        for (const frame of frames.slice(1)) {
-            await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: points(frame) });
-            await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
-        }
-        await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-        await session.detach();
-    } else {
-        await page.evaluate(frames => {
-            const card = document.querySelector("better-xiaomi-vacuum-map-card") as HTMLElement;
-            const zoomer = card.shadowRoot?.getElementById("map-zoomer") as HTMLElement;
-            const target = card.shadowRoot?.getElementById("map-zoomer-content") as HTMLElement;
-            Element.prototype.setPointerCapture = () => undefined;
-            const send = (type: string, point: { x: number; y: number }, id: number, on: HTMLElement) =>
-                on.dispatchEvent(
-                    new PointerEvent(type, {
-                        bubbles: true,
-                        cancelable: true,
-                        composed: true,
-                        pointerId: 10 + id,
-                        pointerType: "touch",
-                        isPrimary: id === 0,
-                        buttons: type === "pointerup" ? 0 : 1,
-                        clientX: point.x,
-                        clientY: point.y,
-                    }),
-                );
-            frames[0].forEach((point, id) => send("pointerdown", point, id, target));
-            for (const frame of frames.slice(1)) frame.forEach((point, id) => send("pointermove", point, id, zoomer));
-            frames[frames.length - 1].forEach((point, id) => send("pointerup", point, id, zoomer));
-        }, frames);
-    }
-    await nextLayout(page);
-}
-
 for (const rotation of ROTATIONS) {
     test.describe(`map rotated ${rotation}°`, () => {
         test("the mouse wheel zooms about the point under the pointer", async ({ page }) => {
@@ -217,7 +164,8 @@ for (const rotation of ROTATIONS) {
             test("a pinch zooms about the point between the fingers", async ({ page, browserName }) => {
                 await mount(page, rotation);
                 const start = await probe(page);
-                await pinch(page, browserName, start, 60, 150);
+                await touchGesture(page, browserName, pinch(start, 60, 150));
+                await nextLayout(page);
                 expect(await scale(page)).toBeGreaterThan(2);
                 expectAt(await probe(page), start, "after the pinch");
             });

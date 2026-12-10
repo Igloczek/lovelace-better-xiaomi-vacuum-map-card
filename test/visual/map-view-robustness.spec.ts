@@ -1,32 +1,29 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
+import {
+    CARD,
+    cardConfig,
+    cardState,
+    expectCentre,
+    livingRoomAlignmentError,
+    mount,
+    nextLayout,
+    setContainerWidth,
+    setZoom,
+    storedEntryCount,
+    viewCentre,
+    type VisualWindow,
+} from "./map-view-helpers";
 
 /**
  * Map view robustness in a real browser layout: the scenarios that failed for users rather than in
  * idealised unit tests. They change the card width, reload or resize the camera image, detach and
- * re-attach the card and drive real touch input, then assert geometry — which map point is in the
- * middle of the viewport, and whether the room overlay still covers its room in the image.
+ * re-attach the card, then assert geometry — which map point is in the middle of the viewport, and
+ * whether the room overlay still covers its room in the image. Touch gestures are in
+ * `touch-gestures.spec.ts`, which runs in WebKit too.
  *
  * Screenshot-free on purpose, so the file runs on any host as well as in the pinned CI image.
  */
-
-const CARD = "better-xiaomi-vacuum-map-card";
-const STORE_KEY = "better-xiaomi-vacuum-map-card.map-view";
-
-interface VisualHarness {
-    ready: boolean;
-    hass: Record<string, unknown> & { states: Record<string, Record<string, unknown>> };
-    mount: (config: XiaomiVacuumMapCardConfig) => Promise<boolean>;
-    setZoom: (scale: number, anchor?: { x: number; y: number }) => Promise<{ mapScale: number; realScale: number }>;
-}
-
-type VisualWindow = Window & { visualHarness: VisualHarness };
-
-interface Fraction {
-    x: number;
-    y: number;
-}
 
 const pageErrors = new WeakMap<Page, string[]>();
 
@@ -46,135 +43,6 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }) => {
     expect(pageErrors.get(page) ?? []).toEqual([]);
 });
-
-function cardConfig(overrides: Partial<XiaomiVacuumMapCardConfig> = {}): XiaomiVacuumMapCardConfig {
-    return {
-        type: "custom:better-xiaomi-vacuum-map-card",
-        entity: "vacuum.roborock_s7",
-        map_source: { camera: "camera.vacuum_map" },
-        calibration_source: { camera: true },
-        vacuum_platform: "Xiaomi Miio",
-        map_modes: [{ template: "vacuum_clean_segment" }],
-        tiles: [],
-        icons: [],
-        persist_map_view: true,
-        ...overrides,
-    };
-}
-
-async function mount(page: Page, config: XiaomiVacuumMapCardConfig): Promise<void> {
-    await page.evaluate(input => (window as unknown as VisualWindow).visualHarness.mount(input), config);
-    await expect(page.locator(CARD)).toBeVisible();
-}
-
-async function setContainerWidth(page: Page, width: number): Promise<void> {
-    await page.setViewportSize({ width: Math.max(800, width + 40), height: 1100 });
-    await page.evaluate(cardWidth => {
-        const root = document.getElementById("card-root");
-        if (root) root.style.width = `${cardWidth}px`;
-    }, width);
-}
-
-function nextLayout(page: Page): Promise<void> {
-    return page.evaluate(
-        () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
-    );
-}
-
-/** Frames the content point at `anchor` (fractions of the content box) in the viewport centre. */
-async function setZoom(page: Page, scale: number, anchor: Fraction): Promise<void> {
-    const result = await page.evaluate(
-        input => (window as unknown as VisualWindow).visualHarness.setZoom(input.scale, input.anchor),
-        { scale, anchor },
-    );
-    expect(result.mapScale).toBeCloseTo(scale, 5);
-}
-
-/**
- * The map point in the middle of the map viewport, as a fraction of the untransformed content box.
- *
- * Read from the transform the browser renders, so it is what the user sees, independent of the
- * card's own bookkeeping and of the card width.
- */
-function viewCentre(page: Page): Promise<Fraction> {
-    return page.evaluate(() => {
-        const card = document.querySelector("better-xiaomi-vacuum-map-card") as HTMLElement;
-        const root = card.shadowRoot as ShadowRoot;
-        const zoomer = root.getElementById("map-zoomer") as HTMLElement;
-        const content = root.getElementById("map-zoomer-content") as HTMLElement;
-        const matrix = new DOMMatrix(getComputedStyle(content).transform);
-        const viewport = zoomer.getBoundingClientRect();
-        const point = matrix.inverse().transformPoint(new DOMPoint(viewport.width / 2, viewport.height / 2));
-        return { x: point.x / content.offsetWidth, y: point.y / content.offsetHeight };
-    });
-}
-
-function cardState(page: Page): Promise<{ mapScale: number; mapRotation: number; realScale: number }> {
-    return page.evaluate(() => {
-        const card = document.querySelector("better-xiaomi-vacuum-map-card") as unknown as {
-            mapScale: number;
-            mapRotation: number;
-            realScale: number;
-        };
-        return { mapScale: card.mapScale, mapRotation: card.mapRotation, realScale: card.realScale };
-    });
-}
-
-/**
- * Largest distance, in screen pixels, between the living room's rendered outline and where that
- * room is in the rendered map image. Works at any zoom, rotation and image resolution because both
- * boxes are measured on screen and the room is given as a fraction of the image.
- */
-function livingRoomAlignmentError(page: Page): Promise<number> {
-    return page.evaluate(() => {
-        const card = document.querySelector("better-xiaomi-vacuum-map-card") as HTMLElement;
-        const root = card.shadowRoot as ShadowRoot;
-        const image = root.getElementById("map-image") as HTMLElement;
-        const content = root.getElementById("map-zoomer-content") as HTMLElement;
-        const polygon = root.querySelector(".room-1-wrapper polygon") as SVGGraphicsElement | null;
-        if (!polygon) return Number.POSITIVE_INFINITY;
-        // The room in fixture pixels (100..170 × 20..70 of 200 × 150), mapped through the content
-        // transform to the screen.
-        const matrix = new DOMMatrix(getComputedStyle(content).transform);
-        const zoomerBox = (root.getElementById("map-zoomer") as HTMLElement).getBoundingClientRect();
-        const toScreen = (fx: number, fy: number): DOMPoint => {
-            const local = new DOMPoint(image.offsetWidth * fx, image.offsetHeight * fy);
-            const p = matrix.transformPoint(local);
-            return new DOMPoint(p.x + zoomerBox.x, p.y + zoomerBox.y);
-        };
-        const corners = [
-            toScreen(100 / 200, 20 / 150),
-            toScreen(170 / 200, 20 / 150),
-            toScreen(100 / 200, 70 / 150),
-            toScreen(170 / 200, 70 / 150),
-        ];
-        const xs = corners.map(c => c.x);
-        const ys = corners.map(c => c.y);
-        const expected = {
-            x: Math.min(...xs),
-            y: Math.min(...ys),
-            right: Math.max(...xs),
-            bottom: Math.max(...ys),
-        };
-        const outline = polygon.getBoundingClientRect();
-        return Math.max(
-            Math.abs(outline.x - expected.x),
-            Math.abs(outline.y - expected.y),
-            Math.abs(outline.right - expected.right),
-            Math.abs(outline.bottom - expected.bottom),
-        );
-    });
-}
-
-function storedEntryCount(page: Page): Promise<number> {
-    return page.evaluate(key => Object.keys(JSON.parse(window.localStorage.getItem(key) ?? "{}")).length, STORE_KEY);
-}
-
-function expectCentre(actual: Fraction, expected: Fraction, label: string): void {
-    // 1 % of the map: well under a room, far above sub-pixel rounding.
-    expect(Math.abs(actual.x - expected.x), `${label}: centre x ${actual.x.toFixed(3)}`).toBeLessThanOrEqual(0.01);
-    expect(Math.abs(actual.y - expected.y), `${label}: centre y ${actual.y.toFixed(3)}`).toBeLessThanOrEqual(0.01);
-}
 
 /** Replaces the camera state the way a new camera snapshot does, optionally with new attributes. */
 async function updateCamera(page: Page, token: string, attributes: Record<string, unknown> = {}): Promise<void> {
@@ -347,172 +215,6 @@ test.describe("re-attach", () => {
             return getComputedStyle(content).transitionDuration;
         });
         expect(transition).toBe("0s");
-    });
-});
-
-interface TouchPoint {
-    x: number;
-    y: number;
-}
-
-/**
- * Drives real touch input through the Chromium DevTools protocol, so pinch-zoom, the rotation
- * gesture and the tap guard receive the pointer events a phone produces, not synthetic ones.
- * `frames` is a list of touch-point sets; the first starts the gesture and the last ends it.
- */
-async function touchGesture(page: Page, frames: TouchPoint[][]): Promise<void> {
-    const session = await page.context().newCDPSession(page);
-    const points = (frame: TouchPoint[]) => frame.map((point, id) => ({ x: point.x, y: point.y, id }));
-    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points(frames[0]) });
-    for (const frame of frames.slice(1)) {
-        await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: points(frame) });
-        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
-    }
-    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await session.detach();
-    await nextLayout(page);
-}
-
-/** Two fingers on either side of `centre`, `radius` px apart from it, turned by `degrees` in steps. */
-function twist(centre: TouchPoint, radius: number, degrees: number, steps = 12): TouchPoint[][] {
-    const frames: TouchPoint[][] = [];
-    for (let step = 0; step <= steps; step++) {
-        const angle = ((degrees * step) / steps) * (Math.PI / 180);
-        const dx = Math.cos(angle) * radius;
-        const dy = Math.sin(angle) * radius;
-        frames.push([
-            { x: centre.x - dx, y: centre.y - dy },
-            { x: centre.x + dx, y: centre.y + dy },
-        ]);
-    }
-    return frames;
-}
-
-/** Fingers moving together by (dx, dy) in steps. */
-function drag(starts: TouchPoint[], dx: number, dy: number, steps = 10): TouchPoint[][] {
-    const frames: TouchPoint[][] = [];
-    for (let step = 0; step <= steps; step++) {
-        frames.push(starts.map(start => ({ x: start.x + (dx * step) / steps, y: start.y + (dy * step) / steps })));
-    }
-    return frames;
-}
-
-async function mapCentre(page: Page): Promise<TouchPoint> {
-    const box = await page.locator(`${CARD} #map-zoomer`).boundingBox();
-    expect(box).not.toBeNull();
-    return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 };
-}
-
-function transformOf(page: Page): Promise<string> {
-    return page.evaluate(() => {
-        const card = document.querySelector("better-xiaomi-vacuum-map-card") as HTMLElement;
-        return getComputedStyle(card.shadowRoot?.getElementById("map-zoomer-content") as HTMLElement).transform;
-    });
-}
-
-function selectedRooms(page: Page): Promise<string[]> {
-    return page.evaluate(() => {
-        const card = document.querySelector("better-xiaomi-vacuum-map-card") as unknown as {
-            selectedRooms: Array<{ toVacuum: () => unknown }>;
-        };
-        return (card.selectedRooms ?? []).map(room => String(room.toVacuum()));
-    });
-}
-
-test.describe("touch gestures", () => {
-    test.use({ hasTouch: true });
-
-    test("a two-finger twist rotates the map, keeps the overlay aligned and is remembered", async ({ page }) => {
-        await setContainerWidth(page, 400);
-        await mount(page, cardConfig());
-        const centre = await mapCentre(page);
-
-        await touchGesture(page, twist(centre, 70, 40));
-        const rotated = await cardState(page);
-        // The deadzone eats the first few degrees; what remains is a clear, unsnapped rotation.
-        expect(rotated.mapRotation).toBeGreaterThan(20);
-        expect(rotated.mapRotation).toBeLessThan(45);
-        await expect.poll(() => livingRoomAlignmentError(page)).toBeLessThanOrEqual(1.5);
-        // The fingers lifting over a room is the end of a rotation, not a room tap.
-        expect(await selectedRooms(page)).toEqual([]);
-
-        await expect.poll(() => storedEntryCount(page)).toBeGreaterThan(0);
-        await page.waitForTimeout(500);
-        await mount(page, cardConfig());
-        expect((await cardState(page)).mapRotation).toBeCloseTo(rotated.mapRotation, 5);
-    });
-
-    test("a twist that ends near a right angle snaps to it", async ({ page }) => {
-        await setContainerWidth(page, 400);
-        await mount(page, cardConfig());
-        await touchGesture(page, twist(await mapCentre(page), 70, 95, 19));
-        const rotation = (await cardState(page)).mapRotation;
-        expect([90, 450, -270]).toContain(Math.round(rotation));
-    });
-
-    test("a locked map ignores one-finger pans and two-finger twists", async ({ page }) => {
-        await setContainerWidth(page, 400);
-        await mount(page, cardConfig());
-        await page.locator(`${CARD} ha-icon[icon="mdi:lock-open"]`).click();
-        await expect(page.locator(`${CARD} ha-icon[icon="mdi:lock"]`)).toHaveCount(1);
-        const before = await transformOf(page);
-        const centre = await mapCentre(page);
-
-        await touchGesture(page, drag([centre], 80, 40));
-        await touchGesture(page, twist(centre, 70, 60));
-        await touchGesture(
-            page,
-            drag(
-                [
-                    { x: centre.x - 40, y: centre.y },
-                    { x: centre.x + 40, y: centre.y },
-                ],
-                60,
-                0,
-            ),
-        );
-
-        expect(await transformOf(page)).toBe(before);
-        expect((await cardState(page)).mapRotation).toBe(0);
-    });
-
-    test("with two_finger_pan one finger leaves the map alone and two fingers pan it", async ({ page }) => {
-        await setContainerWidth(page, 400);
-        await mount(page, cardConfig({ two_finger_pan: true, map_rotation_gesture: false }));
-        await setZoom(page, 2, { x: 0.5, y: 0.5 });
-        const before = await viewCentre(page);
-        const centre = await mapCentre(page);
-
-        await touchGesture(page, drag([centre], 60, 0));
-        expectCentre(await viewCentre(page), before, "after a one-finger drag");
-
-        await touchGesture(
-            page,
-            drag(
-                [
-                    { x: centre.x - 40, y: centre.y },
-                    { x: centre.x + 40, y: centre.y },
-                ],
-                60,
-                0,
-            ),
-        );
-        const after = await viewCentre(page);
-        // Dragging right by 60 px at zoom 2 moves the view 30 content px left: 7.5 % of 400 px.
-        expect(before.x - after.x).toBeGreaterThan(0.05);
-        expect((await cardState(page)).mapRotation).toBe(0);
-    });
-
-    test("a one-finger tap on a room still selects it", async ({ page }) => {
-        await setContainerWidth(page, 400);
-        await mount(page, cardConfig());
-        const point = await page.evaluate(() => {
-            const card = document.querySelector("better-xiaomi-vacuum-map-card") as HTMLElement;
-            const box = card.shadowRoot?.querySelector(".room-1-wrapper polygon")?.getBoundingClientRect() as DOMRect;
-            return { x: box.x + box.width * 0.25, y: box.y + box.height * 0.75 };
-        });
-        await page.touchscreen.tap(point.x, point.y);
-        await expect.poll(() => selectedRooms(page)).toEqual(["1"]);
     });
 });
 

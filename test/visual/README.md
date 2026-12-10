@@ -58,8 +58,9 @@ out). It takes no baselines.
 `zone-drag-release.spec.ts` runs in Chromium and WebKit, with no baselines. Real mouse input drags
 both zone types by the zone and by its resize handle off the card and releases there, or jumps onto
 the map beside the zone and releases there: the zone is let go at once, a later move over the map with
-no button pressed leaves it where it was, and it can be dragged again. In Chromium a real touch drag
-(DevTools protocol) still moves the zone and ends when the finger lifts off the card.
+no button pressed leaves it where it was, and it can be dragged again. A touch drag (see
+`touch-gestures.spec.ts` for which touch input is real) still moves the zone and ends when the
+finger lifts off the card, and a touch drag on the resize handle resizes it.
 
 `zone-run.spec.ts` runs in Chromium and WebKit on the apartment plan, with no baselines. For both
 zone selection types, at zoom 1 and 2.5 and rotation 0 and 90: before Start the zone's controls paint
@@ -170,9 +171,23 @@ and without `coordinates_rounding` (with it, the marker sits on the rounded poin
 
 `zoom-anchor.spec.ts` runs in Chromium and WebKit on the apartment plan, with no baselines. At
 rotation 0, 90, 180, 270 and 30 a probe element laid out inside the map content must stay under the
-pointer through two mouse-wheel steps and under the fingers through a pinch (real touch input in
-Chromium, dispatched pointer events in WebKit), and the zoom buttons must scale it about the middle
-of the map. `setZoom` in the harness sets the transform directly, so it cannot see these paths.
+pointer through two mouse-wheel steps and under the fingers through a pinch (`touch.ts`), and the
+zoom buttons must scale it about the middle of the map. `setZoom` in the harness sets the transform
+directly, so it cannot see these paths.
+
+`touch-gestures.spec.ts` runs in Chromium and WebKit on the synthetic map, with no baselines: a
+pinch zooms in and keeps the room overlay on its room; a two-finger twist rotates, stays aligned,
+does not select the room under the fingers and is remembered; a twist near 90° snaps; a one-finger
+drag pans a zoomed map; a locked map ignores pans, twists and pinches; `two_finger_pan` pans only
+with two fingers; a one-finger tap selects a room, also after a pinch and a twist (a corner of the
+room, so a hit-test that ignores the rotation lands outside it). The touch input comes from
+`touch.ts`. Taps are real in both engines (`page.touchscreen.tap()`). Moving gestures are real in
+Chromium (DevTools protocol touch input). Playwright's WebKit can only tap, so there the page gets
+the pointer and touch events WebKit emits for each finger, dispatched from script with WebKit's own
+`document.createTouch`: layout, hit-testing of the start point, event dispatch, listeners and the
+transforms are WebKit's, but the events are untrusted, have no native scrolling behind them, and
+pointer capture for their ids is kept by the helper. A moved touch fires no `click` in that path,
+so "not a room tap" after a gesture is proven by Chromium's real input.
 
 `cropped-map-view.spec.ts` runs in Chromium and WebKit on a cropped map, with no baselines:
 `croppedMapConfig()` in `cropped-map.ts` is the apartment plan with an uneven `map_source.crop` on
@@ -192,7 +207,6 @@ transform, and the living room's outline against the room's place in the rendere
 | `persisted map view across card widths` | a view stored at 800 px reopens on the same map point at 400 px (rotation 0 and 90), and resizing a zoomed card keeps that point in view and stores the rescaled view |
 | `camera image reloads` | three snapshots while zoomed and rotated keep the view, `realScale` and the overlay; a camera image that doubles in size keeps the overlay on its room |
 | `re-attach` | a card removed and re-added during its delayed work and a snapshot load keeps its view, overlay and no lingering transition |
-| `touch gestures` | real CDP touch input: a two-finger twist rotates, stays aligned, does not select the room under the fingers and is remembered; a twist near 90° snaps; a locked map ignores pans and twists; `two_finger_pan` pans only with two fingers; a one-finger tap still selects a room |
 | `map appearance` | `transparent_background` clears the white background in a dark theme, keeps room colours and detection, and labels stay light with a dark outline |
 | `horizontal layout at phone widths` | at 320, 360 and 390 px the card does not overflow sideways and stacks the map above the full-width controls; at 412 px it stays side by side with the map right of the card's share and the controls beside it |
 | `horizontal layout in a parent that sizes the card from its content` | in an inline-block parent, a flex row that centres the card and a `fit-content` wrapper the horizontal card keeps a real width (not the 0 px inline-size containment gives it), stays two columns and keeps its room overlay aligned |

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,13 +10,9 @@ import { mockHass, type MockEntityRegistryEntry, type MockHass, type MockHassOpt
 const FIXTURES_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../fixtures");
 
 export const SYNTHETIC_FIXTURE_DIR = path.join(FIXTURES_ROOT, "synthetic");
-export const OWN_SETUP_FIXTURE_DIR = path.join(FIXTURES_ROOT, "own-setup");
-
-/** The files batch P0d must drop into `test/fixtures/own-setup/`. */
-export const OWN_SETUP_FILES = ["states.json", "camera.json", "registry.json", "map.png"] as const;
 
 export interface FixtureBundle {
-    name: "synthetic" | "own-setup";
+    name: "synthetic";
     directory: string;
     /** Entity states from states.json; the camera comes from camera.json. */
     states: Record<string, HassEntity>;
@@ -53,17 +49,6 @@ export function loadSyntheticFixture(): FixtureBundle {
  */
 export function loadSyntheticShiftedRoomIdsCamera(): HassEntity {
     return readJson<HassEntity>(path.join(SYNTHETIC_FIXTURE_DIR, "camera-shifted-ids.json"));
-}
-
-/** Returns the own-setup files that are still missing. Empty when the fixture is complete. */
-export function ownSetupMissingFiles(): string[] {
-    return OWN_SETUP_FILES.filter(file => !existsSync(path.join(OWN_SETUP_FIXTURE_DIR, file)));
-}
-
-/** Loads the real-instance fixture when batch P0d has captured it, otherwise undefined. */
-export function loadOwnSetupFixture(): FixtureBundle | undefined {
-    if (ownSetupMissingFiles().length > 0) return undefined;
-    return loadBundle("own-setup", OWN_SETUP_FIXTURE_DIR);
 }
 
 /** Merge the camera state into the bundle's states. */

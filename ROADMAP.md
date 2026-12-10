@@ -79,8 +79,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Module split** (`src/xiaomi-vacuum-map-card.ts` tap handling and `render()` side effects,
   `src/card/selection.ts` room building, `src/model/room-color-detector.ts`, `src/utils.ts`): one
   module per pull request, state changes moved to `willUpdate`.
-- **Test gaps**: WebKit gestures, a resize between a point tap and Start, and the always-skipped
-  `test/smoke.test.ts`.
 - **Browser suites** (`test/visual/*.spec.ts`, `test/e2e/specs/*.spec.ts`, both Playwright
   configs): replace `waitForTimeout` with conditions and run every spec in WebKit unless excluded.
 

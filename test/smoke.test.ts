@@ -1,16 +1,11 @@
-import { readFileSync } from "node:fs";
-
-import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 
 import {
     fixtureConfig,
     fixtureHass,
-    loadOwnSetupFixture,
     loadSyntheticFixture,
     mountCard,
     mountEditor,
-    ownSetupMissingFiles,
     selectPreset,
     useHarnessClock,
 } from "./harness";
@@ -103,32 +98,5 @@ describe("editor renders", () => {
         expect(buttons.join(" ")).toContain("Generate rooms config");
         const loadCardHelpers = (window as unknown as { loadCardHelpers: () => unknown }).loadCardHelpers;
         expect(loadCardHelpers).toHaveBeenCalled();
-    });
-});
-
-// The real-instance fixture is optional; while it is absent the smoke test skips with a visible
-// message so the skip cannot be mistaken for coverage.
-const ownSetupMissing = ownSetupMissingFiles();
-if (ownSetupMissing.length > 0) {
-    console.warn(
-        `[own-setup] Skipping the real-instance smoke test: missing ${ownSetupMissing.join(", ")} ` +
-            "in test/fixtures/own-setup/. See test/fixtures/own-setup/README.md for how to " +
-            "capture and scrub them.",
-    );
-}
-
-describe("card renders from the real-instance fixture", () => {
-    it.skipIf(ownSetupMissing.length > 0)("mounts the card from test/fixtures/own-setup", async () => {
-        useHarnessClock();
-        const fixture = loadOwnSetupFixture();
-        expect(fixture).toBeDefined();
-
-        const card = await mountCard(fixtureConfig(fixture!), fixtureHass(fixture!));
-
-        expect(card.shadowRoot.querySelector("ha-card")).not.toBeNull();
-        expect(card.shadowRoot.getElementById("map-image-source")).not.toBeNull();
-
-        const map = PNG.sync.read(readFileSync(fixture!.mapPngPath));
-        await card.fireMapLoad({ width: map.width, height: map.height });
     });
 });

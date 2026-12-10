@@ -88,6 +88,7 @@ export default defineConfig({
                 "zoom-anchor.spec.ts",
                 "cropped-map-view.spec.ts",
                 "keyboard.spec.ts",
+                "touch-gestures.spec.ts",
             ],
         },
     ],
