@@ -86,6 +86,39 @@ function probe(page: Page): Promise<Point> {
     });
 }
 
+/**
+ * Waits until the content's transform has finished its transition (the zoom buttons animate it),
+ * by condition rather than time: a loaded WebKit on CI starts the 200 ms transition late.
+ */
+async function transformSettled(page: Page): Promise<void> {
+    await expect
+        .poll(
+            () =>
+                page.evaluate(
+                    () =>
+                        new Promise<boolean>(resolve => {
+                            const card = document.querySelector("better-xiaomi-vacuum-map-card") as HTMLElement;
+                            const content = card.shadowRoot?.getElementById("map-zoomer-content") as HTMLElement;
+                            const probe = card.shadowRoot?.getElementById("zoom-anchor-probe") as HTMLElement;
+                            const before = probe.getBoundingClientRect();
+                            requestAnimationFrame(() =>
+                                requestAnimationFrame(() => {
+                                    const after = probe.getBoundingClientRect();
+                                    resolve(
+                                        content.style.transitionDuration === "0s" &&
+                                            content.getAnimations().length === 0 &&
+                                            before.left === after.left &&
+                                            before.top === after.top,
+                                    );
+                                }),
+                            );
+                        }),
+                ),
+            { message: "the zoom transition has finished", intervals: [50] },
+        )
+        .toBe(true);
+}
+
 function scale(page: Page): Promise<number> {
     return page.evaluate(() => {
         const card = document.querySelector("better-xiaomi-vacuum-map-card") as HTMLElement;
@@ -197,8 +230,7 @@ for (const rotation of ROTATIONS) {
             for (const step of [1, 2]) {
                 await page.locator(`${CARD} ha-icon[icon="mdi:magnify-plus"]`).click();
                 await expect.poll(() => scale(page)).toBeCloseTo(1.5 ** step, 3);
-                // the buttons animate the transform for 200 ms
-                await page.waitForTimeout(350);
+                await transformSettled(page);
                 const factor = 1.5 ** step;
                 expectAt(
                     await probe(page),
