@@ -327,9 +327,9 @@ function roomAnchor(roomId) {
  * Applies a pinch-zoom transform with `scale`, keeping the content point at `anchor` (fractions of
  * the untransformed content box, default its centre) in the middle of the map viewport.
  *
- * `pinch-zoom.scaleTo({ relativeTo: "container" })` measures the *transformed* content rect, so it
- * drifts once the map is rotated. Setting the transform explicitly keeps the framed point identical
- * at every rotation, which is what makes the four overlay screenshots comparable.
+ * Setting the transform explicitly frames the same content point at every rotation, which is what
+ * makes the four overlay screenshots comparable. It bypasses the card's own zoom paths; those are
+ * proved in a real browser by `zoom-anchor.spec.ts`.
  */
 async function setZoom(scale, anchor = { x: 0.5, y: 0.5 }) {
     const zoomer = shadow().getElementById("map-zoomer");
