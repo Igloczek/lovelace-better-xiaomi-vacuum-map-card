@@ -4,8 +4,8 @@
  * The card reads the theme's colours from CSS custom properties, and a theme (or a user override)
  * can pair colours that are unreadable together, such as a dark name on a dark pill. Every pair the
  * pill draws text with is therefore checked against WCAG AA for normal text (4.5:1); a pair that
- * falls short gets black or white text, whichever reads better. Pure, so it can be tested without a
- * browser.
+ * falls short gets black or white text, whichever reads better. Pure apart from `parseCssColor`,
+ * which asks the browser for colour syntaxes it does not read itself.
  */
 
 export type Rgb = [number, number, number];
@@ -27,13 +27,19 @@ const DEFAULT_BADGE: Rgb = [0x03, 0xa9, 0xf4];
 const NAMED: Record<string, Rgb> = { white: WHITE, black: BLACK };
 
 /**
- * Reads a colour as a computed custom property returns it: `#rgb`, `#rrggbb`, `#rrggbbaa`,
- * `rgb()`/`rgba()` in comma or space syntax, `white` or `black`. Alpha is dropped: the pill is
- * drawn opaque. Anything else is undefined, so the caller can fall back.
+ * Reads a theme colour. The forms a computed custom property usually holds (`#rgb`, `#rrggbb`,
+ * `#rrggbbaa`, `rgb()`/`rgba()` in comma or space syntax, `white`, `black`) are read directly; any
+ * other CSS colour (`hsl()`, `hwb()`, a named colour, `color-mix()`, `oklch()`, ...) is resolved
+ * by the browser. Alpha is dropped: the pill is drawn opaque. Undefined for what is not a colour,
+ * for a fully transparent one, and outside a browser, so the caller can fall back.
  */
 export function parseCssColor(value: string | undefined): Rgb | undefined {
     const text = (value ?? "").trim().toLowerCase();
     if (!text) return undefined;
+    return parseSerialisedColor(text) ?? resolveInBrowser(text);
+}
+
+function parseSerialisedColor(text: string): Rgb | undefined {
     if (text in NAMED) return [...NAMED[text]] as Rgb;
     const hex = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(text);
     if (hex) {
@@ -52,6 +58,46 @@ export function parseCssColor(value: string | undefined): Rgb | undefined {
         if (channels.every(c => Number.isFinite(c) && c >= 0 && c <= 255)) return channels.map(Math.round) as Rgb;
     }
     return undefined;
+}
+
+/** Colours the browser has resolved, by their text. A theme uses a handful; the cap only bounds misuse. */
+const browserColours = new Map<string, Rgb | undefined>();
+const BROWSER_COLOUR_CACHE_SIZE = 64;
+let probeCanvas: HTMLCanvasElement | undefined;
+
+/**
+ * Resolves a colour the way the browser paints it: fills a 1 × 1 canvas with it and reads the pixel
+ * back. The pixel is sRGB in every engine, whereas a serialised colour is not (`color-mix()` and
+ * `oklch()` stay in their own colour space, and each engine writes them differently).
+ */
+function resolveInBrowser(text: string): Rgb | undefined {
+    if (browserColours.has(text)) {
+        const known = browserColours.get(text);
+        return known ? ([...known] as Rgb) : undefined;
+    }
+    if (typeof document === "undefined") return undefined;
+    probeCanvas ??= document.createElement("canvas");
+    probeCanvas.width = probeCanvas.height = 1;
+    const context = probeCanvas.getContext("2d", { willReadFrequently: true });
+    // No canvas (a test DOM): undefined, not cached, so a later real context is still asked.
+    if (!context) return undefined;
+    // An invalid colour leaves `fillStyle` as it was; two different starting values tell it apart
+    // from a valid colour that serialises like one of them.
+    context.fillStyle = "#000000";
+    context.fillStyle = text;
+    const fromBlack = context.fillStyle;
+    context.fillStyle = "#ffffff";
+    context.fillStyle = text;
+    let colour: Rgb | undefined;
+    if (context.fillStyle === fromBlack) {
+        context.clearRect(0, 0, 1, 1);
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+        colour = a > 0 ? [r, g, b] : undefined;
+    }
+    if (browserColours.size >= BROWSER_COLOUR_CACHE_SIZE) browserColours.clear();
+    browserColours.set(text, colour);
+    return colour ? ([...colour] as Rgb) : undefined;
 }
 
 function channel(value: number): number {

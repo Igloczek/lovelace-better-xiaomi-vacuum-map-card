@@ -197,6 +197,11 @@ cover the checkmark when the order is off, a dark dashboard with `transparent_ba
 geometry case also takes a screenshot (`room-pill-<theme>-zoom-<z>-rotation-<r>.png`,
 `room-pill-<theme>-checkmark.png`, `room-pill-dark-transparent.png`).
 
+`theme-colours.spec.ts` runs in Chromium and WebKit, with no baselines. Theme colours written as
+`hsl()`, a named colour and `color-mix()` must reach the room pill (body, name, badge) and the run's
+failure pill (deepened so its white words read), by computed colour and by pixels: each engine
+serialises such colours differently, and the card read only hex and `rgb()` before.
+
 `live-path.spec.ts` covers the live path overlay (`live_path`) and runs in WebKit too, with
 `paint.spec.ts`: WebKit is the engine of the Home Assistant macOS app, and it has painted map overlays away
 from their layout boxes. It reads no overlay box: at zoom 1 and 2.5 × rotation 0 and 90 it computes
