@@ -60,7 +60,7 @@ export function createContext(card: XiaomiVacuumMapCard): Context {
         () => runImmediately(card),
         string => card._localize(string),
         // A missing entity reads as unavailable instead of throwing: its toggle is refused.
-        entity => card._hass.states[entity]?.state ?? "unavailable",
+        entity => card._hass?.states[entity]?.state ?? "unavailable",
         entity => toggleStateEntity(card, entity),
         () => getActiveRoomOrder(card),
         () => isActiveRoomRunShownLocked(card),
@@ -629,7 +629,7 @@ export function placeDefaultRectangle(card: XiaomiVacuumMapCard): void {
     if (getActiveRunZones(card).length > 0) return;
     if (!card.coordinatesConverter?.calibrated) return;
     calculateBasicScale(card);
-    if (!(card.realImageWidth > 0) || !(card.realImageHeight > 0) || !(card.realScale > 0)) return;
+    if (!((card.realImageWidth ?? 0) > 0) || !((card.realImageHeight ?? 0) > 0) || !(card.realScale > 0)) return;
     card.defaultRectanglePending = false;
     pushRectangle(card, mode);
     selectionChanged(card);
@@ -661,12 +661,14 @@ export function addRectangle(card: XiaomiVacuumMapCard): void {
 /** A new zone a third of the visible map in size, a third of the way in from its top left. */
 function pushRectangle(card: XiaomiVacuumMapCard, currentMode: MapMode): void {
     const preset = card._getCurrentPreset();
+    if (!preset) return;
     const marginTop = preset.map_source.crop?.top ?? 0;
     const marginBottom = preset.map_source.crop?.bottom ?? 0;
     const marginLeft = preset.map_source.crop?.left ?? 0;
     const marginRight = preset.map_source.crop?.right ?? 0;
-    const actualHeight = card.realImageHeight * card.realScale - marginTop - marginBottom;
-    const actualWidth = card.realImageWidth * card.realScale - marginLeft - marginRight;
+    // An image not measured yet gives NaN sizes, as it always has.
+    const actualHeight = (card.realImageHeight ?? NaN) * card.realScale - marginTop - marginBottom;
+    const actualWidth = (card.realImageWidth ?? NaN) * card.realScale - marginLeft - marginRight;
     const name = (card.selectedManualRectangles.length + 1).toString();
     const x = (actualWidth / 3 + marginLeft - card.mapX) / card.mapScale;
     const y = (actualHeight / 3 + marginTop - card.mapY) / card.mapScale;

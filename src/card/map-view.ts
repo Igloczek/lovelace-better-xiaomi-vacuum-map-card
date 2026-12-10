@@ -253,7 +253,8 @@ export function zoomOut(card: XiaomiVacuumMapCard): void {
 export function updateScale(card: XiaomiVacuumMapCard, diff: number): void {
     const zoomerContent = card._getMapZoomerContent();
     const pinchZoom = card._getPinchZoom();
-    const zoomerRect = card._getPinchZoom().getBoundingClientRect();
+    if (!zoomerContent || !pinchZoom) return;
+    const zoomerRect = pinchZoom.getBoundingClientRect();
     card.mapScale = Math.max(card.mapScale * diff, 0.5);
     zoomerContent.style.transitionDuration = "200ms";
     pinchZoom.scaleTo(card.mapScale, {
@@ -343,6 +344,7 @@ export function fitMapViewToLayoutWidth(card: XiaomiVacuumMapCard): void {
 
 export function calculateScale(card: XiaomiVacuumMapCard): void {
     const pinchZoom = card._getPinchZoom();
+    if (!pinchZoom) return;
     card.mapScale = pinchZoom.scale;
     card.mapX = pinchZoom.x;
     card.mapY = pinchZoom.y;
@@ -578,7 +580,7 @@ export function restoreMapView(card: XiaomiVacuumMapCard): void {
     // `complete` alone would starve the restore during that load; once we have measured a real
     // image the laid out content box is enough to position against.
     const mapImage = card._getMapImage();
-    const imageReady = mapImage && ((mapImage.complete && mapImage.naturalWidth > 0) || card.realImageWidth > 0);
+    const imageReady = mapImage && ((mapImage.complete && mapImage.naturalWidth > 0) || (card.realImageWidth ?? 0) > 0);
     if (!imageReady) {
         return;
     }

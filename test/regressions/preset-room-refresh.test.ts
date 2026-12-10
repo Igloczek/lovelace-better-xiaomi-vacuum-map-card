@@ -141,7 +141,7 @@ describe("room refresh on preset switch (#385)", () => {
         await selectPreset(card, 1);
         await card.fireMapLoad();
 
-        expect(card.element._getCurrentPreset().map_source.camera).toBe(SECOND_CAMERA);
+        expect(card.element._getCurrentPreset()?.map_source.camera).toBe(SECOND_CAMERA);
         expect(roomIds(card)).toEqual(SECOND_ROOM_IDS);
         expect(roomLabel(card, "7")).toBe("Office");
         expect(roomLabel(card, "8")).toBe("Loft");
@@ -164,7 +164,7 @@ describe("room refresh on preset switch (#385)", () => {
         // identity refresh, not from `_setPresetIndex`.
         await selectPreset(card, 1);
         await card.fireMapLoad();
-        expect(card.element._getCurrentPreset().map_source.camera).toBe(fixture.camera.entity_id);
+        expect(card.element._getCurrentPreset()?.map_source.camera).toBe(fixture.camera.entity_id);
         expect(roomIds(card)).toEqual(FIRST_ROOM_IDS);
 
         // The camera keeps its entity id but reports a new map: new rooms, new `last_updated` and a

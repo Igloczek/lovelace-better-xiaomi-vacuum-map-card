@@ -60,8 +60,8 @@ describe("a late preset generation", () => {
         const element = card.element;
         expect({
             index: element.presetIndex,
-            name: element.currentPreset.preset_name,
-            entity: element.currentPreset.entity,
+            name: element.currentPreset?.preset_name,
+            entity: element.currentPreset?.entity,
         }).toEqual({ index: 0, name: "Downstairs", entity: twoPresetConfig().entity });
     });
 
@@ -77,7 +77,7 @@ describe("a late preset generation", () => {
         await settle(card.element, 300);
 
         expect(card.element.selectedMode).toBe(1);
-        expect(card.element.currentPreset.preset_name).toBe("Upstairs");
+        expect(card.element.currentPreset?.preset_name).toBe("Upstairs");
     });
 
     it("runs once per mount, not once without hass and again with it", async () => {

@@ -181,7 +181,7 @@ function findCurrentMapSelect(hass: HomeAssistantFixed | undefined, vacuumId: st
 
 function currentMapName(card: XiaomiVacuumMapCard): string | undefined {
     const select = findCurrentMapSelect(card.hass, card._getCurrentPreset()?.entity);
-    const state = select ? card.hass.states[select]?.state : undefined;
+    const state = select ? card.hass?.states[select]?.state : undefined;
     return state && state !== "unknown" && state !== "unavailable" ? state : undefined;
 }
 

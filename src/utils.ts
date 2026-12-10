@@ -126,7 +126,7 @@ export function getWatchedEntities(config: XiaomiVacuumMapCardConfig): string[] 
 export function isConditionMet(
     condition: ConditionConfig,
     internalVariables: VariablesStorage,
-    hass: HomeAssistantFixed,
+    hass: HomeAssistantFixed | undefined,
 ): boolean {
     // No source, or a source without a value: undefined, which no `value` (not even `false` or `0`)
     // and no numeric comparison matches.
@@ -134,9 +134,9 @@ export function isConditionMet(
     if (condition.internal_variable && condition.internal_variable in internalVariables) {
         currentValue = internalVariables[condition.internal_variable];
     } else if (condition.entity) {
-        // A removed or not-yet-loaded entity has no state: its value is unknown, so a `value`
-        // condition is not met and a `value_not` condition is.
-        const entity = hass.states[condition.entity];
+        // A removed or not-yet-loaded entity (or no hass yet) has no state: its value is unknown, so
+        // a `value` condition is not met and a `value_not` condition is.
+        const entity = hass?.states[condition.entity];
         currentValue = condition.attribute ? entity?.attributes?.[condition.attribute] : entity?.state;
     }
     const { value, value_not, above, below } = condition;
@@ -169,7 +169,7 @@ function numericValue(value: unknown): number | undefined {
 export function areConditionsMet(
     config: ConditionalObjectConfig,
     internalVariables: VariablesStorage,
-    hass: HomeAssistantFixed,
+    hass: HomeAssistantFixed | undefined,
 ): boolean {
     return (config.conditions ?? []).every(condition => isConditionMet(condition, internalVariables, hass));
 }
@@ -228,7 +228,7 @@ export function errorMessage(e: unknown): string {
 
 export function getMousePosition(
     event: MouseEvent | TouchEvent,
-    element: SVGGraphicsElement,
+    element: SVGGraphicsElement | null,
     scale: number,
 ): MousePosition {
     let clientX, clientY;
@@ -246,7 +246,7 @@ export function getMousePosition(
 
     // The screen CTM already accounts for pan, zoom and rotation, so inverting it maps a screen
     // point straight back into the map's own coordinates whatever the map is currently doing.
-    const screenCtm = element.getScreenCTM ? element.getScreenCTM() : null;
+    const screenCtm = element?.getScreenCTM ? element.getScreenCTM() : null;
     if (screenCtm) {
         const point = getScratchPoint();
         point.x = clientX;
@@ -259,6 +259,7 @@ export function getMousePosition(
     if (event instanceof MouseEvent) {
         return new MousePosition(event.offsetX, event.offsetY);
     }
+    if (!element) return new MousePosition(NaN, NaN);
     const bounds = element.getBoundingClientRect();
     return new MousePosition((clientX - bounds.x) / scale, (clientY - bounds.y) / scale);
 }
@@ -445,8 +446,8 @@ export function getFilledTemplate(
     return target;
 }
 
-export function getDynamicPredefinedSelectionItems(hass: HomeAssistantFixed, source: string[]): unknown[] {
-    const entity = hass.states[source[0]];
+export function getDynamicPredefinedSelectionItems(hass: HomeAssistantFixed | undefined, source: string[]): unknown[] {
+    const entity = hass?.states[source[0]];
     if (!entity) {
         return [];
     }

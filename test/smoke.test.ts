@@ -17,7 +17,7 @@ describe("card renders from the synthetic fixture", () => {
         const card = await mountCard(fixtureConfig(fixture), fixtureHass(fixture));
 
         expect(card.shadowRoot.querySelector("ha-card")).not.toBeNull();
-        expect(card.element._getCurrentPreset().entity).toBe("vacuum.roborock_s7");
+        expect(card.element._getCurrentPreset()?.entity).toBe("vacuum.roborock_s7");
 
         const mapImage = card.shadowRoot.getElementById("map-image-source") as HTMLImageElement | null;
         expect(mapImage).not.toBeNull();

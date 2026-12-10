@@ -30,7 +30,7 @@ export class IconListGenerator {
     };
 
     public static async generate(
-        hass: HomeAssistantFixed,
+        hass: HomeAssistantFixed | undefined,
         vacuumEntity: string,
         platform: string,
         language: Language,

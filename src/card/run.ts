@@ -1,5 +1,6 @@
 import { ActionHandlerEvent, forwardHaptic } from "custom-card-helpers";
-import { ActionHandlerFunction, VariablesStorage } from "../types/types";
+import { ActionHandlerFunction, CardPresetConfig, VariablesStorage } from "../types/types";
+import type { HomeAssistantFixed } from "../types/fixes";
 import type { MapMode } from "../model/map_mode/map-mode";
 import { EVENT_SERVICE_CALL, EVENT_SERVICE_CALL_GET } from "../const";
 import { dispatchEditorEvent, isRequestFor, readEditorEvent } from "./editor-protocol";
@@ -65,8 +66,8 @@ function sendFailure(card: XiaomiVacuumMapCard): FailureReport {
  * Returns true when the run was refused.
  */
 function refuseUnavailableVacuum(card: XiaomiVacuumMapCard): boolean {
-    const entity = card._getCurrentPreset().entity;
-    const state = card.hass?.states?.[entity];
+    const entity = card._getCurrentPreset()?.entity;
+    const state = entity === undefined ? undefined : card.hass?.states?.[entity];
     if (state && state.state !== "unavailable") return false;
     refuse(card, "vacuum_unavailable");
     return true;
@@ -89,7 +90,8 @@ function hasUnsendableRoomSelection(card: XiaomiVacuumMapCard, mode: MapMode | u
  */
 export async function handleServiceCallGet(card: XiaomiVacuumMapCard, e?: Event): Promise<void> {
     const request = e ? readEditorEvent(EVENT_SERVICE_CALL_GET, e) : {};
-    if (!isRequestFor(request, card.config.entity, card.config.map_source?.camera)) return;
+    // A card attached before its config has no call to show.
+    if (!card.config || !isRequestFor(request, card.config.entity, card.config.map_source?.camera)) return;
     const currentPreset = card._getCurrentPreset();
     const currentMode = card._getCurrentMode();
     const answer = (detail: { serviceCall?: string; error?: string }): void => {
@@ -100,13 +102,15 @@ export async function handleServiceCallGet(card: XiaomiVacuumMapCard, e?: Event)
         return;
     }
     const { selection, variables } = card._getSelection(currentMode);
-    if (selection.length === 0 || !currentMode) {
+    // Modes are built from a preset once hass is there; without them there is nothing selected.
+    const hass = card.hass;
+    if (selection.length === 0 || !currentMode || !currentPreset || !hass) {
         answer({ error: card._localize("feedback.select_first") });
         return;
     }
     let serviceCalls: ServiceCall[];
     try {
-        serviceCalls = await currentMode.getServiceCalls(card.hass, currentPreset.entity, selection, card.repeats, {
+        serviceCalls = await currentMode.getServiceCalls(hass, currentPreset.entity, selection, card.repeats, {
             ...card.internalVariables,
             ...variables,
         });
@@ -124,7 +128,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
     // renders through the websocket first, so a guard placed after the render would let a quick
     // second tap render and send the same run again once the first call finished. The spinning
     // run button already says a run is out, so the second tap is ignored without a word.
-    if (!debug && !(card.config.debug ?? false) && card.serviceCallInFlight) return;
+    if (!debug && !(card.config?.debug ?? false) && card.serviceCallInFlight) return;
     // A ROOM mode whose whole selection is unavailable sends nothing: refuse before the template
     // render or the service call, and keep the selection so the user can see what happened.
     if (hasUnsendableRoomSelection(card, currentMode)) {
@@ -132,12 +136,15 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         return;
     }
     const { selection, variables } = card._getSelection(currentMode);
-    const nothingSelected = selection.length === 0 || !currentMode;
+    // Modes are built from a preset once hass is there, so a mode without either cannot happen;
+    // the check narrows them.
+    const hass = card.hass;
+    const nothingSelected = selection.length === 0 || !currentMode || !currentPreset || !hass;
     if (nothingSelected) {
         // Said after the reset below, which gives a zone mode its default zone back: the hint is
         // about the selection the user now sees.
     } else {
-        const showOnly = debug || (card.config.debug ?? false);
+        const showOnly = debug || (card.config?.debug ?? false);
         // Showing the call (hold, `debug`) sends nothing, so it works while the vacuum is offline.
         if (!showOnly && refuseUnavailableVacuum(card)) return;
         const place = runPlace(card);
@@ -152,7 +159,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         }
         let sent = false;
         try {
-            sent = await sendSelection(card, currentMode, selection, variables, showOnly);
+            sent = await sendSelection(card, hass, currentPreset, currentMode, selection, variables, showOnly);
         } finally {
             if (!showOnly) card.serviceCallInFlight = false;
         }
@@ -172,7 +179,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
             });
         }
     }
-    if (currentPreset.clean_selection_on_start ?? true) {
+    if (currentPreset?.clean_selection_on_start ?? true) {
         setCurrentMode(card, card.selectedMode);
     }
     selectionChanged(card);
@@ -186,12 +193,14 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
  */
 async function sendSelection(
     card: XiaomiVacuumMapCard,
+    hass: HomeAssistantFixed,
+    preset: CardPresetConfig,
     currentMode: MapMode,
     selection: unknown[],
     variables: VariablesStorage,
     showOnly: boolean,
 ): Promise<boolean> {
-    const entity = card._getCurrentPreset().entity;
+    const entity = preset.entity;
     // `runSelection` refuses a ROOM selection that would send nothing before it gets here, and an
     // empty `selection` takes the `no_selection` path, so a ROOM run always carries a room id.
     const runRoomIds =
@@ -202,12 +211,12 @@ async function sendSelection(
     // zones, not a new editable one; taken before the template render awaits, as the room ids are.
     // A selection that stays (`clean_selection_on_start: false`) is the run's area already.
     const runZones =
-        currentMode.isManualRectangleSelection() && (card._getCurrentPreset().clean_selection_on_start ?? true)
+        currentMode.isManualRectangleSelection() && (preset.clean_selection_on_start ?? true)
             ? card.selectedManualRectangles.map(r => ({ zone: r.vacuumZone, angle: r.angle }))
             : [];
     let serviceCalls: ServiceCall[];
     try {
-        serviceCalls = await currentMode.getServiceCalls(card.hass, entity, selection, card.repeats, {
+        serviceCalls = await currentMode.getServiceCalls(hass, entity, selection, card.repeats, {
             ...card.internalVariables,
             ...variables,
         });
@@ -287,7 +296,9 @@ export async function callServiceForReason(
     target?: Record<string, unknown>,
 ): Promise<string | undefined> {
     try {
-        await (card.hass.callService as CallServiceWithNotify)(domain, service, serviceData, target, false);
+        const callService = card.hass?.callService as CallServiceWithNotify | undefined;
+        if (!callService) throw new Error("Home Assistant is not connected");
+        await callService(domain, service, serviceData, target, false);
         return undefined;
     } catch (e) {
         console.error(`Service call ${domain}.${service} failed`, serviceData, e);

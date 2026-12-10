@@ -49,13 +49,13 @@ function generatedTexts(handle: CardHandle) {
         modes: [...root.querySelectorAll(".map-controls .dropdown-menu-entry-text")].map(e => e.textContent?.trim()),
         currentMode: root.querySelector(".map-controls .dropdown-menu-button-text")?.textContent?.trim(),
         tiles: [...root.querySelectorAll(".tile-title")].map(e => e.textContent?.trim()),
-        icons: (handle.element.currentPreset.icons ?? []).map(i => i.tooltip),
+        icons: (handle.element.currentPreset!.icons ?? []).map(i => i.tooltip),
     };
 }
 
 /** What the generated texts read in `language`, built from the platform's own templates. */
 function expectWrittenIn(handle: CardHandle, language: string): void {
-    const platform = PlatformGenerator.getPlatformName(handle.element.currentPreset.vacuum_platform);
+    const platform = PlatformGenerator.getPlatformName(handle.element.currentPreset!.vacuum_platform);
     const modeNames = handle.element.modes.map(mode => {
         const template = PlatformGenerator.getModeTemplate(platform, mode.config.template ?? "");
         return localize(template.name ?? "", language);

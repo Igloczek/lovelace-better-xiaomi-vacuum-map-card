@@ -153,18 +153,22 @@ export function startActiveRoomRun(card: XiaomiVacuumMapCard, run: ActiveRoomRun
  * while the run button's call is still in flight. Tiles keep
  * showing the real state.
  */
-export function getIconHass(card: XiaomiVacuumMapCard, preset: CardPresetConfig): HomeAssistantFixed {
-    const stateObj = card.hass?.states[preset.entity];
-    if (!stateObj) return card.hass;
+export function getIconHass(
+    card: XiaomiVacuumMapCard,
+    preset: CardPresetConfig,
+    hass: HomeAssistantFixed,
+): HomeAssistantFixed {
+    const stateObj = hass.states[preset.entity];
+    if (!stateObj) return hass;
     // While the run button's call waits for Home Assistant's answer nothing is stored yet, but the
     // start is just as pending: a slow integration answers only after the device replied.
     const pending: ActiveRoomRun | undefined = card.serviceCallInFlight
         ? { entity: preset.entity, roomIds: [], startedAt: Date.now(), seenActive: false }
         : card.activeRoomRun;
-    if (!pending || pending.entity !== preset.entity) return card.hass;
+    if (!pending || pending.entity !== preset.entity) return hass;
     const expected = expectedVacuumState(pending, stateObj.state, stateObj.last_changed);
-    if (expected === undefined || expected === stateObj.state) return card.hass;
-    return { ...card.hass, states: { ...card.hass.states, [preset.entity]: { ...stateObj, state: expected } } };
+    if (expected === undefined || expected === stateObj.state) return hass;
+    return { ...hass, states: { ...hass.states, [preset.entity]: { ...stateObj, state: expected } } };
 }
 
 function clearTimer(card: XiaomiVacuumMapCard): void {

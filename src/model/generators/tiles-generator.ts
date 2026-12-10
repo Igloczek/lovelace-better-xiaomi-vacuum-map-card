@@ -59,7 +59,7 @@ export function resolveTileMultiplier(tileTemplate: TileTemplate, sourceUnit: st
 
 export class TilesGenerator {
     public static async generate(
-        hass: HomeAssistantFixed,
+        hass: HomeAssistantFixed | undefined,
         vacuumEntity: string,
         platform: string,
         language: Language,

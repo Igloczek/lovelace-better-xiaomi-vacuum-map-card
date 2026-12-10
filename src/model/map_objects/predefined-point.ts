@@ -27,7 +27,7 @@ export class PredefinedPoint extends PredefinedMapObject {
 
     public static getFromEntities(
         newMode: MapMode,
-        hass: HomeAssistantFixed,
+        hass: HomeAssistantFixed | undefined,
         contextCreator: () => Context,
     ): PredefinedPoint[] {
         return newMode.predefinedSelections

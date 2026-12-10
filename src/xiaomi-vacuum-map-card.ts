@@ -210,14 +210,14 @@ windowWithCards.customCards.push({
 @customElement(CARD_CUSTOM_ELEMENT_NAME)
 export class XiaomiVacuumMapCard extends LitElement {
     @state() oldConfig = false;
-    @state() config!: XiaomiVacuumMapCardConfig;
-    @state() presetIndex!: number;
-    @state() realScale!: number;
-    @state() realImageWidth!: number;
-    @state() realImageHeight!: number;
-    @state() mapScale!: number;
-    @state() mapX!: number;
-    @state() mapY!: number;
+    @state() config?: XiaomiVacuumMapCardConfig;
+    @state() presetIndex?: number;
+    @state() realScale = 1;
+    @state() realImageWidth?: number;
+    @state() realImageHeight?: number;
+    @state() mapScale = 1;
+    @state() mapX = 0;
+    @state() mapY = 0;
     @state() public repeats = 1;
     @state() selectedMode = 0;
     @state() mapLocked = false;
@@ -225,7 +225,7 @@ export class XiaomiVacuumMapCard extends LitElement {
     @state() configErrors: string[] = [];
     @state() connected = false;
     @state() public internalVariables = {};
-    currentPreset!: CardPresetConfig;
+    currentPreset?: CardPresetConfig;
     watchedEntities: string[] = [];
     /** A map refresh press waiting for its map (`map_source.refresh_button`). */
     mapRefreshBusy?: MapRefreshBusy;
@@ -322,8 +322,8 @@ export class XiaomiVacuumMapCard extends LitElement {
     /** Selected keys kept while their source is unknown (see `restoreSelection`). */
     heldSelection?: SelectionSnapshot;
     modes: MapMode[] = [];
-    shouldHandleMouseUp!: boolean;
-    lastHassUpdate!: Date;
+    shouldHandleMouseUp = false;
+    lastHassUpdate?: Date;
     public isInEditor = false;
     mapViewCardKey?: string;
     mapViewCardKeyPath?: string;
@@ -360,7 +360,7 @@ export class XiaomiVacuumMapCard extends LitElement {
     mapResizeObserver?: ResizeObserver;
     observedMapCanvas?: HTMLCanvasElement;
 
-    @property({ attribute: false }) public _hass!: HomeAssistantFixed;
+    @property({ attribute: false }) public _hass?: HomeAssistantFixed;
 
     /**
      * Set by Home Assistant's `hui-card` wrapper (`layout = "grid"` in a sections view). Reflected
@@ -369,7 +369,7 @@ export class XiaomiVacuumMapCard extends LitElement {
      */
     @property({ reflect: true }) public layout?: string;
 
-    public get hass(): HomeAssistantFixed {
+    public get hass(): HomeAssistantFixed | undefined {
         return this._hass;
     }
 
@@ -657,7 +657,11 @@ export class XiaomiVacuumMapCard extends LitElement {
         if (this.configErrors.length > 0) {
             return showConfigErrors(this, this.configErrors);
         }
-        const invalidEntities = areAllEntitiesDefined(this.watchedEntities, this.hass);
+        // Home Assistant can attach the card before its first hass; the map renders once it arrives.
+        const hass = this.hass;
+        const config = this.config;
+        if (!hass || !config) return;
+        const invalidEntities = areAllEntitiesDefined(this.watchedEntities, hass);
         if (invalidEntities.length > 0) {
             return showInvalidEntities(this, invalidEntities);
         }
@@ -665,17 +669,25 @@ export class XiaomiVacuumMapCard extends LitElement {
         let preset = this._getCurrentPreset();
         const allPresets = getAllPresets(this);
         let availablePresets = getAllAvailablePresets(this);
-        let availablePresetIndex = availablePresets.indexOf(allPresets[this.presetIndex]);
+        const availableIndexOf = (index: number | undefined): number =>
+            index === undefined ? -1 : availablePresets.indexOf(allPresets[index]);
+        let availablePresetIndex = availableIndexOf(this.presetIndex);
         if (availablePresetIndex === -1) {
             this._firstHass();
             preset = this._getCurrentPreset();
             availablePresets = getAllAvailablePresets(this);
-            availablePresetIndex = availablePresets.indexOf(allPresets[this.presetIndex]);
+            availablePresetIndex = availableIndexOf(this.presetIndex);
         }
+        // A valid config always has a preset (`setConfig` sets it); this only narrows the type.
+        if (!preset) return;
         updateCalibration(this, preset);
 
-        const tiles = preset.tiles?.filter(tile => areConditionsMet(tile, this.internalVariables, this.hass));
-        const icons = IconsWrapper.preprocessIcons(preset.icons, this.internalVariables, getIconHass(this, preset));
+        const tiles = preset.tiles?.filter(tile => areConditionsMet(tile, this.internalVariables, hass));
+        const icons = IconsWrapper.preprocessIcons(
+            preset.icons,
+            this.internalVariables,
+            getIconHass(this, preset, hass),
+        );
         const modes = this.modes;
 
         const mapSrc = getMapSrc(this, preset);
@@ -884,8 +896,8 @@ export class XiaomiVacuumMapCard extends LitElement {
                 @keydown=${(e: KeyboardEvent) => dismissOnEscape(this, e)}
                 @scroll=${{ handleEvent: (e: Event) => dismissFloatingOnScroll(this, e), capture: true }}>
                 ${conditional(
-                    (this.config.title ?? "").length > 0,
-                    () => html`<h1 class="card-header">${this.config.title}</h1>`,
+                    (config.title ?? "").length > 0,
+                    () => html`<h1 class="card-header">${config.title}</h1>`,
                 )}
                 <better-xvmc-preset-selector
                     .activationFailed=${failedControlKey(this) === PRESET_KEY}
@@ -941,12 +953,13 @@ export class XiaomiVacuumMapCard extends LitElement {
         scheduleFloatingFeedback(this);
     }
 
-    public _getCurrentPreset(): CardPresetConfig {
+    public _getCurrentPreset(): CardPresetConfig | undefined {
         return this.currentPreset;
     }
 
     _firstHass(): void {
-        if (this.configErrors.length === 0 && !this.oldConfig) {
+        // Home Assistant can hand the card hass before its config; `setConfig` selects the preset then.
+        if (this.config && this.configErrors.length === 0 && !this.oldConfig) {
             const allPresets = getAllPresets(this);
             const allAvailablePresets = getAllAvailablePresets(this);
             const index = allPresets.indexOf(allAvailablePresets[0]);
@@ -1122,24 +1135,24 @@ export class XiaomiVacuumMapCard extends LitElement {
 
     readonly _flushMapView = (): void => flushMapView(this);
 
-    _getPinchZoom(): PinchZoom {
-        return this.shadowRoot?.getElementById("map-zoomer") as PinchZoom;
+    _getPinchZoom(): PinchZoom | null {
+        return (this.shadowRoot?.getElementById("map-zoomer") ?? null) as PinchZoom | null;
     }
 
-    _getMapImage(): HTMLImageElement {
-        return this.shadowRoot?.getElementById("map-image-source") as HTMLImageElement;
+    _getMapImage(): HTMLImageElement | null {
+        return (this.shadowRoot?.getElementById("map-image-source") ?? null) as HTMLImageElement | null;
     }
 
-    _getMapCanvas(): HTMLCanvasElement {
-        return this.shadowRoot?.getElementById("map-image") as HTMLCanvasElement;
+    _getMapCanvas(): HTMLCanvasElement | null {
+        return (this.shadowRoot?.getElementById("map-image") ?? null) as HTMLCanvasElement | null;
     }
 
-    _getMapZoomerContent(): HTMLElement {
-        return this.shadowRoot?.getElementById("map-zoomer-content") as HTMLElement;
+    _getMapZoomerContent(): HTMLElement | null {
+        return this.shadowRoot?.getElementById("map-zoomer-content") ?? null;
     }
 
-    _getSvgWrapper(): SVGGraphicsElement {
-        return this.shadowRoot?.querySelector("#svg-wrapper") as SVGGraphicsElement;
+    _getSvgWrapper(): SVGGraphicsElement | null {
+        return this.shadowRoot?.querySelector<SVGGraphicsElement>("#svg-wrapper") ?? null;
     }
 
     _localize(ts: TranslatableString): string {

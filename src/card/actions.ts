@@ -64,6 +64,8 @@ export function handleActionWithConfig(
         // Another action of the control (a hold that opens more-info) still acts.
         if (isActivityRunning(node, report.place, action)) return;
         const currentPreset = node._getCurrentPreset();
+        // Icons and tiles are drawn from a preset; without one there is no action to run.
+        if (!currentPreset) return;
         const currentMode = node._getCurrentMode();
         let itemVariables: VariablesStorage = {};
         itemVariables[TemplatableItemValue.VACUUM_ENTITY_ID] = currentPreset.entity;
@@ -140,7 +142,9 @@ export function handleActionWithConfig(
  */
 function menuReported(node: XiaomiVacuumMapCard, key: string): { reported: boolean; current?: string } {
     const preset = node._getCurrentPreset();
-    const icons = IconsWrapper.preprocessIcons(preset.icons, node.internalVariables, getIconHass(node, preset));
+    const hass = node.hass;
+    if (!preset || !hass) return { reported: false };
+    const icons = IconsWrapper.preprocessIcons(preset.icons, node.internalVariables, getIconHass(node, preset, hass));
     for (const icon of icons) {
         if (!Array.isArray(icon) || !icon.some(entry => feedbackKey(entry) === key)) continue;
         const chosen = icon.find(entry => feedbackKey(entry) === key);
