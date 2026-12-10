@@ -2,6 +2,7 @@ import { forwardHaptic } from "custom-card-helpers";
 import type { ReplacedKey } from "../types/types";
 import { CalibrationPoint, CardPresetConfig, VariablesStorage } from "../types/types";
 import { EMPTY_MAP_MODE } from "../const";
+import { cardLanguage } from "../localize/localize";
 import { areConditionsMet, getWatchedEntities } from "../utils";
 import { MapMode } from "../model/map_mode/map-mode";
 import { PlatformGenerator } from "../model/generators/platform-generator";
@@ -263,7 +264,7 @@ export function getModes(card: XiaomiVacuumMapCard, config: CardPresetConfig) {
         (config.map_modes?.length ?? -1) === -1 || vacuumPlatform.startsWith("Setup")
             ? PlatformGenerator.generateDefaultModes(vacuumPlatform, cameraHasRooms(card, config))
             : (config.map_modes ?? [EMPTY_MAP_MODE])
-    ).map(m => new MapMode(vacuumPlatform, m, card.config.language));
+    ).map(m => new MapMode(vacuumPlatform, m, cardLanguage(card.hass, card.config)));
 }
 
 /**
@@ -291,7 +292,7 @@ export function refreshDefaultModes(card: XiaomiVacuumMapCard): void {
     const missing = PlatformGenerator.generateDefaultModes(platform, true).filter(m => !present.has(m.template));
     if (missing.length === 0) return;
     const hadModes = card.modes.length > 0;
-    card.modes = [...card.modes, ...missing.map(m => new MapMode(platform, m, card.config.language))];
+    card.modes = [...card.modes, ...missing.map(m => new MapMode(platform, m, cardLanguage(card.hass, card.config)))];
     if (!hadModes) setCurrentMode(card, 0, false);
 }
 

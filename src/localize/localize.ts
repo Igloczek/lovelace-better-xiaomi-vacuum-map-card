@@ -107,13 +107,22 @@ export function localize(ts: TranslatableString, lang?: Language, fallback?: str
     }
 }
 
+/**
+ * The language of a card's texts: its configured `language`, else the user's Home Assistant
+ * language. Every text the card shows, generated mode names, tile labels and icon tooltips
+ * included, resolves its language here so one card never mixes two languages.
+ */
+export function cardLanguage(hass?: HomeAssistantFixed, config?: XiaomiVacuumMapCardConfig): Language {
+    return config?.language ?? hass?.locale?.language;
+}
+
 export function localizeWithHass(
     ts: TranslatableString,
     hass?: HomeAssistantFixed,
     config?: XiaomiVacuumMapCardConfig,
     fallback?: string,
 ): string {
-    return localize(ts, config?.language ?? hass?.locale?.language, fallback);
+    return localize(ts, cardLanguage(hass, config), fallback);
 }
 
 export function localizeEntity(hass: HomeAssistantFixed, config: EntityConfig, entity: HassEntity): string {
