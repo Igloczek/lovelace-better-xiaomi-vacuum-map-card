@@ -1018,7 +1018,14 @@ export class XiaomiVacuumMapCard extends LitElement {
 
     async _mouseUp(event: PointerEvent | MouseEvent | TouchEvent): Promise<void> {
         const currentMode = this._getCurrentMode();
-        if (!(event instanceof MouseEvent && event.button !== 0) && this.shouldHandleMouseUp && currentMode) {
+        // A tap is kept in vacuum coordinates, so it needs the calibration (the map shows a warning without it).
+        const calibrated = !!this.coordinatesConverter?.calibrated;
+        if (
+            !(event instanceof MouseEvent && event.button !== 0) &&
+            this.shouldHandleMouseUp &&
+            currentMode &&
+            calibrated
+        ) {
             const { x, y } = getMousePosition(event, this._getSvgWrapper(), 1);
             switch (currentMode.selectionType) {
                 case SelectionType.MANUAL_PATH:

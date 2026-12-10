@@ -50,9 +50,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Stale preset generation** (`src/card/presets.ts` `setPresetIndex`): drop a late icon/tile
   generation whose preset or generation token is no longer current, keep a mode picked meanwhile,
   skip the generation while `hass` is missing, and catch the last `.then`.
-- **Manual point and path in vacuum coordinates** (`src/model/map_objects/manual-point.ts`,
-  `manual-path.ts`): convert at the tap, as `ManualRectangle` does, so a resize or a new camera
-  frame does not move the target.
 - **Validate runtime calibration** (`src/card/presets.ts` `getCalibration`/`updateCalibration`):
   catch the `JSON.parse` of an `unavailable` entity and accept only 3–4 finite, non-degenerate
   points; otherwise show the invalid-calibration warning. *Needs council* (accepted values).

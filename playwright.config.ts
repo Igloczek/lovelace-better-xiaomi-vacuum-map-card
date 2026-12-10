@@ -71,6 +71,7 @@ export default defineConfig({
                 "live-path.spec.ts",
                 "rotated-zone.spec.ts",
                 "default-zone.spec.ts",
+                "manual-point-path.spec.ts",
                 "apartment.spec.ts",
                 "room-label-offsets.spec.ts",
                 "room-names.spec.ts",
