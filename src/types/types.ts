@@ -190,6 +190,15 @@ export interface MapModeConfig {
      * them. Platform templates set it where the integration is known to follow the order.
      */
     readonly cleaning_order?: boolean;
+    /**
+     * ROOM modes: where the mode's rooms and their ids come from. Omitted, the card decides: the
+     * camera's segments, or Home Assistant areas for a mode that cleans areas (#120). `camera`: the ids
+     * are the camera's segment ids, never areas. `predefined`: the rooms are exactly the
+     * `predefined_selections` and their ids are the mode's own (saved zones or spots, script names),
+     * so the camera's rooms are not offered and the ids are not checked against them. Platform
+     * templates set it where their ids are not segments; a configured value wins.
+     */
+    readonly room_source?: RoomSource;
     readonly repeats_type?: string;
     readonly max_repeats?: number;
     /** One service call, or a list of them sent in order (stopping at the first that fails). */
@@ -217,6 +226,10 @@ export interface MapModeConfig {
     readonly room_names?: { readonly [roomId: string]: string | number | false };
     readonly variables?: VariablesStorage;
 }
+
+/** The values of a ROOM mode's `room_source`. */
+export const ROOM_SOURCES = ["camera", "predefined"] as const;
+export type RoomSource = (typeof ROOM_SOURCES)[number];
 
 export interface RoomLabelOffsetConfig {
     readonly offset_x?: number;

@@ -820,6 +820,7 @@ on it, over a value card-mod or a theme gives the same control.
 | `predefined_selections` | list    | no<sup>3</sup>  | -       |                                                                                      |
 | `room_label_offsets`    | object  | no              | -       | ROOM modes: move room names, in screen or map-image pixels, without configuring the rooms ([moving a room's label](#room-label-offsets)) |
 | `room_names`            | object  | no              | -       | ROOM modes: rename a room, or hide its name with `false`, without configuring the rooms ([renaming or hiding a room's name](#room-names)) |
+| `room_source`           | string  | no              | template, else automatic | ROOM modes: where the rooms and their ids come from, `camera` or `predefined`<sup>5</sup> |
 
 > You can override any value from built-in template by providing it in your configuration
 
@@ -833,6 +834,33 @@ of: `PREDEFINED_RECTANGLE`, `PREDEFINED_POINT`. `ROOM` selections can be read au
 <sup>4</sup> Room ids read from the camera's `rooms` attribute are strings (`"13"`), configured ids are
 usually numbers. `id_type: number` sends a numeric id as a number and `id_type: string` sends every id
 as a string; without it the id is sent as it was read. Templates set it where the integration needs it.
+
+<a id="room-source"></a><sup>5</sup> Without `room_source` a `ROOM` mode's ids are the vacuum's
+segment ids: next to a camera that publishes `rooms` the card offers the camera's rooms, traces them
+from the map and marks a configured id the camera does not report as stale (a mode that cleans
+[Home Assistant areas](#cleaning-home-assistant-areas) uses area ids instead). Set
+`room_source: predefined` on a mode whose ids are its own, such as saved zones or spots, or script
+names: its rooms are exactly its `predefined_selections`, drawn from their own outlines and icons,
+the camera's rooms are not offered and no id is checked against them (so a deleted area or a renamed
+zone is not reported either). The rand256/ValetudoRE `vacuum_clean_zone_predefined` and
+`vacuum_goto_predefined` templates set it, also when you replace their `service_call_schema`;
+`room_source: camera` undoes that. `camera` says the ids are the camera's segment ids, and the card
+then never treats the mode as an area mode.
+
+```yaml
+map_modes:
+  - name: Scripts
+    icon: mdi:script
+    selection_type: ROOM
+    room_source: predefined
+    service_call_schema:
+      service: script.turn_on
+      service_data:
+        entity_id: "script.[[selection_unwrapped]]"
+    predefined_selections:
+      - id: clean_sofa
+        icon: { name: mdi:sofa, x: 25000, y: 26000 }
+```
 
 ### Supported templates
 
@@ -1007,7 +1035,7 @@ Format of data depends on selected `selection_type`:
 
  | Key             | Type                    | Required | Default      | Description                                                                                     |
  |-----------------|-------------------------|----------|--------------|-------------------------------------------------------------------------------------------------|
- | `id`            | string or number        | yes      | -            | Room's identifier: the vacuum's segment id, or a Home Assistant area id ([cleaning areas](#cleaning-home-assistant-areas)) |
+ | `id`            | string or number        | yes      | -            | Room's identifier: the vacuum's segment id, a Home Assistant area id ([cleaning areas](#cleaning-home-assistant-areas)), or an id of the mode's own with [`room_source: predefined`](#room-source) |
  | `outline`       | list                    | no       | -            | List of points forming an outline of a room (e.g. `[[25500,25500],[26500,25500],[25500,26500]]` |
  | `icon`          | object                  | no       | -            | [Icon definition](#icon-options); `pinned: true` keeps it at its own `x`/`y` ([moving a room's icon](#room-icon-position)) |
  | `label`         | object                  | no       | -            | [Label definition](#label-options)                                                              |
@@ -1274,7 +1302,9 @@ selected items and their order, which is the cleaning order.
   configuration that lowers the limit keeps the first items. A `PREDEFINED_POINT` mode keeps one
   point, as a tap does.
 - A configured room id that is neither a Home Assistant area nor in the camera `rooms` metadata is
-  stale: the card names it in a warning, draws it stale and never sends it.
+  stale: the card names it in a warning, draws it stale and never sends it. A mode whose ids are not
+  the camera's segments (saved zones or spots, script names) sets
+  [`room_source: predefined`](#room-source) so its ids are never checked against the camera.
 - A selected room whose id disappears from the camera `rooms` metadata (a re-map) can no longer be
   cleaned: the card leaves it out of the service call, draws it stale and, while it was the whole
   selection, names it in a warning and refuses the run instead of calling the service with an empty

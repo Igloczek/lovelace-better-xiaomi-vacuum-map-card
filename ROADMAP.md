@@ -68,9 +68,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   alone (the initial render and the reset) turns the map about the full image's centre, while
   `map_view.rotation` turns it about the middle of the cropped window. Aligning them changes the view
   of existing uneven-crop setups. *Needs council*.
-- **Mode ids that are not segments** (`src/card/selection.ts`, `src/card/rooms.ts`,
-  `rand256_valetudo_re.json`): let a ROOM mode say its ids are zones or spots, so camera rooms and
-  the stale audit leave them alone. *Needs council*.
 - **Template defects** (`BenjaminPaap_myneato.json` menu `type`, `romedtino_simple-wyze-vac.json`
   `max_selection`, `Tasshack_dreame-vacuum.json` `cleaning_count` unit) and a test that rejects
   unknown template keys. *Needs council* (generated defaults).

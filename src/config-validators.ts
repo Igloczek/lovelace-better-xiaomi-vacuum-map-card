@@ -14,6 +14,7 @@ import {
     PredefinedPointConfig,
     PredefinedSelectionConfig,
     PredefinedZoneConfig,
+    ROOM_SOURCES,
     RoomConfig,
     ServiceCallSchemaConfig,
     TileConfig,
@@ -384,6 +385,10 @@ function validateMapModeConfig(
     if (cleaningOrder !== undefined && cleaningOrder !== null && typeof cleaningOrder !== "boolean") {
         // A typo such as `cleaning_order: yes` would otherwise silently hide the numbers.
         errors.push(["validation.preset.map_modes.cleaning_order.invalid", "{0}", String(cleaningOrder)]);
+    }
+    const roomSource: unknown = config.room_source;
+    if (roomSource !== undefined && roomSource !== null && !(ROOM_SOURCES as readonly unknown[]).includes(roomSource)) {
+        errors.push(["validation.preset.map_modes.room_source.invalid", "{0}", String(roomSource)]);
     }
     if (!config.template && !config.icon) {
         errors.push("validation.preset.map_modes.icon.missing");

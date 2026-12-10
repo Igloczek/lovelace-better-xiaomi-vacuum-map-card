@@ -41,6 +41,7 @@
                 "name": "map_mode.vacuum_clean_zone_predefined",
                 "icon": "mdi:floor-plan",
                 "selection_type": "ROOM",
+                "room_source": "predefined",
                 "repeats_type": "EXTERNAL",
                 "max_repeats": 3,
                 "service_call_schema": {
@@ -72,6 +73,7 @@
                 "icon": "mdi:map-marker",
                 "max_selections": 1,
                 "selection_type": "ROOM",
+                "room_source": "predefined",
                 "repeats_type": "NONE",
                 "service_call_schema": {
                     "service": "mqtt.publish",

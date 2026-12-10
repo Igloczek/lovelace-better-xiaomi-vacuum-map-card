@@ -740,21 +740,19 @@ export class XiaomiVacuumMapCardEditor extends LitElement implements Omit<Lovela
     }
 
     /**
-     * Resolves a raw MapModeConfig's selection type the same way `MapMode` does: an explicit
-     * `selection_type` wins, otherwise the referenced platform template supplies it.
+     * Whether generated camera rooms may go into a raw MapModeConfig: a ROOM mode, its selection type
+     * resolved the same way `MapMode` does (an explicit `selection_type` wins, otherwise the referenced
+     * platform template supplies it), whose ids are not its own (`room_source: predefined`, configured
+     * or from the template): the saved zones or spots of such a mode must never be replaced.
      */
     private _isRoomMode(mode: MapModeConfig): boolean {
-        const roomSelectionType = SelectionType[SelectionType.ROOM];
-        if (mode.selection_type !== undefined) {
-            return mode.selection_type === roomSelectionType;
-        }
-        if (mode.template === undefined) {
-            return false;
-        }
-        return (
-            PlatformGenerator.getModeTemplate(this._vacuum_platform, mode.template)?.selection_type ===
-            roomSelectionType
-        );
+        const template =
+            mode.template === undefined
+                ? undefined
+                : PlatformGenerator.getModeTemplate(this._vacuum_platform, mode.template);
+        const selectionType = mode.selection_type ?? template?.selection_type;
+        const roomSource = mode.room_source ?? template?.room_source;
+        return selectionType === SelectionType[SelectionType.ROOM] && roomSource !== "predefined";
     }
 
     private _handleServiceCall(e: Event): void {
