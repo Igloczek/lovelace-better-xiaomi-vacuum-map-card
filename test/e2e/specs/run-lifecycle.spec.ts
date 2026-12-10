@@ -124,7 +124,7 @@ function playIcons(target: CardHandle): Promise<number> {
 }
 
 async function pressStart(page: Page, target: CardHandle): Promise<void> {
-    // The run control waits 250 ms for a possible double tap; its tap is the event waited for.
+    // Its tap (the action event) is what is waited for, not a fixed time.
     await clickForAction(page, target, ".map-actions-item.main");
 }
 

@@ -243,8 +243,8 @@ export async function exposeCardSettled(page: Page): Promise<void> {
 /**
  * A real click at the centre of `selector` (in the card's shadow root). When the click lands on a
  * control with an action handler, it waits for the `action` event it produces: a control with a
- * double tap fires its tap only after its 250 ms double-tap window, so a test that clicks again must
- * wait for that event, not for a fixed time. A click that lands on something else (a message over
+ * double tap (an icon or tile with `double_tap_action`) fires its tap only after its 250 ms
+ * double-tap window, so a test that clicks again must wait for that event, not for a fixed time. A click that lands on something else (a message over
  * the control) produces no action and returns once it is handled.
  */
 export async function clickForAction(page: Page, target: CardHandle, selector: string): Promise<void> {
