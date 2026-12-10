@@ -563,7 +563,11 @@ export function selectionChanged(card: XiaomiVacuumMapCard): void {
     // Only the editor shows the selection; the card computes it when a run starts.
     if (card.isInEditor) {
         const { selection } = card._getSelection(card._getCurrentMode());
-        dispatchEditorEvent(EVENT_SELECTION_CHANGED, { selection });
+        dispatchEditorEvent(EVENT_SELECTION_CHANGED, {
+            selection,
+            entity: card.config?.entity,
+            camera: card.config?.map_source?.camera,
+        });
     }
 }
 
