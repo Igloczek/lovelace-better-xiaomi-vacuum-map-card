@@ -1,4 +1,4 @@
-import { expect, openDashboard, shot, test, waitForCard } from "./helpers";
+import { expect, exposeCardSettled, openDashboard, shot, test, waitForCard } from "./helpers";
 
 /**
  * Generated configuration and validation against the real frontend: the real `hass` (its display
@@ -48,6 +48,7 @@ test("the card picker stub is built from the real hass", async ({ loggedIn: page
 });
 
 test("without map_modes, the camera's rooms add the room mode", async ({ loggedIn: page }) => {
+    await exposeCardSettled(page);
     const modes = await page.evaluate(async calibration => {
         const hass = (document.querySelector("home-assistant") as any).hass;
         const element = document.createElement("better-xiaomi-vacuum-map-card") as any;
@@ -60,7 +61,7 @@ test("without map_modes, the camera's rooms add the room mode", async ({ loggedI
         });
         element.hass = hass;
         document.body.appendChild(element);
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await (window as any).__cardSettled(element);
         const result = element.modes.map((mode: any) => mode.config.template);
         element.remove();
         return result;
@@ -69,6 +70,7 @@ test("without map_modes, the camera's rooms add the room mode", async ({ loggedI
 });
 
 test("malformed YAML shows Home Assistant's error card with the field", async ({ loggedIn: page }) => {
+    await exposeCardSettled(page);
     const shown = await page.evaluate(async () => {
         const hass = (document.querySelector("home-assistant") as any).hass;
         const element = document.createElement("better-xiaomi-vacuum-map-card") as any;
@@ -81,7 +83,7 @@ test("malformed YAML shows Home Assistant's error card with the field", async ({
         });
         element.hass = hass;
         document.body.appendChild(element);
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await (window as any).__cardSettled(element);
         const errorCard = element.shadowRoot?.querySelector("hui-error-card");
         const text = errorCard
             ? `${errorCard.shadowRoot?.textContent ?? ""} ${JSON.stringify(errorCard._config ?? {})}`
@@ -100,6 +102,7 @@ test("an empty icons: key renders the card; an empty id: or map: shows the error
     // YAML parses an empty key (`id:`, `map:`) as `null`; that is what Home Assistant hands to
     // setConfig for the configuration below. The card must treat it as an absent value and report
     // the field, not crash on `null.toString()` / `null.x`.
+    await exposeCardSettled(page);
     const shown = await page.evaluate(async calibration => {
         const hass = (document.querySelector("home-assistant") as any).hass;
         const entity = Object.keys(hass.states).find(id => id.startsWith("vacuum."));
@@ -114,7 +117,7 @@ test("an empty icons: key renders the card; an empty id: or map: shows the error
             });
             element.hass = hass;
             document.body.appendChild(element);
-            await new Promise(resolve => setTimeout(resolve, 500));
+            await (window as any).__cardSettled(element);
             const errorCard = element.shadowRoot?.querySelector("hui-error-card");
             const rendered = !!element.shadowRoot?.querySelector("ha-card");
             const text = errorCard

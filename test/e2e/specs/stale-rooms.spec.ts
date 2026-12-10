@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import {
+    cardSettled,
     expect,
     card,
     nextFrames,
@@ -223,7 +224,7 @@ async function zoomTo(page: Page, target: CardHandle, scale: number): Promise<vo
         if (Math.abs(current - requested) <= 0.01) break;
         const deltaY = Math.max(-120, Math.min(120, -(requested / current - 1) * 300));
         await page.mouse.wheel(0, deltaY);
-        await page.waitForTimeout(250);
+        await cardSettled(target);
     }
     const reached = await target.evaluate(element => element.mapScale as number);
     expect(Math.abs(reached - scale), `the map must really reach zoom ${scale}`).toBeLessThanOrEqual(0.02);

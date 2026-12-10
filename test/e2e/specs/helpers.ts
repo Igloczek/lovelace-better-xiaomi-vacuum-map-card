@@ -176,6 +176,110 @@ export async function waitForCard(page: Page, selector = CARD_SELECTOR): Promise
     });
 }
 
+/**
+ * Waits until the card has stopped changing on its own, the condition a step waits for instead of a
+ * fixed time: no pending Lit update, no delayed callback but the trailing map refresh, no debounced
+ * map view save, its preset's icons and tiles generated, every finite animation and transition in its
+ * shadow trees finished, and all of it still true after two painted frames. The visual harness has
+ * the same condition (`settled()` in `test/visual/harness.js`). Runs in the page.
+ */
+async function settleInPage(element: any, limit: number): Promise<void> {
+    const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    const generated = () => {
+        // An invalid or old-style config never generates a preset: the card shows its error instead.
+        if (element.generationFailed || !element.config || element.oldConfig || element.configErrors?.length) {
+            return true;
+        }
+        const presets = [element.config, ...(element.config.additional_presets ?? [])];
+        return element.currentPreset !== undefined && element.currentPreset !== presets[element.presetIndex];
+    };
+    const idle = () =>
+        !element.isUpdatePending &&
+        (element.delayedCallbacks?.size ?? 0) <= (element.trailingMapRefreshPending ? 1 : 0) &&
+        !element.mapViewSaveTimer &&
+        generated();
+    const ending = () => {
+        const found = new Set<Animation>();
+        const roots: ShadowRoot[] = element.shadowRoot ? [element.shadowRoot] : [];
+        while (roots.length) {
+            const root = roots.pop()!;
+            for (const animation of root.getAnimations()) found.add(animation);
+            for (const child of root.querySelectorAll("*")) if (child.shadowRoot) roots.push(child.shadowRoot);
+        }
+        return [...found].filter(animation => {
+            if (animation.playState !== "running" && !animation.pending) return false;
+            const end = animation.effect?.getComputedTiming().endTime;
+            return typeof end === "number" && Number.isFinite(end);
+        });
+    };
+    const started = Date.now();
+    for (;;) {
+        while (!idle()) {
+            if (Date.now() - started > limit) throw new Error("the card did not settle");
+            await frame();
+        }
+        await Promise.all(ending().map(animation => animation.finished.catch(() => undefined)));
+        await element.updateComplete;
+        await frame();
+        await frame();
+        if (idle() && ending().length === 0) return;
+    }
+}
+
+export async function cardSettled(target: CardHandle, timeout = 15_000): Promise<void> {
+    await target.evaluate(settleInPage, timeout);
+}
+
+/**
+ * Makes the settle condition available inside a spec's own `page.evaluate` as
+ * `window.__cardSettled(element)`, for cards a spec creates there.
+ */
+export async function exposeCardSettled(page: Page): Promise<void> {
+    await page.evaluate(
+        `window.__cardSettled = (element, limit = 15000) => (${settleInPage.toString()})(element, limit)`,
+    );
+}
+
+/**
+ * A real click at the centre of `selector` (in the card's shadow root). When the click lands on a
+ * control with an action handler, it waits for the `action` event it produces: a control with a
+ * double tap fires its tap only after its 250 ms double-tap window, so a test that clicks again must
+ * wait for that event, not for a fixed time. A click that lands on something else (a message over
+ * the control) produces no action and returns once it is handled.
+ */
+export async function clickForAction(page: Page, target: CardHandle, selector: string): Promise<void> {
+    const box = await target.locator.locator(selector).first().boundingBox();
+    if (!box) throw new Error(`the card has no ${selector}`);
+    await target.evaluate(element => {
+        const root: ShadowRoot = element.shadowRoot;
+        element.__nextAction = new Promise<void>(resolve => {
+            root.addEventListener(
+                "click",
+                (event: Event) => {
+                    const bound = event
+                        .composedPath()
+                        .some(node => (node as { actionHandler?: boolean }).actionHandler);
+                    if (!bound) resolve();
+                },
+                { once: true, capture: true },
+            );
+            root.addEventListener("action", () => resolve(), { once: true, capture: true });
+        });
+    });
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await target.evaluate(async (element, sel) => {
+        const timeout = new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error(`a click on ${sel} was not handled`)), 10_000),
+        );
+        try {
+            await Promise.race([element.__nextAction, timeout]);
+        } finally {
+            delete element.__nextAction;
+        }
+        await element.updateComplete;
+    }, selector);
+}
+
 export interface CardHandle {
     locator: ReturnType<Page["locator"]>;
     /** Runs a function against the card element itself (in the page), so its shadow root is reachable. */
@@ -299,7 +403,6 @@ export async function clickRoom(
         await page.evaluate(
             () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
         );
-        await page.waitForTimeout(50);
     }
     throw new Error(`room ${id} did not hold still on screen for a click`);
 }
@@ -365,7 +468,12 @@ export async function setCameraImage(page: Page, containerPath: string): Promise
 
 /** Saves a screenshot into the committed-or-linked artifacts directory. */
 export async function shot(page: Page, name: string): Promise<string> {
-    const file = path.join(ARTIFACTS, `${name}.png`);
+    // Every spec runs in both engines: a WebKit shot keeps its own file instead of replacing Chromium's.
+    const engine = base.info().project.name;
+    const file = path.join(
+        ARTIFACTS,
+        `${engine === "chromium" || name.includes(engine) ? name : `${name}-${engine}`}.png`,
+    );
     await page.screenshot({ path: file, fullPage: true });
     return file;
 }

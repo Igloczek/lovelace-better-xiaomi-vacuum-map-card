@@ -4,6 +4,7 @@ import {
     type CardHandle,
     cardMessage,
     clickRoom,
+    clickForAction,
     expect,
     getDashboardConfig,
     haNotification,
@@ -86,8 +87,7 @@ async function clickCentre(page: Page, box: Box): Promise<void> {
 
 /** A real click on the run button; the run control waits 250 ms for a possible double tap. */
 async function pressRun(page: Page, target: CardHandle): Promise<void> {
-    await clickCentre(page, (await boxOf(target, ".map-actions-item.main"))!);
-    await page.waitForTimeout(600);
+    await clickForAction(page, target, ".map-actions-item.main");
 }
 
 /** Hiding the element must change the pixels inside its own box. */
@@ -147,6 +147,8 @@ test.describe("the card says what came of an action, on the card", () => {
         expect(covered, "the hint covers the Start icon at 320 px").not.toBeNull();
         await clickCentre(page, covered!);
         await expect.poll(() => cardMessage(target)).toBeUndefined();
+        // An absence over time: a Start sent by the tap would have reached the vacuum by now. This
+        // is Home Assistant's live frontend, whose own timers a page clock would stop too.
         await page.waitForTimeout(1500);
         expect(await shownState(page)).toBe("docked");
         expect(await attribute(page, "commands")).toEqual([]);
@@ -219,6 +221,7 @@ test.describe("the card says what came of an action, on the card", () => {
         await clickCentre(page, (await boxOf(target, icon))!);
         await expect.poll(async () => (await cardMessage(target))?.reason).toBe("Fake vacuum did not answer");
         await shot(page, `card-feedback-icon-failed-open-390-${browserName}`);
+        // An absence over time, as above: a second Start would have reached the vacuum by now.
         await page.waitForTimeout(1500);
         expect(await shownState(page)).toBe("docked");
     });

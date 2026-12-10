@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./support";
 
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 
@@ -94,7 +95,7 @@ async function mount(page: Page, cardConfig: XiaomiVacuumMapCardConfig, zoom: nu
             { zoom, anchor },
         );
     }
-    await page.waitForTimeout(400);
+    await settled(page);
 }
 
 function box(page: Page, selector: string): Promise<Box> {
@@ -181,7 +182,7 @@ for (const selectionType of ["MANUAL_RECTANGLE", "MANUAL_ROTATABLE_RECTANGLE"]) 
 
                 await card.locator(".map-actions-item.main").click();
                 await expect(card.locator(".active-run-zone-wrapper")).toHaveCount(1);
-                await page.waitForTimeout(300);
+                await settled(page);
 
                 // No editable zone, no handle and no control in the DOM.
                 await expect(card.locator(".manual-rectangle-wrapper")).toHaveCount(0);

@@ -181,12 +181,14 @@ async function loadFixtures() {
     };
 }
 
+/**
+ * The browser's own frame callback. A spec that delays the page's frame callbacks to imitate a busy
+ * WebKit runner (`card-feedback.spec.ts`) keeps the original here, so the harness still waits for
+ * real frames while the card's callbacks run late.
+ */
 function nextFrame() {
-    return new Promise(resolve => requestAnimationFrame(() => resolve()));
-}
-
-function delay(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    const request = window.__harnessRequestAnimationFrame ?? window.requestAnimationFrame.bind(window);
+    return new Promise(resolve => request(() => resolve()));
 }
 
 async function waitFor(predicate, label, timeout = 5000) {
@@ -222,6 +224,97 @@ async function quiet() {
     await waitFor(idle, "the card to settle", 12_000);
     await settle();
     if (!idle()) throw new Error("visual harness: the card scheduled more work while settling");
+}
+
+/** True once the preset's icons and tiles are generated: the generation replaces `currentPreset`. */
+function generationDone(card) {
+    // An invalid or old-style config never generates a preset: the card shows its error instead.
+    if (card.generationFailed || !card.config || card.oldConfig || card.configErrors?.length) return true;
+    const presets = [card.config, ...(card.config?.additional_presets ?? [])];
+    return card.currentPreset !== undefined && card.currentPreset !== presets[card.presetIndex];
+}
+
+/**
+ * A delayed callback further away than this is a bound, not the next step: the trailing map refresh
+ * at the end of its 5 s window (see `quiet()`) or a press's safety timeout. `settled()` does not wait
+ * for those; a test that needs one waits for its own condition or uses `quiet()`.
+ */
+const SOON_MS = 1000;
+
+/**
+ * Records when each of the card's delayed callbacks is due (`delayedCallbackDue`), so `cardIdle`
+ * can tell the next step of a render from a far bound. Patched on the prototype once, so it covers
+ * every card, including one a spec creates itself, from its first callback.
+ */
+function trackDelayedCallbacks() {
+    const prototype = customElements.get(CARD_TAG).prototype;
+    const schedule = prototype._scheduleDelayedCallback;
+    prototype._scheduleDelayedCallback = function (callback, ms) {
+        const before = new Set(this.delayedCallbacks);
+        schedule.call(this, callback, ms);
+        this.delayedCallbackDue ??= new Map();
+        for (const timer of this.delayedCallbacks) {
+            if (!before.has(timer)) this.delayedCallbackDue.set(timer, performance.now() + ms);
+        }
+    };
+}
+
+/**
+ * Nothing left that changes what the card shows or stores soon: no pending Lit update, no delayed
+ * callback due within `SOON_MS`, no debounced map view save, and the preset generated.
+ */
+function cardIdle(card) {
+    const now = performance.now();
+    const soon = [...card.delayedCallbacks].some(timer => (card.delayedCallbackDue?.get(timer) ?? 0) - now < SOON_MS);
+    return !card.isUpdatePending && !soon && !card.mapViewSaveTimer && generationDone(card);
+}
+
+/** The card on the page: the harness's own, or one a spec created in its place. */
+function currentCard() {
+    return visual.card?.isConnected ? visual.card : (document.querySelector(CARD_TAG) ?? visual.card);
+}
+
+/** Every animation and transition in the page, shadow trees included. */
+function allAnimations() {
+    const found = new Set(document.getAnimations());
+    const roots = [document];
+    while (roots.length) {
+        const root = roots.pop();
+        for (const element of root.querySelectorAll("*")) {
+            if (!element.shadowRoot) continue;
+            for (const animation of element.shadowRoot.getAnimations()) found.add(animation);
+            roots.push(element.shadowRoot);
+        }
+    }
+    return [...found];
+}
+
+/** Animations and transitions that will end on their own (a spinner's infinite turn never does). */
+function endingAnimations() {
+    return allAnimations().filter(animation => {
+        if (animation.playState !== "running" && !animation.pending) return false;
+        const end = animation.effect?.getComputedTiming().endTime;
+        return typeof end === "number" && Number.isFinite(end);
+    });
+}
+
+/**
+ * Waits until what is on screen has stopped changing on its own: the card is idle (`cardIdle`),
+ * every finite animation and transition has finished, and both still hold after two painted frames.
+ * This is the condition a step waits for instead of a fixed time; it returns as soon as it holds.
+ */
+async function settled(timeout = 12_000) {
+    const started = Date.now();
+    const left = () => Math.max(0, timeout - (Date.now() - started));
+    for (;;) {
+        const card = currentCard();
+        if (card) await waitFor(() => cardIdle(card), "the card to settle", left());
+        const ending = endingAnimations();
+        if (ending.length) await Promise.all(ending.map(animation => animation.finished.catch(() => undefined)));
+        await settle();
+        if ((!card || cardIdle(card)) && endingAnimations().length === 0) return true;
+        if (!left()) throw new Error("visual harness: the card kept changing while settling");
+    }
 }
 
 function shadow() {
@@ -279,10 +372,10 @@ async function mount(config) {
         await waitFor(() => card.shadowRoot.querySelectorAll(".room-wrapper").length > 0, "room outlines");
         await settle();
     }
-    // `_setPresetIndex` finishes icon/tile generation on a 100 ms timer and then re-applies the
-    // selection mode. Wait past it so the first screenshot cannot catch the intermediate frame.
-    await delay(350);
-    await settle();
+    // `_setPresetIndex` finishes icon/tile generation and then re-renders on a 100 ms timer, and every
+    // render schedules a scale pass 100 ms later. Wait for all of it so the first screenshot cannot
+    // catch the intermediate frame.
+    await settled();
     return true;
 }
 
@@ -400,6 +493,7 @@ function describe() {
 visual.mount = mount;
 visual.setZoom = setZoom;
 visual.quiet = quiet;
+visual.settled = settled;
 visual.roomAnchor = roomAnchor;
 visual.roomOutlineBox = roomOutlineBox;
 visual.roomPoint = roomPoint;
@@ -410,6 +504,7 @@ window.visualHarness = visual;
 
 defineStubElements();
 customElements.whenDefined(CARD_TAG).then(async () => {
+    trackDelayedCallbacks();
     const fixture = await loadFixtures();
     visual.states = fixture.states;
     visual.registry = fixture.registry;

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./support";
 
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 
@@ -80,7 +81,7 @@ async function mount(page: Page, cardConfig: XiaomiVacuumMapCardConfig, zoom: nu
             { zoom, anchor },
         );
     }
-    await page.waitForTimeout(400);
+    await settled(page);
 }
 
 const pillSelector = (id: string): string => `.room-${id}-wrapper .room-pill`;
@@ -183,7 +184,7 @@ for (const [hiding, NAMES] of Object.entries(HIDING))
                         page.evaluate(() => (window as unknown as HarnessWindow).visualHarness.selectedRoomIds()),
                     )
                     .toContain(UNNAMED);
-                await page.waitForTimeout(200);
+                await settled(page);
                 expect(await text(page, pillSelector(UNNAMED))).toBe("1");
                 expect(await exists(page, `${pillSelector(UNNAMED)} .room-pill-name`)).toBe(false);
                 const badge = await box(page, pillSelector(UNNAMED));

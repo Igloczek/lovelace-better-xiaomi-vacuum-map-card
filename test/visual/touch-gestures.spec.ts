@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./support";
 
 import {
     CARD,
@@ -125,7 +126,7 @@ test.describe("touch gestures", () => {
         expect(await selectedRooms(page)).toEqual([]);
 
         await expect.poll(() => storedEntryCount(page)).toBeGreaterThan(0);
-        await page.waitForTimeout(500);
+        await settled(page);
         await mount(page, cardConfig());
         expect((await cardState(page)).mapRotation).toBeCloseTo(rotated.mapRotation, 5);
     });

@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 import {
     card,
+    cardSettled,
     cameraRequests,
     expect,
     openDashboard,
@@ -119,7 +120,7 @@ test.describe("map refresh control with Xiaomi Cloud Map Extractor's force_updat
 
         // Disabled: no state in hass.states, so no control and no set-up state.
         let target = await openCard(page);
-        await page.waitForTimeout(3_000);
+        await cardSettled(target);
         expect(await controlClass(target), "no control for a disabled button").toBeNull();
         await shot(page, `map-refresh-disabled-${engine}`);
 
@@ -210,7 +211,7 @@ test.describe("map refresh control with Xiaomi Cloud Map Extractor's force_updat
         expect(hang.title).toBe("Refresh is taking long");
         await shot(page, `map-refresh-timed-out-${engine}`);
         // Let the hung download end before the next test.
-        await new Promise(resolve => setTimeout(resolve, 10_000));
+        await waitForCooldown();
     });
 
     test("extractor v1.0.12: the press answers after every download and fails with its reason", async ({
@@ -237,8 +238,13 @@ test.describe("map refresh control with Xiaomi Cloud Map Extractor's force_updat
         expect(rotated.title).toBe("Already up to date");
         expect(rotated.tone).toBe("neutral");
         // A rotation while that result is shown does not turn it into "Map updated" either.
+        const token = (): Promise<string | undefined> =>
+            target.evaluate((element, camera) => element.hass?.states?.[camera]?.attributes?.access_token, CAMERA);
+        const before = await token();
         await wsSend("call_service", { domain: "xiaomi_cloud_map_extractor", service: "e2e_rotate_token" });
-        await page.waitForTimeout(500);
+        // The card has the rotated state and has rendered it.
+        await expect.poll(token).not.toBe(before);
+        await target.evaluate(element => element.updateComplete);
         expect((await controlState(target)).title, "a rotation after the result").toBe("Already up to date");
 
         // A download error the extractor keeps the old map for fails the press, with the reason.
@@ -260,9 +266,13 @@ async function openReadyCard(page: Page): Promise<CardHandle> {
     return target;
 }
 
-/** Home Assistant's refresh debouncer: another request within 10 s of the last one is deferred. */
+/**
+ * Home Assistant's refresh debouncer defers another request within 10 s of the last one. The fake
+ * extractor's `e2e_end_cooldown` answers once no download is running or deferred and ends that
+ * cooldown, as sleeping through it would, so the next press downloads at once.
+ */
 async function waitForCooldown(): Promise<void> {
-    await new Promise(resolve => setTimeout(resolve, 11_000));
+    await wsSend("call_service", { domain: "xiaomi_cloud_map_extractor", service: "e2e_end_cooldown" });
 }
 
 /**
@@ -359,6 +369,8 @@ async function press(
     const busy = await controlState(target);
     expect(busy, "the control says it is refreshing").toMatchObject({ title: "Refreshing map…", tone: "busy" });
     if (options.screenshotBusy) {
+        // Time is under test: the deferred download starts at the end of the cooldown, so the control
+        // must still say it is refreshing well after the press answered.
         await page.waitForTimeout(1_500);
         expect((await controlState(target)).busy, "still refreshing for the deferred download").toBe(true);
         await expectPaintedInPlace(page, target, "busy");

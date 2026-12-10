@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { expectBaseline } from "./support";
 
 import type { RoomConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 
@@ -181,7 +182,7 @@ for (const zoom of [1, 2.5] as const) {
                 `Living room outline (zoom ${zoom}, rotation ${rotation})`,
             );
 
-            await expect(page.locator(CARD)).toHaveScreenshot(`overlay-zoom-${zoom}-rotation-${rotation}.png`);
+            await expectBaseline(page.locator(CARD), `overlay-zoom-${zoom}-rotation-${rotation}.png`);
         });
     }
 }
@@ -240,7 +241,7 @@ test("a configured map_view is the rendered starting view", async ({ page }) => 
     expect(description.mapRotation).toBe(0);
 
     // A visible baseline of the configured view: zoomed and offset from the neutral map.
-    await expect(page.locator(CARD)).toHaveScreenshot("default-map-view.png");
+    await expectBaseline(page.locator(CARD), "default-map-view.png");
 
     // A user zoom after mount wins and replaces the configured view, like on any other card.
     await setZoom(page, 1.25);
@@ -346,7 +347,7 @@ test("room hit-testing selects the clicked room at zoom 1", async ({ page }) => 
     await expect(page.locator(`${CARD} .room-0-wrapper .room-pill.no-badge .room-pill-name`)).toHaveText("Kitchen");
     await expect(page.locator(`${CARD} .room-order`)).toHaveCount(1);
 
-    await expect(page.locator(CARD)).toHaveScreenshot("room-hit-test.png");
+    await expectBaseline(page.locator(CARD), "room-hit-test.png");
 });
 
 // Taps resolve through the detection's per-pixel room map, in source-image pixels: the tap point
@@ -496,7 +497,7 @@ test("a stale room's icon does not block the live room it overlaps", async ({ pa
     ).toBe("none");
     await expect(page.locator(`${CARD} .room-9-wrapper .clickable`)).toHaveCount(0);
 
-    await expect(page.locator(CARD)).toHaveScreenshot("stale-room-hit-test.png");
+    await expectBaseline(page.locator(CARD), "stale-room-hit-test.png");
 });
 
 test("a stale room's fill does not block a live room when colour detection is unavailable", async ({ page }) => {
@@ -587,12 +588,11 @@ test("a selected room's pill never covers a stale marker", async ({ page }) => {
             // Clear of the whole pill wherever it fits, else painted above the pill it overlaps. The
             // dedicated `stale-marker.spec.ts` covers the room's outline; a room shorter than the
             // pill cannot hold the marker at a large font, and the name is what must survive that.
-            const clear = boxes.marker.y + boxes.marker.height <= boxes.pill.y - 2;
+            // WebKit's box for SVG text is a few pixels taller than Chromium's for the same glyph (its
+            // line box, not the "!"), so the marker's box may end just above the pill there: that is
+            // clear too. Only a box that reaches into the pill counts as an overlap.
+            const clear = boxes.marker.y + boxes.marker.height <= boxes.pill.y;
             if (!clear) {
-                expect(
-                    boxes.marker.y + boxes.marker.height,
-                    `the marker stays over the pill (${where})`,
-                ).toBeGreaterThan(boxes.pill.y);
                 expect(boxes.paintedAbove, `an overlapping marker must paint above the pill (${where})`).toBe(true);
             }
         }
@@ -628,7 +628,7 @@ test("default vertical layout", async ({ page }) => {
     expect(controlsBox).not.toBeNull();
     expect(controlsBox!.y).toBeGreaterThanOrEqual(mapBox!.y + mapBox!.height);
 
-    await expect(page.locator(CARD)).toHaveScreenshot("layout-vertical.png");
+    await expectBaseline(page.locator(CARD), "layout-vertical.png");
 });
 
 // Batch B10: the horizontal arrangement at three widths, plus the geometry and resize checks.
@@ -824,7 +824,7 @@ for (const width of HORIZONTAL_WIDTHS) {
             expect(controlsMetrics.scrollHeight).toBeGreaterThan(controlsMetrics.clientHeight);
         }
 
-        await expect(page.locator(CARD)).toHaveScreenshot(`layout-horizontal-${width}.png`);
+        await expectBaseline(page.locator(CARD), `layout-horizontal-${width}.png`);
     });
 }
 
@@ -926,7 +926,7 @@ test("horizontal layout stacks at 360 px", async ({ page }) => {
     expect(metrics.position).toBe("static");
     expect(metrics.overflowY).toBe("visible");
 
-    await expect(page.locator(CARD)).toHaveScreenshot("layout-horizontal-stacked-360.png");
+    await expectBaseline(page.locator(CARD), "layout-horizontal-stacked-360.png");
 });
 
 /**

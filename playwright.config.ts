@@ -7,7 +7,7 @@ import { defineConfig } from "@playwright/test";
  * only runs on `workflow_dispatch` or on every push to a pull request labelled `visual` (see
  * .github/workflows/visual.yml).
  *
- * Baselines are Chromium-only and must be regenerated inside the same Playwright image the workflow
+ * Every spec runs in Chromium and WebKit. Baselines are Chromium-only and must be regenerated inside the same Playwright image the workflow
  * uses, never on macOS. Install, build and test all run in the container, as your own user so the
  * bind-mounted checkout does not end up root-owned; `--platform linux/amd64` is required on Apple
  * Silicon because the committed baselines come from CI's amd64 runner:
@@ -25,6 +25,13 @@ import { defineConfig } from "@playwright/test";
  * the default: `reuseExistingServer` would otherwise test that checkout's bundle.
  */
 const VISUAL_PORT = process.env.VISUAL_PORT ?? "4173";
+
+/**
+ * Specs that cannot run in WebKit, each with its reason; every other spec runs in both engines.
+ * Empty today: touch gestures run in WebKit through `touch.ts`, and screenshot baselines are
+ * compared in Chromium only (`expectBaseline` in `support.ts`) while WebKit runs the same assertions.
+ */
+const WEBKIT_EXCLUDED: Array<{ spec: string; reason: string }> = [];
 
 export default defineConfig({
     testDir: "test/visual",
@@ -60,36 +67,14 @@ export default defineConfig({
     projects: [
         { name: "chromium" },
         // WebKit (Safari, the Home Assistant iOS and macOS apps) paints HTML in an SVG foreignObject
-        // differently from Chromium; the paint spec proves every overlay is drawn where it is laid
-        // out, and the live-path spec proves the path and robot by their pixels. Neither takes
-        // baseline screenshots, so they need no WebKit baselines.
+        // differently from Chromium, so every spec runs here too and proves its overlays by their
+        // pixels. Screenshot baselines are Chromium's: `expectBaseline` compares them in Chromium only,
+        // and WebKit runs the same tests' geometry and pixel assertions. A spec (or a test inside one)
+        // that cannot run in WebKit is excluded by name with its reason, never left out by default.
         {
             name: "webkit",
             use: { browserName: "webkit" },
-            testMatch: [
-                "paint.spec.ts",
-                "live-path.spec.ts",
-                "rotated-zone.spec.ts",
-                "default-zone.spec.ts",
-                "manual-point-path.spec.ts",
-                "apartment.spec.ts",
-                "room-label-offsets.spec.ts",
-                "room-names.spec.ts",
-                "room-icon-pinned.spec.ts",
-                "zone-run.spec.ts",
-                "zone-drag-release.spec.ts",
-                "valetudo-outlines.spec.ts",
-                "map-refresh-button.spec.ts",
-                "stale-marker.spec.ts",
-                "card-feedback.spec.ts",
-                "control-styling.spec.ts",
-                "runtime-calibration.spec.ts",
-                "theme-colours.spec.ts",
-                "zoom-anchor.spec.ts",
-                "cropped-map-view.spec.ts",
-                "keyboard.spec.ts",
-                "touch-gestures.spec.ts",
-            ],
+            testIgnore: WEBKIT_EXCLUDED.map(entry => entry.spec),
         },
     ],
     webServer: {

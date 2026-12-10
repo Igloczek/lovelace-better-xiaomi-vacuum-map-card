@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./support";
 import { PNG } from "pngjs";
 
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
@@ -98,7 +99,7 @@ async function mount(page: Page, rotation: number): Promise<void> {
             --map-card-transitions-duration: 0ms;
         }`,
     });
-    await page.waitForTimeout(400);
+    await settled(page);
 }
 
 /** Where an image pixel lands on screen, from the map image's painted rectangle. */
@@ -123,11 +124,11 @@ const selected = (page: Page): Promise<string[]> =>
 async function roomAt(page: Page, point: [number, number], rotation: number): Promise<string[]> {
     const [x, y] = await screenPoint(page, point, rotation);
     await page.mouse.click(x, y);
-    await page.waitForTimeout(150);
+    await settled(page);
     const ids = await selected(page);
     if (ids.length) {
         await page.mouse.click(x, y);
-        await page.waitForTimeout(150);
+        await settled(page);
     }
     return ids;
 }
@@ -154,16 +155,16 @@ for (const rotation of [0, 90] as const) {
         for (const room of HULL_SPILLS) {
             const [x, y] = await screenPoint(page, room.inside, rotation);
             await page.mouse.click(x, y);
-            await page.waitForTimeout(150);
+            await settled(page);
             expect(await selected(page)).toEqual([room.id]);
             await page.mouse.move(1, 1);
-            await page.waitForTimeout(150);
+            await settled(page);
             expect(await limeAround(page, room.inside, rotation), `room ${room.id} paints its fill`).toBeGreaterThan(0);
             for (const point of room.neighbours) {
                 expect(await limeAround(page, point, rotation), `room ${room.id}'s fill at ${point}`).toBe(0);
             }
             await page.mouse.click(x, y);
-            await page.waitForTimeout(150);
+            await settled(page);
             expect(await selected(page)).toEqual([]);
         }
     });

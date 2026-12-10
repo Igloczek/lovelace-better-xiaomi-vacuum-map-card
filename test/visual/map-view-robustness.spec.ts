@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { settled } from "./support";
+
 import {
     CARD,
     cardConfig,
@@ -73,7 +75,7 @@ async function waitForImageLoad(page: Page, token: string): Promise<void> {
         const image = card?.shadowRoot?.getElementById("map-image-source") as HTMLImageElement | null;
         return !!image && image.src.includes(`token=${expected}`) && image.complete && image.naturalWidth > 0;
     }, token);
-    await page.waitForTimeout(250);
+    await settled(page);
     await nextLayout(page);
 }
 
@@ -201,10 +203,12 @@ test.describe("re-attach", () => {
             const card = document.querySelector("better-xiaomi-vacuum-map-card") as HTMLElement;
             const root = document.getElementById("card-root") as HTMLElement;
             card.remove();
+            // Time is the scenario here: the card comes back 30 ms later, inside its delayed work.
             setTimeout(() => root.appendChild(card), 30);
         });
+        await page.waitForFunction(() => document.querySelector("better-xiaomi-vacuum-map-card")?.isConnected);
         await waitForImageLoad(page, "reattach");
-        await page.waitForTimeout(400);
+        await settled(page);
 
         expectCentre(await viewCentre(page), before, "after re-attach");
         expect((await cardState(page)).mapScale).toBeCloseTo(2, 5);
@@ -443,7 +447,7 @@ test.describe("cards mounted while hidden", () => {
         await setZoom(page, 2.5, { x: 0.3, y: 0.6 });
         const saved = await viewCentre(page);
         await expect.poll(() => storedEntryCount(page)).toBeGreaterThan(0);
-        await page.waitForTimeout(500);
+        await settled(page);
 
         // A popup, a tab card or a closed conditional container: the card is created, gets its
         // config and hass and loads its map while the container is display: none.
@@ -468,7 +472,7 @@ test.describe("cards mounted while hidden", () => {
             const image = card?.shadowRoot?.getElementById("map-image-source") as HTMLImageElement | null;
             return !!image && image.complete && image.naturalWidth > 0;
         });
-        await page.waitForTimeout(500);
+        await settled(page);
 
         // Shown again with nothing else happening: no hass update, no camera change.
         await page.evaluate(() => {
@@ -497,7 +501,7 @@ test.describe("map lock persistence", () => {
         const view = await viewCentre(page);
         await page.locator(`${CARD} ha-icon[icon="mdi:lock-open"]`).click();
         expect(await locked(page)).toBe(true);
-        await page.waitForTimeout(500);
+        await settled(page);
 
         await mount(page, cardConfig());
         expect(await locked(page)).toBe(true);
@@ -510,7 +514,7 @@ test.describe("map lock persistence", () => {
         await mount(page, cardConfig({ persist_map_lock: false }));
         await setZoom(page, 2, { x: 0.6, y: 0.4 });
         await page.locator(`${CARD} ha-icon[icon="mdi:lock-open"]`).click();
-        await page.waitForTimeout(500);
+        await settled(page);
 
         await mount(page, cardConfig({ persist_map_lock: false }));
         expect(await locked(page)).toBe(false);

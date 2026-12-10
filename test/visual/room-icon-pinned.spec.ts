@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { settled } from "./support";
 import { join } from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
@@ -86,7 +87,7 @@ async function mount(page: Page, cardConfig: XiaomiVacuumMapCardConfig, zoom: nu
             { zoom, anchor },
         );
     }
-    await page.waitForTimeout(400);
+    await settled(page);
 }
 
 const ICON = `.room-label-layer.room-${CORRIDOR}-wrapper .room-icon-wrapper`;
@@ -204,7 +205,7 @@ for (const rotation of [0, 90] as const) {
         await expect
             .poll(() => page.evaluate(() => (window as unknown as HarnessWindow).visualHarness.selectedRoomIds()))
             .toEqual([CORRIDOR]);
-        await page.waitForTimeout(200);
+        await settled(page);
         const badge = await box(page, PILL);
         const [bx, by] = centre(badge);
         // Up and to the right of the icon's centre, on screen.

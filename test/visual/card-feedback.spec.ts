@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./support";
 
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
 
@@ -144,6 +145,9 @@ const LATE_FRAME_MS = 500;
 async function useLateFrames(page: Page): Promise<void> {
     await page.addInitScript((delay: number) => {
         const request = window.requestAnimationFrame.bind(window);
+        // The harness waits for real frames (`settled()`); only the card's callbacks run late.
+        (window as unknown as { __harnessRequestAnimationFrame: typeof request }).__harnessRequestAnimationFrame =
+            request;
         window.requestAnimationFrame = callback => {
             window.setTimeout(() => request(callback), delay);
             return 0;
@@ -189,7 +193,7 @@ async function mount(page: Page, variant: Variant): Promise<void> {
             resume: 1e9,
         };
     });
-    await page.waitForTimeout(200);
+    await settled(page);
 }
 
 /**
@@ -210,7 +214,7 @@ async function showState(page: Page, state: State, zone = false): Promise<void> 
     await page.locator(CARD).evaluate((card: Element, sel: string) => {
         card.shadowRoot!.querySelector(sel)!.scrollIntoView({ block: "nearest" });
     }, control);
-    await page.waitForTimeout(300);
+    await settled(page);
     await page.locator(CARD).evaluate(
         (card: Element, input: { state: string; zone: boolean }) => {
             const root = card.shadowRoot!;
@@ -257,7 +261,7 @@ async function showState(page: Page, state: State, zone = false): Promise<void> 
                 ),
         )
         .toBe("visible");
-    await page.waitForTimeout(300);
+    await settled(page);
 }
 
 async function boxOf(page: Page, selector: string): Promise<Box | null> {
@@ -390,7 +394,7 @@ test("a failed preset activation marks the preset name and says why in the map's
         (arrows[1] as HTMLElement).click();
     });
     await expect.poll(() => boxOf(page, ".map-feedback")).not.toBeNull();
-    await page.waitForTimeout(300);
+    await settled(page);
     expect(await boxOf(page, ".floating-feedback"), "no bubble over the map").toBeNull();
     const pill = (await boxOf(page, ".map-feedback"))!;
     const map = (await boxOf(page, ".map-wrapper"))!;
@@ -604,7 +608,7 @@ async function mountActivity(page: Page, variant: ActivityVariant): Promise<void
     if (variant.rtl) {
         await page.locator(CARD).evaluate((card: HTMLElement) => card.setAttribute("dir", "rtl"));
     }
-    await page.waitForTimeout(200);
+    await settled(page);
 }
 
 async function answerCalls(page: Page): Promise<void> {
@@ -867,7 +871,7 @@ test.describe("busy and success states", () => {
                 await page.locator(CARD).evaluate((card: Element, sel: string) => {
                     card.shadowRoot!.querySelector(sel)!.scrollIntoView({ block: "nearest" });
                 }, item.control);
-                await page.waitForTimeout(200);
+                await settled(page);
                 await page.locator(CARD).evaluate(item.trigger);
                 await expect
                     .poll(() => hostHas(page, item.host, "activity-busy"), { message: `${label}: busy` })
@@ -883,7 +887,7 @@ test.describe("busy and success states", () => {
                 if (item.name !== "menu") {
                     expect(await glyphName(page, item.glyph), `${label}: the check`).toBe("mdi:check");
                 }
-                await page.waitForTimeout(250);
+                await settled(page);
                 await expectGlyphPlaced(page, item, `${label}, success`);
 
                 await expectSurface(page, item, "success", `${label}, success`);
@@ -909,7 +913,7 @@ test.describe("busy and success states", () => {
             await expectMapPill(page, `${label}, sending`);
             await answerCalls(page);
             await expect.poll(title, { message: `${label}: sent` }).toBe("Sent");
-            await page.waitForTimeout(250);
+            await settled(page);
             await expectMapPill(page, `${label}, sent`);
         });
 
@@ -923,7 +927,7 @@ test.describe("busy and success states", () => {
                 };
                 modes.setValue(1);
             });
-            await page.waitForTimeout(300);
+            await settled(page);
             await page.locator(CARD).evaluate((card: Element) => {
                 const points = (card as unknown as { selectablePredefinedPoints: Array<{ _toggleSelected(): void }> })
                     .selectablePredefinedPoints;
@@ -937,7 +941,7 @@ test.describe("busy and success states", () => {
 });
 
 async function expectMapPill(page: Page, label: string): Promise<void> {
-    await page.waitForTimeout(200);
+    await settled(page);
     const pill = (await boxOf(page, ".map-activity"))!;
     const map = (await boxOf(page, ".map-wrapper"))!;
     expect(inside(pill, map), `${label}: the pill is inside the map`).toBe(true);
@@ -971,11 +975,18 @@ const CONTROLS = [
     ".map-wrapper",
 ];
 
+/** The card's own threshold for a call with no answer (`ACTIVITY_NO_ANSWER_MS`). */
+const NO_ANSWER_MS = 15_000;
+
 async function expectStillWaitingClear(page: Page, label: string): Promise<void> {
-    await expect
-        .poll(() => boxOf(page, ".inline-feedback"), { timeout: 20_000, message: `${label}: the line is drawn` })
-        .not.toBeNull();
-    await page.waitForTimeout(300);
+    // Time itself is under test here: the page clock (installed before the mount) jumps past the
+    // 15 s threshold instead of the test sleeping through it. Just short of it, nothing is said yet.
+    await page.clock.fastForward(NO_ANSWER_MS - 1_000);
+    await settled(page);
+    expect(await boxOf(page, ".inline-feedback"), `${label}: nothing said before 15 s`).toBeNull();
+    await page.clock.fastForward(1_000);
+    await expect.poll(() => boxOf(page, ".inline-feedback"), { message: `${label}: the line is drawn` }).not.toBeNull();
+    await settled(page);
     const line = (await boxOf(page, ".inline-feedback"))!;
     const card = (await boxOf(page, "ha-card"))!;
     expect(inside(line, card), `${label}: inside the card`).toBe(true);
@@ -1001,7 +1012,7 @@ async function expectStillWaitingClear(page: Page, label: string): Promise<void>
 test.describe("a call still out at 15 s", () => {
     for (const variant of STILL_WAITING_VARIANTS) {
         test(`says so in a line that covers no control at ${variant.name}`, async ({ page }) => {
-            test.setTimeout(60_000);
+            await page.clock.install();
             await mountActivity(page, variant);
             await page.locator(CARD).evaluate((card: Element) => {
                 const icon = card.shadowRoot!.querySelector(".single-icon")!;
@@ -1013,7 +1024,7 @@ test.describe("a call still out at 15 s", () => {
     }
 
     test("says so for a tile in a line under the tiles that covers no control", async ({ page }) => {
-        test.setTimeout(60_000);
+        await page.clock.install();
         await mountActivity(page, { name: "390 px", width: 390 });
         await page.locator(CARD).evaluate((card: Element) => {
             card.shadowRoot!.querySelector(".tile-filter-wrapper > div")!.dispatchEvent(

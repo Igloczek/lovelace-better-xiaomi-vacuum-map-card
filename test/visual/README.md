@@ -12,6 +12,25 @@ CI splits the suite into four shards (`--fully-parallel --shard=N/4`), each on o
 worker the whole suite takes about 25 minutes on a hosted runner. The `Visual (Playwright)` check is
 green only when every shard is.
 
+## Engines and waiting
+
+Every spec runs in Chromium **and WebKit** (the `webkit` project in `playwright.config.ts`); a new
+spec is covered in both without being added anywhere. A spec that cannot run in WebKit goes on the
+config's `WEBKIT_EXCLUDED` list with its reason (empty today; no test skips WebKit either, touch
+included, see `touch.ts`). Screenshot baselines are Chromium's: `expectBaseline()`
+(`support.ts`) compares them in Chromium only, and in WebKit the same tests run all their geometry,
+hit-test and colour assertions.
+
+No spec sleeps for a fixed time. A step waits for its condition: `settled()` (`support.ts`, backed by
+`settled()` in `harness.js`) waits until the card is idle (no pending Lit update, no delayed callback
+but the trailing map refresh, no debounced map-view save, its preset's icons and tiles generated),
+every finite animation and transition in the page and its shadow trees has finished, and both still
+hold after two painted frames. The harness's `mount()` ends with it. Other conditions are
+`expect.poll` on an element's state and, in `card-feedback.spec.ts`, the frame after the card's own
+placement. Where time itself is under test (a call still out at 15 s), the test installs the page
+clock and jumps it forward instead of sleeping. A fixed wait that passes on a fast runner fails on CI's
+WebKit, where frame callbacks come 36 to 600 ms late.
+
 ## Scenarios
 
 | Test | What it locks down |

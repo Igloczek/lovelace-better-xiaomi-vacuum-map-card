@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./support";
 
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
 
@@ -118,7 +119,7 @@ async function mount(
     if (!options.disabled && cardConfig.map_source?.refresh_button !== false) {
         await expect.poll(() => controlBox(page), { message: "the refresh control is drawn" }).not.toBeNull();
     }
-    await page.waitForTimeout(200);
+    await settled(page);
 }
 
 async function boxOf(page: Page, selector: string): Promise<Box | null> {
@@ -196,7 +197,7 @@ for (const rotation of [0, 90]) {
             await mount(page, config({ map_rotation: rotation }));
             if (zoom !== 1) {
                 await page.evaluate(z => (window as unknown as HarnessWindow).visualHarness.setZoom(z), zoom);
-                await page.waitForTimeout(400);
+                await settled(page);
             }
             await expectPlacedBesideTheLock(page, `zoom ${zoom}, rotation ${rotation}`);
         });
@@ -230,7 +231,7 @@ test("a disabled button paints nothing beside the lock: no set-up control or hin
     const ready = await page.screenshot({ clip: region, animations: "disabled" });
 
     await mount(page, config(), { disabled: true });
-    await page.waitForTimeout(300);
+    await settled(page);
     expect(await controlBox(page), "no control element is rendered").toBeNull();
     const disabled = await page.screenshot({ clip: region, animations: "disabled" });
 
@@ -288,7 +289,7 @@ async function showState(page: Page, state: PressState): Promise<void> {
     await expect
         .poll(() => page.locator(CARD).evaluate((card: Element) => !!card.shadowRoot!.querySelector(".feedback-text")))
         .toBe(true);
-    await page.waitForTimeout(300);
+    await settled(page);
 }
 
 /** The contrast of the pill's words on its fill, from the colours the browser resolved. */
@@ -332,7 +333,7 @@ for (const state of ["busy", "failed+open"] as const) {
     test(`a press's ${state} state stays beside the lock on a zoomed, rotated map`, async ({ page }) => {
         await mount(page, config({ map_rotation: 90 }));
         await page.evaluate(() => (window as unknown as HarnessWindow).visualHarness.setZoom(2.5));
-        await page.waitForTimeout(400);
+        await settled(page);
         await showState(page, state);
         await expectPlacedBesideTheLock(page, `${state}, zoom 2.5, rotation 90`);
     });
