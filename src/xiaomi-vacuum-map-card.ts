@@ -212,12 +212,12 @@ export class XiaomiVacuumMapCard extends LitElement {
     @state() oldConfig = false;
     @state() config?: XiaomiVacuumMapCardConfig;
     @state() presetIndex?: number;
-    @state() realScale!: number;
-    @state() realImageWidth!: number;
-    @state() realImageHeight!: number;
-    @state() mapScale!: number;
-    @state() mapX!: number;
-    @state() mapY!: number;
+    @state() realScale = 1;
+    @state() realImageWidth?: number;
+    @state() realImageHeight?: number;
+    @state() mapScale = 1;
+    @state() mapX = 0;
+    @state() mapY = 0;
     @state() public repeats = 1;
     @state() selectedMode = 0;
     @state() mapLocked = false;
@@ -322,8 +322,8 @@ export class XiaomiVacuumMapCard extends LitElement {
     /** Selected keys kept while their source is unknown (see `restoreSelection`). */
     heldSelection?: SelectionSnapshot;
     modes: MapMode[] = [];
-    shouldHandleMouseUp!: boolean;
-    lastHassUpdate!: Date;
+    shouldHandleMouseUp = false;
+    lastHassUpdate?: Date;
     public isInEditor = false;
     mapViewCardKey?: string;
     mapViewCardKeyPath?: string;

@@ -580,7 +580,7 @@ export function restoreMapView(card: XiaomiVacuumMapCard): void {
     // `complete` alone would starve the restore during that load; once we have measured a real
     // image the laid out content box is enough to position against.
     const mapImage = card._getMapImage();
-    const imageReady = mapImage && ((mapImage.complete && mapImage.naturalWidth > 0) || card.realImageWidth > 0);
+    const imageReady = mapImage && ((mapImage.complete && mapImage.naturalWidth > 0) || (card.realImageWidth ?? 0) > 0);
     if (!imageReady) {
         return;
     }
