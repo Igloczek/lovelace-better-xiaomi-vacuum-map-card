@@ -94,7 +94,7 @@ async function clickRoom(card: CardHandle, id: string): Promise<void> {
     await settle(card.element);
 }
 
-/** Taps the run button and waits past the double-tap window, without settling the outcome. */
+/** Taps the run button and lets the card render, without settling the outcome. */
 async function tapRun(card: CardHandle): Promise<void> {
     runButton(card).dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
     await settle(card.element, 400);

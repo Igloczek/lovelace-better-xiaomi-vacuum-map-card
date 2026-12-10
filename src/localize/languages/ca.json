@@ -242,7 +242,11 @@
         "still_running_named": "{0}: encara en marxa a Home Assistant",
         "unavailable_unchanged": "{0} no disponible, no ha canviat res",
         "not_found_unchanged": "{0} no trobat, no ha canviat res",
-        "still_reports": "Home Assistant encara indica {0}"
+        "still_reports": "Home Assistant encara indica {0}",
+        "call_copied": "Crida de servei copiada",
+        "call_not_copied": "No s'ha pogut copiar la crida de servei",
+        "preset_copied": "Configuració del preset copiada",
+        "preset_not_copied": "No s'ha pogut copiar la configuració del preset"
     },
     "editor": {
         "description": {

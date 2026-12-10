@@ -11,6 +11,7 @@ import {
     feedbackClasses,
     feedbackColours,
     FeedbackMessage,
+    insideFeedbackCode,
     renderFeedbackContent,
     RUN_SURFACE,
 } from "./control-feedback";
@@ -82,12 +83,17 @@ function samePlace(a: FeedbackPlace | undefined, b: FeedbackPlace): boolean {
 }
 
 /** Shows a message at a place, replacing whatever message the card showed. */
-export function showActionFeedback(card: XiaomiVacuumMapCard, place: FeedbackPlace, message: FeedbackMessage): void {
+export function showActionFeedback(
+    card: XiaomiVacuumMapCard,
+    place: FeedbackPlace,
+    message: FeedbackMessage,
+    open = false,
+): void {
     card.actionFeedbackPlace = place;
     // The message's words take over the live region; an older activity's words must not come back
     // when it goes.
     card.activityAnnouncement = "";
-    card.actionFeedback.show(message);
+    card.actionFeedback.show(message, open);
 }
 
 /** The message shown at a place, if any. */
@@ -214,7 +220,7 @@ export function renderFloatingFeedback(card: XiaomiVacuumMapCard): TemplateResul
             class="${classes}"
             style="visibility: hidden; ${feedbackColours(themed, message.tone, run ? RUN_SURFACE : CONTROL_SURFACE)}"
             aria-hidden="true"
-            @click="${() => card.actionFeedback.activate()}"
+            @click="${(e: Event) => activateMessage(card, e)}"
             @pointerenter="${(e: PointerEvent) => card.actionFeedback.pointerEnter(e)}"
             @pointerleave="${(e: PointerEvent) => card.actionFeedback.pointerLeave(e)}">
             ${run ? nothing : html`<span class="feedback-arrow"></span>`}
@@ -241,10 +247,16 @@ export function renderInlineFeedback(
             class="inline-feedback feedback-hit clickable ${feedbackClasses(message, card.actionFeedback.expanded)}"
             style="${feedbackColours(card.shadowRoot?.querySelector("ha-card"), message.tone, CONTROL_SURFACE)}"
             aria-hidden="true"
-            @click="${() => card.actionFeedback.activate()}">
+            @click="${(e: Event) => activateMessage(card, e)}">
             ${renderFeedbackContent(message, message.icon, card.actionFeedback.expanded)}
         </div>
     </div>`;
+}
+
+/** A tap on a message opens or dismisses it, except a tap inside its code, which selects text. */
+function activateMessage(card: XiaomiVacuumMapCard, event: Event): void {
+    if (insideFeedbackCode(event)) return;
+    card.actionFeedback.activate();
 }
 
 /**
@@ -269,7 +281,7 @@ export function renderMapFeedback(card: XiaomiVacuumMapCard): TemplateResult | t
         class="map-feedback feedback-hit standalone-icon-on-map clickable ${feedbackClasses(message, expanded)}"
         style="${feedbackColours(card.shadowRoot?.querySelector("ha-card"), message.tone)}"
         aria-hidden="true"
-        @click="${() => card.actionFeedback.activate()}"
+        @click="${(e: Event) => activateMessage(card, e)}"
         @pointerenter="${(e: PointerEvent) => card.actionFeedback.pointerEnter(e)}"
         @pointerleave="${(e: PointerEvent) => card.actionFeedback.pointerLeave(e)}">
         ${renderFeedbackContent(message, message.icon, expanded)}

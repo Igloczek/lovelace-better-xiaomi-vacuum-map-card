@@ -13,6 +13,8 @@ import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
  *   horizontal layout, closed and with its reason open;
  * - the run button's hint leaves the mode's name readable: the name says what to select;
  * - an icon's bubble never covers the icon it is about;
+ * - the service call a hold on the run button shows (its JSON open in a monospace block) is painted
+ *   inside its message, in WebKit too;
  * - hiding a message changes the pixels inside its own box.
  *
  * Before these, the only proof of placement was a throwaway capture: an opened run failure covered
@@ -42,7 +44,14 @@ interface Box {
 }
 
 /** The states a message passes through, as the card shows them. */
-const STATES = ["run hint", "run failure", "run failure open", "icon failure", "icon failure open"] as const;
+const STATES = [
+    "run hint",
+    "run failure",
+    "run failure open",
+    "run call open",
+    "icon failure",
+    "icon failure open",
+] as const;
 type State = (typeof STATES)[number];
 
 interface Variant {
@@ -65,7 +74,7 @@ interface Variant {
 
 const ZONE_FIRST = { map_modes: [{ template: "vacuum_clean_zone" }, { template: "vacuum_clean_segment" }] };
 const PATH_FIRST = { map_modes: [{ template: "vacuum_follow_path" }, { template: "vacuum_clean_segment" }] };
-const RUN_STATES = ["run hint", "run failure", "run failure open"] as const;
+const RUN_STATES = ["run hint", "run failure", "run failure open", "run call open"] as const;
 
 const VARIANTS: Variant[] = [
     { name: "320 px", width: 320 },
@@ -198,8 +207,8 @@ async function mount(page: Page, variant: Variant): Promise<void> {
 
 /**
  * Puts the card into a state through the controls themselves: a tap on Run with nothing selected,
- * and a tap on Run or the icon whose service call Home Assistant rejects. A tap on the message
- * opens its reason.
+ * a tap on Run or the icon whose service call Home Assistant rejects, and a hold on Run, which shows
+ * the call instead of sending it. A tap on the message opens its reason or the call's JSON.
  */
 async function showState(page: Page, state: State, zone = false): Promise<void> {
     if (state !== "run hint") {
@@ -233,7 +242,12 @@ async function showState(page: Page, state: State, zone = false): Promise<void> 
                 if (input.zone) (root.querySelector(".map-actions-item:not(.main)") as HTMLElement).click();
                 else (card as unknown as { selectableRooms: Array<{ click(): void }> }).selectableRooms[0].click();
             }
-            tap(root.querySelector(".map-actions-item.main"));
+            const run = root.querySelector(".map-actions-item.main")!;
+            if (input.state === "run call open") {
+                run.dispatchEvent(new CustomEvent("action", { detail: { action: "hold" } }));
+                return;
+            }
+            tap(run);
         },
         { state, zone },
     );
@@ -241,12 +255,14 @@ async function showState(page: Page, state: State, zone = false): Promise<void> 
         .poll(() => boxOf(page, ".floating-feedback"), { message: `${state}: the message is drawn` })
         .not.toBeNull();
     if (state.endsWith("open")) {
-        await page.locator(CARD).evaluate((card: Element) => {
-            (card.shadowRoot!.querySelector(".floating-feedback") as HTMLElement).click();
-        });
-        await expect
-            .poll(() => boxOf(page, ".floating-feedback .feedback-reason"), { message: `${state}: the reason opens` })
-            .not.toBeNull();
+        const more =
+            state === "run call open" ? ".floating-feedback .feedback-code" : ".floating-feedback .feedback-reason";
+        // A call the browser refused to copy is open already; a copied one opens at a tap.
+        await page.locator(CARD).evaluate((card: Element, sel: string) => {
+            if (!card.shadowRoot!.querySelector(sel))
+                (card.shadowRoot!.querySelector(".floating-feedback") as HTMLElement).click();
+        }, more);
+        await expect.poll(() => boxOf(page, more), { message: `${state}: it opens` }).not.toBeNull();
     }
     // The message is placed in a frame callback after each render. Until then an opened reason sits
     // where the closed message was, already visible, so its visibility alone does not say it is placed.
@@ -364,6 +380,34 @@ for (const variant of VARIANTS) {
             }
             await expectPaintedInPlace(page, ".floating-feedback", label);
             await expectPaintedInPlace(page, ".floating-feedback .feedback-title", `${label}, its words`);
+            if (state === "run call open") {
+                // The JSON lies under the words, inside its message. Where the card leaves the
+                // message too little height (the narrow horizontal column), the message scrolls to it.
+                const capped = await page
+                    .locator(CARD)
+                    .evaluate((card: Element) =>
+                        card.shadowRoot!.querySelector(".floating-feedback")!.classList.contains("feedback-capped"),
+                    );
+                if (capped) {
+                    await page.locator(CARD).evaluate((card: Element) => {
+                        const element = card.shadowRoot!.querySelector(".floating-feedback")!;
+                        element.scrollTop = element.scrollHeight;
+                    });
+                    await settled(page);
+                }
+                const code = (await boxOf(page, ".floating-feedback .feedback-code"))!;
+                const shown = (await boxOf(page, ".floating-feedback"))!;
+                expect(code.x >= shown.x - 0.5 && code.x + code.width <= shown.x + shown.width + 0.5).toBe(true);
+                if (capped) expect(overlaps(code, shown), `${label}: the message scrolls to its JSON`).toBe(true);
+                else {
+                    const title = (await boxOf(page, ".floating-feedback .feedback-title"))!;
+                    expect(inside(code, shown), `${label}: the JSON is inside its message`).toBe(true);
+                    expect(code.y, `${label}: the JSON is under the words`).toBeGreaterThanOrEqual(
+                        title.y + title.height - 0.5,
+                    );
+                }
+                await expectPaintedInPlace(page, ".floating-feedback .feedback-code", `${label}, its JSON`);
+            }
         });
     }
 }

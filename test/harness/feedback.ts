@@ -7,6 +7,8 @@ export interface CardMessage {
     tone: string;
     title: string;
     reason?: string;
+    /** Preformatted text behind the chevron (a call the run button shows instead of sending). */
+    code?: string;
 }
 
 /**
@@ -16,7 +18,7 @@ export interface CardMessage {
  */
 export function cardMessage(card: CardHandle): CardMessage | undefined {
     const element = card.element as unknown as {
-        actionFeedback?: { message?: { tone: string; title: string; reason?: string } };
+        actionFeedback?: { message?: { tone: string; title: string; reason?: string; code?: string } };
         actionFeedbackPlace?: { kind: string };
     };
     const message = element.actionFeedback?.message;
@@ -26,5 +28,6 @@ export function cardMessage(card: CardHandle): CardMessage | undefined {
         tone: message.tone,
         title: message.title,
         ...(message.reason ? { reason: message.reason } : {}),
+        ...(message.code ? { code: message.code } : {}),
     };
 }

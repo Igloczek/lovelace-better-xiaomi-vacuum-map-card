@@ -228,7 +228,11 @@
         "still_running_named": "{0}: kjører fortsatt i Home Assistant",
         "unavailable_unchanged": "{0} utilgjengelig, ingenting endret",
         "not_found_unchanged": "{0} ble ikke funnet, ingenting endret",
-        "still_reports": "Home Assistant melder fortsatt {0}"
+        "still_reports": "Home Assistant melder fortsatt {0}",
+        "call_copied": "Tjenestekall kopiert",
+        "call_not_copied": "Kunne ikke kopiere tjenestekallet",
+        "preset_copied": "Preset-konfigurasjon kopiert",
+        "preset_not_copied": "Kunne ikke kopiere preset-konfigurasjonen"
     },
     "editor": {
         "description": {

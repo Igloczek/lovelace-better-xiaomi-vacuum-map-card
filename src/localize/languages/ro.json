@@ -242,7 +242,11 @@
         "still_running_named": "{0}: încă rulează în Home Assistant",
         "unavailable_unchanged": "{0} indisponibil, nu s-a schimbat nimic",
         "not_found_unchanged": "{0} negăsit, nu s-a schimbat nimic",
-        "still_reports": "Home Assistant încă raportează {0}"
+        "still_reports": "Home Assistant încă raportează {0}",
+        "call_copied": "Apel de serviciu copiat",
+        "call_not_copied": "Apelul de serviciu nu a putut fi copiat",
+        "preset_copied": "Configurația presetării copiată",
+        "preset_not_copied": "Configurația presetării nu a putut fi copiată"
     },
     "editor": {
         "description": {

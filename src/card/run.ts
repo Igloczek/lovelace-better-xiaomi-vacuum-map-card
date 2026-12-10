@@ -9,6 +9,7 @@ import type { ServiceCall } from "../model/map_mode/service-call";
 import { SelectionType } from "../model/map_mode/selection-type";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { errorMessage } from "../utils";
+import { copyMessage } from "../clipboard";
 import {
     dismissFeedbackAt,
     FailureReport,
@@ -29,6 +30,13 @@ import { setCurrentMode } from "./selection";
 
 /** How long the run button keeps its icon-only success (a check), in ms: every control's. */
 export const RUN_FEEDBACK_MS = ACTIVITY_SUCCESS_MS;
+
+/**
+ * How long after a tap that sent a run the run button ignores another tap, in ms: the second tap of
+ * a double tap (a common double-click interval). Counted from the tap, so it never delays a run; a
+ * call Home Assistant answers at once would otherwise let that second tap send the run again.
+ */
+export const RUN_REPEAT_GUARD_MS = 500;
 
 /**
  * Where a run's result is shown: on the run button, or, in a `run_immediately` mode (which has no
@@ -128,7 +136,18 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
     // renders through the websocket first, so a guard placed after the render would let a quick
     // second tap render and send the same run again once the first call finished. The spinning
     // run button already says a run is out, so the second tap is ignored without a word.
-    if (!debug && !(card.config?.debug ?? false) && card.serviceCallInFlight) return;
+    const showOnly = debug || (card.config?.debug ?? false);
+    if (!showOnly && card.serviceCallInFlight) return;
+    // The second tap of a double tap on the run button. Placed after `activateFeedbackAt` (in
+    // `runAction`), so a tap on a quick failure still opens its reason; a `run_immediately` map tap
+    // is a new selection and is never held back.
+    if (
+        !showOnly &&
+        !currentMode?.runImmediately &&
+        card.lastRunSentAt !== undefined &&
+        Date.now() - card.lastRunSentAt < RUN_REPEAT_GUARD_MS
+    )
+        return;
     // A ROOM mode whose whole selection is unavailable sends nothing: refuse before the template
     // render or the service call, and keep the selection so the user can see what happened.
     if (hasUnsendableRoomSelection(card, currentMode)) {
@@ -144,7 +163,6 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         // Said after the reset below, which gives a zone mode its default zone back: the hint is
         // about the selection the user now sees.
     } else {
-        const showOnly = debug || (card.config?.debug ?? false);
         // Showing the call (hold, `debug`) sends nothing, so it works while the vacuum is offline.
         if (!showOnly && refuseUnavailableVacuum(card)) return;
         const place = runPlace(card);
@@ -153,6 +171,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         let activity: ActivityHandle | undefined;
         if (!showOnly) {
             card.serviceCallInFlight = true;
+            if (place.kind === "run") card.lastRunSentAt = Date.now();
             // The spinner replaces an older message on the run button.
             dismissFeedbackAt(card, place);
             if (place.kind === "map") activity = beginActivity(card, place, { variant: "run" });
@@ -167,6 +186,8 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
             activity?.failed();
             return;
         }
+        // Showing the call ran nothing: the selection stays, so a tap after it runs what was shown.
+        if (showOnly) return;
         // Accepted: an icon-only check on the run button for a moment. It replaces an older refusal.
         if (activity) {
             activity.accepted();
@@ -225,10 +246,7 @@ async function sendSelection(
         return false;
     }
     if (showOnly) {
-        const message = JSON.stringify(serviceCalls.length === 1 ? serviceCalls[0] : serviceCalls, null, 2);
-        console.log(message);
-        window.alert(message);
-        forwardHaptic("success");
+        await showCopied(card, serviceCalls.length === 1 ? serviceCalls[0] : serviceCalls, "call");
         return true;
     }
     // The run's baseline is the state shown when the call goes out, not when it is answered.
@@ -365,21 +383,38 @@ async function runAction(card: XiaomiVacuumMapCard, ev?: ActionHandlerEvent): Pr
                 await runSelection(card, true);
                 break;
             case "double_tap":
-                console.log(
-                    JSON.stringify(
-                        {
-                            ...card._getCurrentPreset(),
-                            additional_presets: undefined,
-                            title: undefined,
-                            type: undefined,
-                        },
-                        null,
-                        2,
-                    ),
+                // Bound only with `debug: true` (`render.ts`): the preset this card runs.
+                await showCopied(
+                    card,
+                    { ...card._getCurrentPreset(), additional_presets: undefined, title: undefined, type: undefined },
+                    "preset",
                 );
-                window.alert("Configuration available in browser's console");
-                forwardHaptic("success");
                 break;
         }
     }
+}
+
+/**
+ * The run button's debug output (a hold, a `debug: true` tap or double tap): copies the JSON and says
+ * so on the button, with the JSON behind its chevron. When the browser refused the copy (no user
+ * gesture left after a template render, a WebKit app) the button says that and opens the JSON at
+ * once, to be selected by hand. Logged to the console as well, for developers.
+ */
+async function showCopied(card: XiaomiVacuumMapCard, value: unknown, what: "call" | "preset"): Promise<void> {
+    const code = JSON.stringify(value, null, 2);
+    console.log(code);
+    const copied = await copyMessage(code);
+    forwardHaptic(copied ? "success" : "warning");
+    showActionFeedback(
+        card,
+        RUN_PLACE,
+        {
+            tone: "neutral",
+            icon: copied ? "mdi:content-copy" : "mdi:code-json",
+            title: card._localize(`feedback.${what}_${copied ? "copied" : "not_copied"}`),
+            code,
+            duration: ACTION_REFUSAL_MS,
+        },
+        !copied,
+    );
 }

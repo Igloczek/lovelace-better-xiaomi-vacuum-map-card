@@ -228,7 +228,11 @@
         "still_running_named": "{0}: körs fortfarande i Home Assistant",
         "unavailable_unchanged": "{0} otillgänglig, inget ändrades",
         "not_found_unchanged": "{0} hittades inte, inget ändrades",
-        "still_reports": "Home Assistant rapporterar fortfarande {0}"
+        "still_reports": "Home Assistant rapporterar fortfarande {0}",
+        "call_copied": "Tjänstanrop kopierat",
+        "call_not_copied": "Kunde inte kopiera tjänstanropet",
+        "preset_copied": "Förinställningens konfiguration kopierad",
+        "preset_not_copied": "Kunde inte kopiera förinställningens konfiguration"
     },
     "editor": {
         "description": {

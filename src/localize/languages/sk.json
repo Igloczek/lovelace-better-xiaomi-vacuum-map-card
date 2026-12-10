@@ -228,7 +228,11 @@
         "still_running_named": "{0}: stále beží v Home Assistante",
         "unavailable_unchanged": "{0} je nedostupné, nič sa nezmenilo",
         "not_found_unchanged": "{0} sa nenašlo, nič sa nezmenilo",
-        "still_reports": "Home Assistant stále hlási {0}"
+        "still_reports": "Home Assistant stále hlási {0}",
+        "call_copied": "Volanie služby skopírované",
+        "call_not_copied": "Volanie služby sa nepodarilo skopírovať",
+        "preset_copied": "Konfigurácia presetu skopírovaná",
+        "preset_not_copied": "Konfiguráciu presetu sa nepodarilo skopírovať"
     },
     "editor": {
         "description": {

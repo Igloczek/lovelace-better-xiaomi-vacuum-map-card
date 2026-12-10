@@ -228,7 +228,11 @@
         "still_running_named": "{0}: enn í gangi í Home Assistant",
         "unavailable_unchanged": "{0} ekki tiltækt, ekkert breyttist",
         "not_found_unchanged": "{0} fannst ekki, ekkert breyttist",
-        "still_reports": "Home Assistant sýnir enn {0}"
+        "still_reports": "Home Assistant sýnir enn {0}",
+        "call_copied": "Þjónustukall afritað",
+        "call_not_copied": "Ekki tókst að afrita þjónustukallið",
+        "preset_copied": "Stillingar forstillingar afritaðar",
+        "preset_not_copied": "Ekki tókst að afrita stillingar forstillingar"
     },
     "editor": {
         "description": {
