@@ -303,8 +303,9 @@ export function updateMapResizeObserver(card: XiaomiVacuumMapCard): void {
             calculateBasicScale(card);
         }
         fitMapViewToLayoutWidth(card);
-        // A card shown again after a reset was fired while it was hidden gets its view now.
-        applyPendingMapViewReset(card);
+        // A card shown again after a reset was fired while it was hidden gets its view now, and so
+        // does one whose view could not be restored while it had no layout box.
+        if (!applyPendingMapViewReset(card) && isMapImageDrawn(card)) restoreMapView(card);
     });
     card.mapResizeObserver.observe(mapCanvas);
 }
@@ -622,6 +623,60 @@ export function restoreMapView(card: XiaomiVacuumMapCard): void {
     card.mapX = pinchZoom.x;
     card.mapY = pinchZoom.y;
     card.requestUpdate();
+}
+
+/**
+ * The map canvas has the loaded image's size, so the map content has its real layout box. The
+ * image's `load` draws it (`applyLoadedMapImage`); until then the canvas is the default 300×150.
+ */
+function isMapImageDrawn(card: XiaomiVacuumMapCard): boolean {
+    const image = card._getMapImage();
+    const canvas = card._getMapCanvas();
+    return (
+        !!image?.naturalWidth &&
+        !!canvas &&
+        canvas.width === image.naturalWidth &&
+        canvas.height === image.naturalHeight
+    );
+}
+
+/**
+ * The map-view restore after a render. A render that keeps the view key (every state update of a
+ * watched entity) does no layout work and starts no timer. A changed key (the mount, `setConfig`,
+ * a preset switch, a camera switching maps) is restored at once: the render has just committed, so
+ * the layout can be read. When the restore cannot finish yet (no image or no layout box so far),
+ * one delayed retry is queued, as the mount always had; the image `load` and the resize observer
+ * restore too, so whichever comes first applies the view.
+ */
+export function restoreMapViewAfterRender(card: XiaomiVacuumMapCard): void {
+    // A detached card has no layout; attaching it runs this again.
+    if (!card.connected) {
+        return;
+    }
+    // Before the first render, and while the card shows a config error, there is no map yet: only
+    // the retry can restore (the key is not even computable for a malformed config). Neither before
+    // the image is drawn: the canvas still has its default size, and a view centred on that box
+    // would be off once the map takes its real height.
+    if (card._getPinchZoom()) {
+        if (card.restoredMapViewKey === card._getMapViewKey()) {
+            return;
+        }
+        if (isMapImageDrawn(card)) {
+            card._restoreMapView();
+            if (card.restoredMapViewKey === card._getMapViewKey()) {
+                return;
+            }
+        }
+    }
+    if (card.mapViewRestoreRetryPending) {
+        return;
+    }
+    card.mapViewRestoreRetryPending = true;
+    card._scheduleDelayedCallback(() => {
+        card.mapViewRestoreRetryPending = false;
+        calculateBasicScale(card);
+        card._restoreMapView();
+    }, 100);
 }
 
 export function persistMapView(card: XiaomiVacuumMapCard): void {

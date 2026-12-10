@@ -3,6 +3,7 @@ import type { CardPresetConfig, LivePathConfig } from "../types/types";
 import {
     advanceLivePath,
     isRunState,
+    LIVE_PATH_STORE_KEY,
     loadLivePath,
     LivePathTrack,
     readVacuumPosition,
@@ -43,13 +44,15 @@ function currentPosition(card: XiaomiVacuumMapCard, preset: CardPresetConfig): V
 }
 
 /**
- * Records the current position into the preset's track. Called on every Home Assistant update;
- * stores the track only when it changed and re-renders only then.
+ * Records the current position into the preset's track. Called on Home Assistant updates that
+ * change the vacuum or the position entity (see `advanceCardLivePathOnUpdate`); stores the track
+ * only when it changed and re-renders only then.
  */
 export function advanceCardLivePath(card: XiaomiVacuumMapCard): void {
     const preset = card._getCurrentPreset?.();
     const entity = getLivePathEntity(preset);
     if (!preset || !entity) {
+        card.livePathReadFor = undefined;
         if (card.livePath || card.livePosition) {
             card.livePath = undefined;
             card.livePosition = undefined;
@@ -59,6 +62,11 @@ export function advanceCardLivePath(card: XiaomiVacuumMapCard): void {
     }
     const key = storeKey(preset, entity);
     const stored = loadLivePath(key);
+    card.livePathReadFor = {
+        key,
+        vacuum: card._hass?.states[preset.entity],
+        position: card._hass?.states[entity],
+    };
     const position = currentPosition(card, preset);
     const next = advanceLivePath(stored, position, card._hass?.states[preset.entity]?.state);
     if (next !== stored) saveLivePath(key, next);
@@ -70,6 +78,54 @@ export function advanceCardLivePath(card: XiaomiVacuumMapCard): void {
     card.livePath = next;
     card.livePosition = position;
     if (changed) card.requestUpdate();
+}
+
+/**
+ * `advanceCardLivePath` for a Home Assistant update: skipped when neither the vacuum's nor the
+ * position entity's state object changed since the track was last read, because only those move
+ * it. Home Assistant keeps the state objects of the entities that did not change. A track another
+ * tab stored arrives through the `storage` event, and attaching the card reads again.
+ */
+export function advanceCardLivePathOnUpdate(card: XiaomiVacuumMapCard): void {
+    const read = card.livePathReadFor;
+    if (read) {
+        const preset = card._getCurrentPreset?.();
+        const entity = getLivePathEntity(preset);
+        if (
+            preset &&
+            entity &&
+            storeKey(preset, entity) === read.key &&
+            card._hass?.states[preset.entity] === read.vacuum &&
+            card._hass?.states[entity] === read.position
+        ) {
+            return;
+        }
+    }
+    advanceCardLivePath(card);
+}
+
+/**
+ * Handles the `storage` event: another tab stored a track. It is shown as stored, not advanced: the
+ * tabs see the same Home Assistant states, and this one records its own next position itself.
+ */
+export function handleLivePathStorage(card: XiaomiVacuumMapCard, event: StorageEvent): void {
+    if (event.key !== null && event.key !== LIVE_PATH_STORE_KEY) return;
+    const key = card.livePathReadFor?.key;
+    if (key === undefined) return;
+    const stored = loadLivePath(key);
+    if (stored === card.livePath) return;
+    card.livePath = stored;
+    card.requestUpdate();
+}
+
+export function connectLivePath(card: XiaomiVacuumMapCard): void {
+    window.addEventListener("storage", card._handleLivePathStorage);
+}
+
+export function disconnectLivePath(card: XiaomiVacuumMapCard): void {
+    window.removeEventListener("storage", card._handleLivePathStorage);
+    // A track stored while detached raises no event here, so the next update reads the store again.
+    card.livePathReadFor = undefined;
 }
 
 function toLayout(card: XiaomiVacuumMapCard, x: number, y: number): [number, number] | undefined {

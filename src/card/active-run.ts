@@ -190,6 +190,7 @@ export function advanceCardActiveRun(card: XiaomiVacuumMapCard, advance = true):
     const previous = card.activeRoomRun;
     const stored = loadActiveRoomRun(entity);
     const stateObj = card._hass?.states[entity];
+    card.activeRoomRunReadFor = { entity, stateObj };
     const next = advance ? advanceActiveRoomRun(stored, stateObj?.state, Date.now(), stateObj?.last_changed) : stored;
     if (next !== stored) saveActiveRoomRun(entity, next);
     card.activeRoomRun = next;
@@ -206,6 +207,21 @@ export function advanceCardActiveRun(card: XiaomiVacuumMapCard, advance = true):
         );
     }
     if (JSON.stringify(previous ?? null) !== JSON.stringify(next ?? null)) card.requestUpdate();
+}
+
+/**
+ * `advanceCardActiveRun` for a Home Assistant update: skipped when the vacuum's state object is the
+ * one the stored run was last read with. Home Assistant replaces the state object of every entity
+ * that changes and keeps the others, so an update elsewhere in the house cannot move the run. What
+ * still can is covered without a read here: the run's deadline timer, this page's change event and
+ * the `storage` event of other tabs. A detached card hears none of them, so attaching it reads
+ * again (`connectActiveRun`).
+ */
+export function advanceCardActiveRunOnUpdate(card: XiaomiVacuumMapCard): void {
+    const entity = card._getCurrentPreset()?.entity;
+    const read = card.activeRoomRunReadFor;
+    if (read && entity === read.entity && card._hass?.states[read.entity] === read.stateObj) return;
+    advanceCardActiveRun(card);
 }
 
 /** Handles `ACTIVE_ROOM_RUN_CHANGED_EVENT` from another card on the page. */
@@ -230,4 +246,6 @@ export function disconnectActiveRun(card: XiaomiVacuumMapCard): void {
     window.removeEventListener(ACTIVE_ROOM_RUN_CHANGED_EVENT, card._handleActiveRoomRunChanged);
     window.removeEventListener("storage", card._handleActiveRoomRunStorage);
     clearTimer(card);
+    // Changes made while detached raise no event here, so the next update reads the store again.
+    card.activeRoomRunReadFor = undefined;
 }

@@ -105,7 +105,7 @@ export function advanceLivePath(
     return { points, vacuumState };
 }
 
-const LIVE_PATH_STORE_KEY = "better-xiaomi-vacuum-map-card-live-path";
+export const LIVE_PATH_STORE_KEY = "better-xiaomi-vacuum-map-card-live-path";
 
 type LivePathStorage = Record<string, LivePathTrack>;
 
