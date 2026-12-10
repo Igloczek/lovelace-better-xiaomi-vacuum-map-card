@@ -141,6 +141,12 @@ where it is laid out.
 and painted there (its pixels change when it is hidden); real mouse input then moves and resizes it,
 `+` adds a second zone and the delete control removes one.
 
+`manual-point-path.spec.ts` also runs in Chromium and WebKit, with no baselines. On the apartment
+plan, real clicks place a `MANUAL_POINT` and a three-point `MANUAL_PATH`; the card then grows from
+400 to 700 px. The target sent to the vacuum is unchanged, every marker stays at the same fraction
+of the map image, and it is painted there (hiding it changes its pixels). At rotation 0 and 90, with
+and without `coordinates_rounding` (with it, the marker sits on the rounded point that is sent).
+
 `map-view-robustness.spec.ts` asserts geometry only — no screenshots — so it also runs on a
 developer machine. It reads the map point in the middle of the viewport from the rendered
 transform, and the living room's outline against the room's place in the rendered image:

@@ -4,38 +4,42 @@ import { css, CSSResultGroup, svg, SVGTemplateResult } from "lit";
 
 import { Context } from "./context";
 import { MapObject } from "./map-object";
+import { PointType } from "../../types/types";
 
+/**
+ * One tapped point of a manual path, kept in vacuum coordinates (see `ManualPoint`): the tap is
+ * converted at once, so a resize, a phone rotation or a new camera frame cannot move it.
+ */
 export class PathPoint extends MapObject {
-    constructor(
-        public x: number,
-        public y: number,
-        context: Context,
-    ) {
+    /** The point in vacuum coordinates, rounded as `coordinates_rounding` asks. */
+    public readonly vacuum: PointType;
+
+    /** `x` and `y` are the tap in the overlay's layout pixels. */
+    constructor(x: number, y: number, context: Context) {
         super(context);
+        this.vacuum = this.scaledMapToVacuum(x, y);
     }
 
-    public imageX(): number {
-        return this.realScaled(this.x);
+    /** Where the point is drawn now, in layout pixels. */
+    public mapPosition(): PointType {
+        return this.vacuumToScaledMap(this.vacuum[0], this.vacuum[1]);
     }
 
-    public imageY(): number {
-        return this.realScaled(this.y);
-    }
-
-    renderMask(): SVGTemplateResult {
+    renderMask([x, y]: PointType): SVGTemplateResult {
         return svg`
             <circle style="r: var(--radius)"
-                    cx="${this.x}"
-                    cy="${this.y}"
+                    cx="${x}"
+                    cy="${y}"
                     fill="black">
             </circle>`;
     }
 
     render(): SVGTemplateResult {
+        const [x, y] = this.mapPosition();
         return svg`
             <circle class="manual-path-point"
-                    cx="${this.x}"
-                    cy="${this.y}">
+                    cx="${x}"
+                    cy="${y}">
             </circle>`;
     }
 }
@@ -52,8 +56,9 @@ export class ManualPath extends MapObject {
         if (this.points.length === 0) {
             return svg``;
         }
-        const pointsX = this.points.map(p => p.x);
-        const pointsY = this.points.map(p => p.y);
+        const mapped = this.points.map(p => p.mapPosition());
+        const pointsX = mapped.map(p => p[0]);
+        const pointsY = mapped.map(p => p[1]);
         const maxX = Math.max(...pointsX);
         const minX = Math.min(...pointsX);
         const maxY = Math.max(...pointsY);
@@ -64,12 +69,12 @@ export class ManualPath extends MapObject {
                     <mask id="manual-path-circles-filter">
                         <rect x="${minX}" y="${minY}" width="${maxX - minX}" height="${maxY - minY}"
                               fill="white"></rect>
-                        ${this.points.map(p => p.renderMask())}
+                        ${this.points.map((p, i) => p.renderMask(mapped[i]))}
                     </mask>
                 </defs>
                 ${this.points.map(p => p.render())}
                 <polyline class="manual-path-line"
-                          points="${this.points.map(p => `${p.x},${p.y}`).join(" ")}"
+                          points="${mapped.map(([x, y]) => `${x},${y}`).join(" ")}"
                           mask="url(#manual-path-circles-filter)">
                 </polyline>
             </g>
@@ -78,8 +83,7 @@ export class ManualPath extends MapObject {
 
     public toVacuum(repeats: number | null = null): ([number, number] | [number, number, number])[] {
         return this.points.map(p => {
-            const [x, y] = this.realMapToVacuum(p.imageX(), p.imageY());
-
+            const [x, y] = p.vacuum;
             if (repeats === null) {
                 return [x, y];
             }
