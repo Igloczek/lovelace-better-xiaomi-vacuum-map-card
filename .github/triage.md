@@ -28,7 +28,7 @@ option shapes and opt-in enhancements itself instead of bouncing routine design 
 maintainer.
 
 - **API shapes go through a council first:** before proposing a new or changed option, value or
-  event on GitHub or starting a build on it, convene the adversarial Gemini 4 Neon (medium) council described in
+  event on GitHub or starting a build on it, convene the adversarial Claude Opus 5.5 (high) council described in
   "API changes go through a council" in `AGENTS.md`.
 - **Report only when it matters:** message `Chief of staff` (`t3_thread_send`) only when the triage
   run finishes, is blocked or needs a decision, with this thread's link, the issue and the result in a

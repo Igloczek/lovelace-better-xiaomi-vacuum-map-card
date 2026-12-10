@@ -182,7 +182,7 @@ Include:
 - unresolved conflicts or differences that could not be preserved;
 - the updated `FORK.md` snapshot.
 
-Run the normal delivery review and the independent Gemini 4 Neon council before merging. Do not
+Run the normal delivery review and the independent Claude Opus 5.5 (high) council before merging. Do not
 force-push `master`, do not push to `upstream`, and do not merge the sync branch before the review
 is green.
 
