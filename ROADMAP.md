@@ -47,9 +47,12 @@ reviewed before release. See [CONTRIBUTING.md](CONTRIBUTING.md) for the local wo
 
 Each needs a test that fails first. Items marked *needs council* touch the API (see AGENTS.md).
 
-- **Validate runtime calibration** (`src/card/presets.ts` `getCalibration`/`updateCalibration`):
-  catch the `JSON.parse` of an `unavailable` entity and accept only 3–4 finite, non-degenerate
-  points; otherwise show the invalid-calibration warning. *Needs council* (accepted values).
+- **Which runtime calibrations to accept** (`src/card/presets.ts` `updateCalibration`): a value
+  that throws already shows the invalid-calibration warning. Still accepted with a broken mapping:
+  `[]`, two or five points (identity or garbage), three collinear points or a flat quad (`NaN`).
+  Numeric strings (`x: "25500"`) map one way only (vacuum to map concatenates strings), and an
+  `attribute` holding the points as a JSON string is rejected. Decide what to accept and how a
+  rejected value shows. *Needs council* (accepted values).
 - **Zoom anchor on a rotated map** (`src/pinch-zoom/pinch-zoom.ts` `scaleTo`, wheel, pinch): take
   the origin from the content's centre so 90°/270° zoom stays under the pointer.
 - **Run button double-tap delay** (`src/card/render.ts`, `src/card/run.ts`): bind the debug double
@@ -86,7 +89,7 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Module split** (`src/xiaomi-vacuum-map-card.ts` tap handling and `render()` side effects,
   `src/card/selection.ts` room building, `src/model/room-color-detector.ts`, `src/utils.ts`): one
   module per pull request, state changes moved to `willUpdate`.
-- **Test gaps**: a four-point calibration, a cropped map, zoom on a rotated map, WebKit gestures,
+- **Test gaps**: a cropped map, zoom on a rotated map, WebKit gestures,
   keyboard use of a control, a resize between a point tap and Start, and the always-skipped
   `test/smoke.test.ts`.
 - **Browser suites** (`test/visual/*.spec.ts`, `test/e2e/specs/*.spec.ts`, both Playwright

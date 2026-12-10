@@ -82,6 +82,7 @@ export default defineConfig({
                 "stale-marker.spec.ts",
                 "card-feedback.spec.ts",
                 "control-styling.spec.ts",
+                "runtime-calibration.spec.ts",
             ],
         },
     ],
