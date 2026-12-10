@@ -118,7 +118,7 @@ describe("rotatable zones", () => {
         const circle = card.shadowRoot.querySelector(".manual-rectangle-rotate-circle")!;
         circle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }));
         next = quarter;
-        circle.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, composed: true }));
+        circle.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, composed: true, buttons: 1 }));
         circle.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, composed: true }));
         expect(Math.abs(rectangle.angle)).toBeCloseTo(90 * DEG, 9);
     });

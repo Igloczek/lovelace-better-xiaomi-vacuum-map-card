@@ -55,6 +55,12 @@ before/after comparison was flaky, because text and edge antialiasing can land a
 between two paints). Hiding a label must still change its pixels (it is painted where it is laid
 out). It takes no baselines.
 
+`zone-drag-release.spec.ts` runs in Chromium and WebKit, with no baselines. Real mouse input drags
+both zone types by the zone and by its resize handle off the card and releases there, or jumps onto
+the map beside the zone and releases there: the zone is let go at once, a later move over the map with
+no button pressed leaves it where it was, and it can be dragged again. In Chromium a real touch drag
+(DevTools protocol) still moves the zone and ends when the finger lifts off the card.
+
 `zone-run.spec.ts` runs in Chromium and WebKit on the apartment plan, with no baselines. For both
 zone selection types, at zoom 1 and 2.5 and rotation 0 and 90: before Start the zone's controls paint
 at its corners; after Start no editable zone, handle or control is left in the DOM, the corners show

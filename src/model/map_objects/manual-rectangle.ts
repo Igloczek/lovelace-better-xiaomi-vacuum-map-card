@@ -45,6 +45,16 @@ export class ManualRectangle extends MapObject {
     private _angle = 0;
     private _angleSnapshot = 0;
 
+    /**
+     * Ends a mouse drag released anywhere off the zone: over the map beside it, outside the map or
+     * outside the card. Listening only while a mouse drag is on; a release on the zone or a handle
+     * ends the drag there and never reaches the window.
+     */
+    private readonly _windowMouseUp = (): void => {
+        if (this.isSelected()) this._finishDrag();
+        else this._stopListeningForRelease();
+    };
+
     constructor(
         x: number,
         y: number,
@@ -153,7 +163,6 @@ export class ManualRectangle extends MapObject {
                          @touchstart="${(e: MouseEvent): void => this._startDrag(e)}"
                          @touchmove="${(e: MouseEvent): void => this._drag(e)}"
                          @touchend="${(e: MouseEvent): void => this._endDrag(e)}"
-                         @touchleave="${(e: MouseEvent): void => this._endDrag(e)}"
                          @touchcancel="${(e: MouseEvent): void => this._endDrag(e)}"
                          points="${ManualRectangle._toPoints(mapRect)}">
                 </polygon>
@@ -172,7 +181,6 @@ export class ManualRectangle extends MapObject {
                         @touchstart="${(e: MouseEvent): void => this._startDrag(e)}"
                         @touchmove="${(e: MouseEvent): void => this._drag(e)}"
                         @touchend="${(e: MouseEvent): void => this._endDrag(e)}"
-                        @touchleave="${(e: MouseEvent): void => this._endDrag(e)}"
                         @touchcancel="${(e: MouseEvent): void => this._endDrag(e)}">
                 </circle>
                 <path class="manual-rectangle-resize-icon"
@@ -226,7 +234,6 @@ export class ManualRectangle extends MapObject {
                     @touchstart="${(e: MouseEvent): void => this._startDrag(e)}"
                     @touchmove="${(e: MouseEvent): void => this._drag(e)}"
                     @touchend="${(e: MouseEvent): void => this._endDrag(e)}"
-                    @touchleave="${(e: MouseEvent): void => this._endDrag(e)}"
                     @touchcancel="${(e: MouseEvent): void => this._endDrag(e)}">
             </circle>
             <path class="manual-rectangle-rotate-icon" d="${ROTATE_ICON_PATH}"></path>
@@ -294,6 +301,7 @@ export class ManualRectangle extends MapObject {
             this._dragMode = DragMode.NONE;
         }
         this._selectedElement = (event.target as SVGGraphicsElement).parentElement as unknown as SVGGraphicsElement;
+        if (ManualRectangle._isMouse(event)) window.addEventListener("mouseup", this._windowMouseUp);
         this._vacRectSnapshot = [...this._vacRect];
         this._angleSnapshot = this._angle;
         const mousePosition = this.getMousePosition(event);
@@ -306,6 +314,12 @@ export class ManualRectangle extends MapObject {
             return;
         }
         if (this._selectedElement) {
+            // A mouse released where no listener heard it (outside the browser window, or in a
+            // frame) leaves the drag on: a move with no button pressed ends it instead of moving.
+            if (ManualRectangle._isMouse(event) && event.buttons === 0) {
+                this._finishDrag();
+                return;
+            }
             stopEvent(event);
             const coord = this.getMousePosition(event);
             if (coord) {
@@ -419,8 +433,22 @@ export class ManualRectangle extends MapObject {
 
     private _endDrag(event: MouseEvent | TouchEvent): void {
         stopEvent(event);
+        this._finishDrag();
+    }
+
+    /** Lets go of the zone. Events that end a drag off the zone are not stopped: they are not ours. */
+    private _finishDrag(): void {
+        this._stopListeningForRelease();
         this._selectedElement = null;
         this.update();
+    }
+
+    private _stopListeningForRelease(): void {
+        window.removeEventListener("mouseup", this._windowMouseUp);
+    }
+
+    private static _isMouse(event: MouseEvent | TouchEvent): event is MouseEvent {
+        return event instanceof MouseEvent;
     }
 
     private _delete(event: MouseEvent | TouchEvent): void {

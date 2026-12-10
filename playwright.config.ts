@@ -77,6 +77,7 @@ export default defineConfig({
                 "room-names.spec.ts",
                 "room-icon-pinned.spec.ts",
                 "zone-run.spec.ts",
+                "zone-drag-release.spec.ts",
                 "valetudo-outlines.spec.ts",
                 "map-refresh-button.spec.ts",
                 "stale-marker.spec.ts",

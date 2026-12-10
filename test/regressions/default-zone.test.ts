@@ -347,7 +347,7 @@ describe("a zone being dragged", () => {
         const zone = card.shadowRoot.querySelector("polygon.manual-rectangle")!;
         zone.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }));
         at = [1400, 1300];
-        zone.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, composed: true }));
+        zone.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, composed: true, buttons: 1 }));
 
         // Mid-drag, no render yet: every part has followed the zone.
         const during = pointsOf(card, "polygon.manual-rectangle");
@@ -379,7 +379,7 @@ describe("a zone being dragged", () => {
         const handle = card.shadowRoot.querySelector(".manual-rectangle-resize-circle")!;
         handle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }));
         at = [2000, 2000];
-        handle.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, composed: true }));
+        handle.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, composed: true, buttons: 1 }));
         expect(name()).not.toEqual(before);
         handle.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, composed: true }));
     });
