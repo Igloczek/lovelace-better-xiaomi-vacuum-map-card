@@ -58,7 +58,7 @@ Agents post on GitHub through the maintainer's account, so readers must be able 
 - **One exception: "fixed in the fork" comments.** An agent may comment on an upstream issue or PR only to point out that this fork already solves it, and only when:
   - the fix is in a **stable** release of the fork (never a beta or unreleased `master`);
   - no such comment exists there yet: one comment per issue or PR, never a second one;
-  - the comment is short, starts with the AI-agent marker from "GitHub comments", and names the fork release that fixes it (with its link) and how to install the fork via HACS (add `https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card` as a custom repository).
+  - the comment is the AI-agent marker and header from "GitHub comments" plus one short sentence naming the problem as fixed in the fork and ending with the fork release link, for example: "Fixed in the fork: generated tiles now use each sensor's reported unit, see [Better Xiaomi Vacuum Map Card v1.0.0](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/releases/tag/v1.0.0)." No install steps and no explanation of the cause.
 
   Never comment on issues the fork does not fix, and no promotional chatter. Post it with `gh issue comment <n> -R PiotrMachowski/lovelace-xiaomi-vacuum-map-card` (or `gh pr comment`), naming upstream explicitly and on purpose.
 - Keep the current differences from upstream and the upstream-sync instructions in [`FORK.md`](FORK.md). Read it before changing fork-specific behavior or syncing upstream. Every row under **Active differences** is a preservation criterion for an upstream import.

@@ -13,8 +13,8 @@ Its procedure applies; this file adds what is specific to Better Xiaomi Vacuum M
   workflows on `PiotrMachowski/lovelace-xiaomi-vacuum-map-card`. A bare `gh` here can resolve to that
   parent, so every `gh pr|run|issue|release` command passes `-R Igloczek/lovelace-better-xiaomi-vacuum-map-card`.
   One exception: an upstream issue or PR that a **stable** fork release already fixes may get one short
-  comment (never a second) with the AI-agent marker, the fixing release and its link, and how to install
-  the fork via HACS, posted with `-R PiotrMachowski/lovelace-xiaomi-vacuum-map-card` explicitly. Never on
+  comment (never a second): the AI-agent marker and header plus one short sentence naming the problem as
+  fixed in the fork, ending with the release link; no install steps, no cause explanation. Posted with `-R PiotrMachowski/lovelace-xiaomi-vacuum-map-card` explicitly. Never on
   issues the fork doesn't fix, and no promotional chatter (`AGENTS.md`, "Fork relationship").
 
 ## Reproducing
