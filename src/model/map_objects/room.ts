@@ -458,6 +458,9 @@ export class Room extends PredefinedMapObject {
             }
 
             .room-icon-wrapper {
+                /* Not dead: WebKit paints this foreignObject HTML at its x/y (test/visual/paint.spec.ts). */
+                x: var(--x-icon);
+                y: var(--y-icon);
                 height: var(--map-card-internal-room-icon-wrapper-size);
                 width: var(--map-card-internal-room-icon-wrapper-size);
                 border-radius: var(--map-card-internal-small-radius);
