@@ -966,3 +966,29 @@ describe("map refresh control: comparing the extractor's download timestamps", (
         expect(downloadAttemptLeadMs("yesterday", "2026-06-01T12:00:00")).toBeUndefined();
     });
 });
+
+describe("map refresh control: render() only shows the press", () => {
+    // How a press ended is decided in the update (`willUpdate`), not while rendering: a second
+    // `render()` call must not end the press, haptic and all, behind Lit's back. Before, the end
+    // was decided inside `renderMapRefreshButton`, and the suite only called it through Lit.
+    it("a press whose time is up ends on the next update, not in render()", async () => {
+        const card = await mount(extractor());
+        pressing(card);
+        await tap(card);
+        const busy = card.element.mapRefreshBusy;
+        expect(busy).toBeDefined();
+        // The press has run out of time, and no update has happened since.
+        busy!.since = Date.now() - MAP_REFRESH_BUTTON_TIMEOUT_MS - 1;
+
+        (card.element as unknown as { render(): unknown }).render();
+        (card.element as unknown as { render(): unknown }).render();
+        expect(card.element.mapRefreshBusy, "press ended by render()").toBe(busy);
+        expect(card.element.mapRefreshResult).toBeUndefined();
+
+        card.element.requestUpdate();
+        await settle(card.element, 0);
+        expect(card.element.mapRefreshBusy).toBeUndefined();
+        expect(card.element.mapRefreshResult?.outcome).toBe("timed_out");
+        expect(shown(card)).toMatchObject({ busy: false, tone: "neutral" });
+    });
+});
