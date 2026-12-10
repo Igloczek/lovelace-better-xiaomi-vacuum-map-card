@@ -172,16 +172,19 @@ export class XiaomiVacuumMapCardActionHandler extends HTMLElement implements Xia
 
 customElements.define(ACTION_HANDLER_CUSTOM_ELEMENT_NAME, XiaomiVacuumMapCardActionHandler);
 
+/** The shared handler element, kept while it stays in the document; every bound control asks for it on every render. */
+let currentActionHandler: XiaomiVacuumMapCardActionHandlerInterface | undefined;
+
 const getActionHandler = (): XiaomiVacuumMapCardActionHandlerInterface => {
+    if (currentActionHandler?.isConnected) return currentActionHandler;
     const body = document.body;
-    if (body.querySelector(ACTION_HANDLER_CUSTOM_ELEMENT_NAME)) {
-        return body.querySelector(ACTION_HANDLER_CUSTOM_ELEMENT_NAME) as XiaomiVacuumMapCardActionHandlerInterface;
-    }
+    const existing = body.querySelector<XiaomiVacuumMapCardActionHandler>(ACTION_HANDLER_CUSTOM_ELEMENT_NAME);
+    if (existing) return (currentActionHandler = existing);
 
     const actionhandler = document.createElement(ACTION_HANDLER_CUSTOM_ELEMENT_NAME);
     body.appendChild(actionhandler);
 
-    return actionhandler;
+    return (currentActionHandler = actionhandler);
 };
 
 export const actionHandlerBind = (

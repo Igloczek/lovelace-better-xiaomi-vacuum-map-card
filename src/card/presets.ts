@@ -289,10 +289,21 @@ export function setPreset(card: XiaomiVacuumMapCard, config: CardPresetConfig): 
     card.watchedEntities = getWatchedEntities({ type: "", ...config });
 }
 
+/** The calibration each converter was built from; render calls `updateCalibration` every time. */
+const converterCalibrations = new WeakMap<CoordinatesConverter, string>();
+
 export function updateCalibration(card: XiaomiVacuumMapCard, config: CardPresetConfig): void {
+    const previous = card.coordinatesConverter;
     card.coordinatesConverter = undefined;
     const calibrationPoints = getCalibration(card, config);
-    card.coordinatesConverter = new CoordinatesConverter(calibrationPoints);
+    const calibration = JSON.stringify(calibrationPoints ?? null);
+    if (previous && converterCalibrations.get(previous) === calibration) {
+        card.coordinatesConverter = previous;
+        return;
+    }
+    const converter = new CoordinatesConverter(calibrationPoints);
+    converterCalibrations.set(converter, calibration);
+    card.coordinatesConverter = converter;
 }
 
 export function setInternalVariable(card: XiaomiVacuumMapCard, variable: string, value: ReplacedKey) {

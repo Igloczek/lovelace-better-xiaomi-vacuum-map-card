@@ -124,14 +124,22 @@ export function mapRefreshButtonEntity(
     const platform = cameraEntry?.platform;
     const deviceId = cameraEntry?.device_id;
     if (!platform || !deviceId || !MAP_EXTRACTOR_PLATFORMS.has(platform)) return undefined;
-    return Object.values(hass.entities).find(
+    let found = forceUpdateButtons.get(hass.entities);
+    if (!found) forceUpdateButtons.set(hass.entities, (found = new Map()));
+    if (found.has(camera)) return found.get(camera);
+    const button = Object.values(hass.entities).find(
         entry =>
             entry.device_id === deviceId &&
             entry.platform === platform &&
             entry.translation_key === FORCE_UPDATE_TRANSLATION_KEY &&
             entry.entity_id.startsWith("button."),
     )?.entity_id;
+    found.set(camera, button);
+    return button;
 }
+
+/** The force_update button found for each camera, per `hass.entities` object (it is replaced on change). */
+const forceUpdateButtons = new WeakMap<object, Map<string, string | undefined>>();
 
 /** The control to draw, or undefined when there is no entity or it has no state in `hass.states`. */
 export function resolveMapRefreshButton(

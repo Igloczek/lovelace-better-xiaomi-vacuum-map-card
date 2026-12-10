@@ -10,10 +10,20 @@ export function updateRoomPillPalette(card: XiaomiVacuumMapCard): void {
     const host = card.shadowRoot?.querySelector("ha-card");
     const style = host ? getComputedStyle(host) : undefined;
     const read = (property: string): string => style?.getPropertyValue(property) ?? "";
-    card.roomPillPalette = resolveRoomPillPalette({
+    const theme = {
         background: read("--map-card-internal-room-pill-background-color"),
         text: read("--map-card-internal-room-pill-text-color"),
         badge: read("--map-card-internal-room-pill-badge-color"),
         badgeText: read("--map-card-internal-room-pill-badge-text-color"),
-    });
+    };
+    // The contrast search is not free; resolve again only when a theme value changed.
+    const key = JSON.stringify(theme);
+    const previous = card.roomPillPalette;
+    if (previous && paletteThemes.get(previous) === key) return;
+    const palette = resolveRoomPillPalette(theme);
+    paletteThemes.set(palette, key);
+    card.roomPillPalette = palette;
 }
+
+/** The theme values each resolved palette was built from. */
+const paletteThemes = new WeakMap<object, string>();
