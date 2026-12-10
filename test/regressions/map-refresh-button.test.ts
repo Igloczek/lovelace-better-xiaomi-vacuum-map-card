@@ -150,6 +150,22 @@ function withExtractorTimestamps(hass: MockHass, attempt: string, success: strin
     }).hass;
 }
 
+/**
+ * Home Assistant's access-token rotation (every five minutes): it writes the camera's whole state,
+ * with a new token and picture URL and whatever attributes the integration has now.
+ */
+function rotateToken(hass: MockHass, token: string): MockHass {
+    const camera = hass.states[CAMERA];
+    return withState(hass, CAMERA, {
+        attributes: {
+            ...camera.attributes,
+            access_token: token,
+            entity_picture: `/api/camera_proxy/${CAMERA}?token=${token}`,
+        },
+        last_updated: new Date().toISOString(),
+    }).hass;
+}
+
 const refreshControl = (card: CardHandle): HTMLElement | null =>
     card.shadowRoot.querySelector<HTMLElement>(".map-refresh-button");
 
@@ -351,6 +367,75 @@ describe("map refresh control: the extractor's force_update button", () => {
             status: "Map updated",
         });
         expect(notifications.toasts()).toBe(0);
+    });
+
+    // The M19 e2e run: Home Assistant's five-minute token rotation writes every camera's state, and
+    // with it the timestamps of a download that brought the same map (the extractor's coordinator
+    // keeps them but writes no state for that download). A rotation inside a press's window said
+    // "Map updated" for a map that never changed.
+    it("says 'Already up to date' when a token rotation carries an unchanged download's timestamps", async () => {
+        const card = await mount(extractor());
+        const before = withExtractorTimestamps(card.hass, "2026-11-01T09:00:00.000400", "2026-11-01T09:00:00.000100");
+        await card.updateHass(before);
+        const press = pressing(card);
+        await tap(card);
+        await settle(card.element, 1_500);
+
+        // The download found the same map; then the rotation writes the camera's state.
+        await card.updateHass(
+            rotateToken(
+                withExtractorTimestamps(card.hass, "2026-11-01T10:00:04.106481", "2026-11-01T10:00:04.101207"),
+                "ROTATED",
+            ),
+        );
+        await card.fireMapLoad();
+        expect(shown(card)).toMatchObject({ busy: true, title: "Refreshing map…" });
+
+        press.answer();
+        await afterAnswer(card);
+        expect(shown(card)).toMatchObject({ busy: false, title: "Already up to date", tone: "neutral" });
+    });
+
+    it("still says 'Map updated' for a new map that follows a rotation carrying timestamps", async () => {
+        const card = await mount(extractor());
+        const press = pressing(card);
+        await tap(card);
+        const rotated = rotateToken(
+            withExtractorTimestamps(card.hass, "2026-11-01T10:00:01.000400", "2026-11-01T10:00:01.000100"),
+            "ROTATED",
+        );
+        await card.updateHass(rotated);
+        await card.fireMapLoad();
+        expect(shown(card).busy).toBe(true);
+
+        // The forced download brings a new map: its own state write, with the token it has.
+        await card.updateHass(
+            withExtractorTimestamps(rotated, "2026-11-01T10:00:04.106481", "2026-11-01T10:00:04.101207"),
+        );
+        press.answer();
+        await afterAnswer(card);
+        await card.fireMapLoad();
+        expect(shown(card)).toMatchObject({ busy: false, title: "Map updated", tone: "success" });
+    });
+
+    it("keeps 'Already up to date' when a token rotation then carries newer timestamps", async () => {
+        const card = await mount(extractor());
+        const press = pressing(card);
+        await tap(card);
+        await settle(card.element, 1_200);
+        press.answer();
+        await afterAnswer(card);
+        expect(shown(card).title).toBe("Already up to date");
+
+        // The extractor's own poll finds the same map; the next rotation carries its timestamps.
+        await card.updateHass(
+            rotateToken(
+                withExtractorTimestamps(card.hass, "2026-11-01T10:00:14.000400", "2026-11-01T10:00:14.000100"),
+                "ROTATED",
+            ),
+        );
+        await card.fireMapLoad();
+        expect(shown(card)).toMatchObject({ busy: false, title: "Already up to date", tone: "neutral" });
     });
 
     it("says why it failed when the download did not succeed, behind a tap, and stays while open", async () => {
