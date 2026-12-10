@@ -59,10 +59,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   predefined zones and points are chosen only by a tap on the map, and manual zones, points and
   paths are drawn only with a pointer. Decide how a keyboard picks them (for example a list of the
   selectable rooms and points beside the map, or focusable map objects) before building it.
-- **Malformed input reported, not thrown** (`src/components/icons-wrapper.ts`, `src/card/actions.ts`,
-  `src/components/tile.ts`, `src/card/events.ts`): coerce menu values and report a bad `jsonify`
-  value. *Needs council* for the `precision`
-  range and the out-of-range `map_mode.set` index.
 - **Rotation pivot on an uneven crop** (`src/card/map-view.ts`, the content transform in
   `src/card/styles.ts`): with `map_source.crop` uneven (left ≠ right or top ≠ bottom), `map_rotation`
   alone (the initial render and the reset) turns the map about the full image's centre, while

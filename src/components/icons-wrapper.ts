@@ -195,8 +195,13 @@ export class IconsWrapper extends RootlessLitElement {
         hass: HomeAssistantFixed,
     ): IconActionConfig[] {
         const entity = hass.states[icon.entity];
-        const values = entity.attributes[icon.available_values_attribute] ?? [];
-        return values.map((v: string) => {
+        const reported: unknown = entity?.attributes[icon.available_values_attribute];
+        // An integration decides this attribute: a value that is no list gives the menu no entries,
+        // and a number (a water level `1`) is listed by its text and still sent as the number.
+        const values: unknown[] = Array.isArray(reported) ? reported : [];
+        return values.map(value => {
+            const v = value as string;
+            const text = String(value);
             return {
                 ...icon,
                 label:
@@ -205,13 +210,13 @@ export class IconsWrapper extends RootlessLitElement {
                 icon: icon.icon_mapping?.[v] ?? icon.icon,
                 // A menu without an icon_id gives its entries none: never "undefined_<value>".
                 icon_id:
-                    icon.icon_id === undefined ? undefined : `${icon.icon_id}_${v.replace(" ", "_").toLowerCase()}`,
+                    icon.icon_id === undefined ? undefined : `${icon.icon_id}_${text.replace(" ", "_").toLowerCase()}`,
                 conditions: [
                     ...(icon.conditions ?? []),
                     {
                         entity: icon.entity,
                         attribute: icon.current_value_attribute,
-                        value: String(v),
+                        value: text,
                     },
                 ],
                 variables: {

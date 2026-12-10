@@ -93,6 +93,39 @@ describe("numeric tiles with a non-numeric value", () => {
     });
 });
 
+// `precision` was passed to `toFixed` and `Intl.NumberFormat` as written: `-1`, a word or a
+// value above old WebKit's limit of 20 threw while the tile rendered, and the tile stayed blank.
+// No test gave a tile a precision outside the decimal places a user means.
+describe("a tile's precision outside 0-20", () => {
+    const tile = (precision: unknown): TileConfig => ({ ...NUMERIC_TILE, precision: precision as number });
+    // 100 minutes is 1.666... h.
+    it.each([
+        ["a negative one as 0", -1, "2 h"],
+        ["a fraction cut to a whole number", 1.5, "1.7 h"],
+        ["a quoted number as that number", "2", "1.67 h"],
+        ["a word as if it were not written", "abc", "1.6666666667 h"],
+        ["a mapping as if it were not written", {}, "1.6666666667 h"],
+        // Read as numbers before as well, so they keep showing what they showed.
+        ["a list of one number as that number", [2], "1.67 h"],
+        ["false as 0", false, "2 h"],
+    ])("takes %s", async (_name, precision, expected) => {
+        expect((await renderTile(tile(precision), hassWithSensor("100"))).value).toBe(expected);
+    });
+
+    it("shows at most 20 decimal places", async () => {
+        const rendered = await renderTile(tile(25), hassWithSensor("100"));
+        expect(rendered.value).toMatch(/^1\.6\d{19} h$/);
+    });
+
+    it("looks up translations by the value it shows", async () => {
+        const rendered = await renderTile(
+            { ...tile(-1), unit: "", translations: { "2": "two" } },
+            hassWithSensor("100"),
+        );
+        expect(rendered.value).toBe("two");
+    });
+});
+
 describe("tile icons", () => {
     it("an icon_source pointing at a missing entity does not break the tile", async () => {
         const rendered = await renderTile(

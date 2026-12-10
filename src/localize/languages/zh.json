@@ -216,6 +216,7 @@
         "sending": "正在发送…",
         "action_failed": "无法运行 {0}",
         "action_failed_unnamed": "无法运行",
+        "invalid_json": "无效的 JSON：{0}",
         "activation_failed": "无法激活 {0}",
         "toggle_failed": "无法更改选择",
         "working": "处理中…",

@@ -240,6 +240,7 @@
         "sending": "שולח…",
         "action_failed": "לא ניתן להפעיל את {0}",
         "action_failed_unnamed": "לא ניתן להפעיל",
+        "invalid_json": "JSON לא תקין: {0}",
         "activation_failed": "לא ניתן להפעיל את {0}",
         "toggle_failed": "לא ניתן לשנות את הבחירה",
         "working": "מתבצע…",

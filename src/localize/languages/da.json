@@ -209,6 +209,7 @@
         "sending": "Sender…",
         "action_failed": "Kunne ikke køre {0}",
         "action_failed_unnamed": "Kunne ikke køre",
+        "invalid_json": "Ugyldig JSON: {0}",
         "activation_failed": "Kunne ikke aktivere {0}",
         "toggle_failed": "Kunne ikke ændre valget",
         "working": "Arbejder…",

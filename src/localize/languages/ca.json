@@ -228,6 +228,7 @@
         "sending": "S'està enviant…",
         "action_failed": "No s'ha pogut executar {0}",
         "action_failed_unnamed": "No s'ha pogut executar",
+        "invalid_json": "JSON no vàlid: {0}",
         "activation_failed": "No s'ha pogut activar {0}",
         "toggle_failed": "No s'ha pogut canviar la selecció",
         "working": "S'està executant…",

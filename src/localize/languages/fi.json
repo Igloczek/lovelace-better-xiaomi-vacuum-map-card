@@ -240,6 +240,7 @@
         "sending": "Lähetetään…",
         "action_failed": "Kohteen {0} suoritus epäonnistui",
         "action_failed_unnamed": "Suoritus epäonnistui",
+        "invalid_json": "Virheellinen JSON: {0}",
         "activation_failed": "Kohteen {0} aktivointi epäonnistui",
         "toggle_failed": "Valinnan muuttaminen epäonnistui",
         "working": "Käynnissä…",

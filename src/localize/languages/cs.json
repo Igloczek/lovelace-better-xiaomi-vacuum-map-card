@@ -240,6 +240,7 @@
         "sending": "Odesílání…",
         "action_failed": "Nepodařilo se spustit {0}",
         "action_failed_unnamed": "Nepodařilo se spustit",
+        "invalid_json": "Neplatný JSON: {0}",
         "activation_failed": "Nepodařilo se aktivovat {0}",
         "toggle_failed": "Nepodařilo se změnit výběr",
         "working": "Probíhá…",

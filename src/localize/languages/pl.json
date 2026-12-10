@@ -251,6 +251,7 @@
         "sending": "Wysyłanie…",
         "action_failed": "Nie udało się uruchomić: {0}",
         "action_failed_unnamed": "Nie udało się uruchomić",
+        "invalid_json": "Nieprawidłowy JSON: {0}",
         "activation_failed": "Nie udało się aktywować: {0}",
         "toggle_failed": "Nie udało się zmienić zaznaczenia",
         "working": "W toku…",

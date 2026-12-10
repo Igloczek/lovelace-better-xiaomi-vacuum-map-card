@@ -119,7 +119,7 @@ export class MapMode {
         this.repeatsType = config.repeats_type
             ? RepeatsType[config.repeats_type as unknown as keyof typeof RepeatsType]
             : RepeatsType.NONE;
-        this.maxRepeats = config.max_repeats ?? 1;
+        this.maxRepeats = MapMode._maxRepeats(config.max_repeats);
         this.serviceCallSchema = new ServiceCallSchema(config.service_call_schema ?? ({} as ServiceCallSchemaConfig));
         // A config's own legacy schemas belong to its own service_call_schema (an exported config).
         this.legacyServiceCallSchemas = MapMode._legacySchemas(config.legacy_service_call_schemas);
@@ -289,7 +289,8 @@ export class MapMode {
             this.runImmediately = templateValue.run_immediately;
         if (!config.repeats_type && templateValue.repeats_type)
             this.repeatsType = RepeatsType[templateValue.repeats_type as unknown as keyof typeof RepeatsType];
-        if (!config.max_repeats && templateValue.max_repeats) this.maxRepeats = templateValue.max_repeats;
+        if (!config.max_repeats && templateValue.max_repeats)
+            this.maxRepeats = MapMode._maxRepeats(templateValue.max_repeats);
         if (!config.service_call_schema && templateValue.service_call_schema) {
             this.serviceCallSchema = new ServiceCallSchema(templateValue.service_call_schema);
             this.legacyServiceCallSchemas = MapMode._legacySchemas(templateValue.legacy_service_call_schemas);
@@ -318,6 +319,15 @@ export class MapMode {
      */
     public showsRoomOrder(): boolean {
         return this.selectionType === SelectionType.ROOM && this.cleaningOrder && this.maxSelections > 1;
+    }
+
+    /**
+     * The repeats a mode cycles through: a whole number of at least 1. `0`, a word or a quoted
+     * number (`"3"`, which made a decrement build the text "13") left the repeats NaN or wrong.
+     */
+    private static _maxRepeats(value: unknown): number {
+        const number = Math.trunc(Number(value ?? 1));
+        return Number.isFinite(number) && number >= 1 ? number : 1;
     }
 
     private static _legacySchemas(

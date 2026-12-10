@@ -261,6 +261,7 @@
         "sending": "Envoi…",
         "action_failed": "Impossible d'exécuter {0}",
         "action_failed_unnamed": "Impossible d'exécuter",
+        "invalid_json": "JSON non valide : {0}",
         "activation_failed": "Impossible d'activer {0}",
         "toggle_failed": "Impossible de modifier la sélection",
         "working": "En cours…",

@@ -138,7 +138,8 @@ export class Tile extends RootlessLitElement {
     private getTileValue(stateObject?: HassEntity) {
         let value: ReplacedKey = "";
         let unit = this.getUnit();
-        const processNumber = this.config.multiplier !== undefined || this.config.precision !== undefined;
+        const precision = Tile.precision(this.config.precision);
+        const processNumber = this.config.multiplier !== undefined || precision !== undefined;
         // A value that is not a number - `unavailable`, `unknown`, a missing or null attribute -
         // cannot carry the tile's unit: "unavailable h" reads as a measurement. It is shown as
         // Home Assistant shows the state, without the unit.
@@ -167,7 +168,6 @@ export class Tile extends RootlessLitElement {
         let formatted: string | undefined;
         if (processNumber && numeric) {
             const number = parseFloat(`${value}`) * (this.config.multiplier ?? 1);
-            const precision = this.config.precision;
             value = precision !== undefined ? number.toFixed(precision) : number;
             // The user's number format (decimal comma, grouping), as Home Assistant's own cards
             // show numbers. The translation lookup below still uses the plain value.
@@ -198,6 +198,19 @@ export class Tile extends RootlessLitElement {
             }
         }
         return `${value}${unit}`;
+    }
+
+    /**
+     * The decimal places to show: `precision` as a number (a quoted `"2"` keeps working), cut to a
+     * whole number and kept within 0-20. `-1` threw a RangeError while the tile rendered, and so
+     * did a value above 20 in older WebKit (Safari and the Home Assistant apps). A value that is no
+     * number (a word, a mapping) is as if `precision` were not written.
+     */
+    static precision(value: unknown): number | undefined {
+        if (value === undefined) return undefined;
+        const number = Math.trunc(Number(value));
+        if (!Number.isFinite(number)) return undefined;
+        return Math.min(Math.max(number, 0), 20);
     }
 
     private static isNumeric(value: unknown): boolean {

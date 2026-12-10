@@ -214,6 +214,7 @@
         "sending": "Gönderiliyor…",
         "action_failed": "{0} çalıştırılamadı",
         "action_failed_unnamed": "Çalıştırılamadı",
+        "invalid_json": "Geçersiz JSON: {0}",
         "activation_failed": "{0} etkinleştirilemedi",
         "toggle_failed": "Seçim değiştirilemedi",
         "working": "Çalışıyor…",
