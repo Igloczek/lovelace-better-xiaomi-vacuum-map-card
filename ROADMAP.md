@@ -47,9 +47,6 @@ reviewed before release. See [CONTRIBUTING.md](CONTRIBUTING.md) for the local wo
 
 Each needs a test that fails first. Items marked *needs council* touch the API (see AGENTS.md).
 
-- **Stale preset generation** (`src/card/presets.ts` `setPresetIndex`): drop a late icon/tile
-  generation whose preset or generation token is no longer current, keep a mode picked meanwhile,
-  skip the generation while `hass` is missing, and catch the last `.then`.
 - **Validate runtime calibration** (`src/card/presets.ts` `getCalibration`/`updateCalibration`):
   catch the `JSON.parse` of an `unavailable` entity and accept only 3–4 finite, non-degenerate
   points; otherwise show the invalid-calibration warning. *Needs council* (accepted values).

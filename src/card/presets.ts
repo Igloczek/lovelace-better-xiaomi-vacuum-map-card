@@ -101,6 +101,18 @@ export function openNextPreset(card: XiaomiVacuumMapCard): void {
     }
 }
 
+/** The latest `setPresetIndex` call per card; an icon and tile generation of an older one is dropped. */
+const presetGenerations = new WeakMap<XiaomiVacuumMapCard, number>();
+
+/** Cards whose preset was set before hass: their mode is set up by the first hass, not kept. */
+const modeAwaitingHass = new WeakSet<XiaomiVacuumMapCard>();
+
+function nextPresetGeneration(card: XiaomiVacuumMapCard): number {
+    const generation = (presetGenerations.get(card) ?? 0) + 1;
+    presetGenerations.set(card, generation);
+    return generation;
+}
+
 export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = false, force = false): void {
     index = Math.min(Math.max(index, 0), card.config.additional_presets?.length ?? 0);
     if (index === card.presetIndex && !force) {
@@ -110,7 +122,11 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
     // Re-entering the same preset without the user asking (a config set again by the editor or the
     // dashboard, the first hass) keeps the mode and the selection where they still exist.
     // Switching preset is the user's choice and starts afresh.
-    const keptType = !user && index === card.presetIndex ? card._getCurrentMode()?.selectionType : undefined;
+    // A mode that was never set up (the config came before hass) has nothing to keep.
+    const keptType =
+        !user && index === card.presetIndex && !modeAwaitingHass.has(card)
+            ? card._getCurrentMode()?.selectionType
+            : undefined;
     const keptModeIndex = card.selectedMode;
     // Another preset, or a config re-set that changes this preset's camera, may use a camera that
     // never reports rooms; whether it has room metadata is learnt afresh.
@@ -165,27 +181,62 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
     card.currentPreset = config;
     card.internalVariables = getInternalVariables(config);
 
-    void card
-        ._getIconsAndTiles(config, card.internalVariables)
-        .then(([icons, tiles]) => {
-            card.generationFailed = false;
-            setPreset(card, { ...config, tiles: tiles, icons: icons });
-        })
-        .then(() => card._scheduleDelayedCallback(() => card.requestUpdate(), 100))
-        // The rebuild must run even when a generator fails, or the card stays on the objects of the
-        // preset it left (and a mode that was never set up) until an unrelated update.
-        .catch(error => {
-            console.error("Could not generate the preset's icons and tiles", error);
-            // The generated icons and tiles (and with them the run controls) are missing until the
-            // next registry update; the card says so in its warnings instead of showing silently
-            // fewer controls, until a generation succeeds.
-            card.generationFailed = true;
-            setPreset(card, config);
-        })
-        // The selection is read only now: a tap made while the icons and tiles loaded counts too.
-        // After a camera change the rooms (and a held room selection) were dropped above, so this is
-        // an empty ROOM snapshot: the rooms start fresh while a manual shape drawn earlier survives.
-        .then(() => setCurrentMode(card, modeIndex, false, keepMode ? captureCurrentSelection(card) : undefined));
+    // Every call supersedes the generation of an earlier one, whatever preset it was for.
+    const generation = nextPresetGeneration(card);
+    // Without hass the generators can only answer empty lists and the mode cannot be built (rooms
+    // and entity-backed selections read hass); the first hass sets the preset again (`_firstHass`)
+    // and does both then, so a mount generates once.
+    if (!card.hass) {
+        modeAwaitingHass.add(card);
+    } else {
+        modeAwaitingHass.delete(card);
+        // A newer call (another preset, a config set again) owns the card once this answer arrives:
+        // writing it would bring back the preset left, its entity and its mode.
+        const isCurrent = () =>
+            presetGenerations.get(card) === generation &&
+            card.presetIndex === index &&
+            getAllPresets(card)[index] === config;
+        void card
+            ._getIconsAndTiles(config, card.internalVariables)
+            .then(([icons, tiles]) => {
+                if (!isCurrent()) return false;
+                card.generationFailed = false;
+                setPreset(card, { ...config, tiles: tiles, icons: icons });
+                return true;
+            })
+            // The rebuild must run even when a generator fails, or the card stays on the objects of the
+            // preset it left (and a mode that was never set up) until an unrelated update.
+            .catch(error => {
+                if (!isCurrent()) return false;
+                console.error("Could not generate the preset's icons and tiles", error);
+                // The generated icons and tiles (and with them the run controls) are missing until the
+                // next registry update; the card says so in its warnings instead of showing silently
+                // fewer controls, until a generation succeeds.
+                card.generationFailed = true;
+                setPreset(card, config);
+                return true;
+            })
+            .then(current => {
+                if (!current || !isCurrent()) return;
+                card._scheduleDelayedCallback(() => card.requestUpdate(), 100);
+                // A mode the user picked while the icons and tiles loaded stays, with what they
+                // selected in it.
+                const pickedMeanwhile = card.selectedMode !== modeIndex;
+                // The selection is read only now: a tap made while the icons and tiles loaded counts too.
+                // After a camera change the rooms (and a held room selection) were dropped above, so this is
+                // an empty ROOM snapshot: the rooms start fresh while a manual shape drawn earlier survives.
+                setCurrentMode(
+                    card,
+                    card.selectedMode,
+                    false,
+                    keepMode || pickedMeanwhile ? captureCurrentSelection(card) : undefined,
+                );
+            })
+            .catch(error => {
+                console.error("Could not set up the preset's mode", error);
+                card.generationFailed = true;
+            });
+    }
 
     if (user && card.currentPreset.activate_on_switch) {
         executePresetsActivation(card);
