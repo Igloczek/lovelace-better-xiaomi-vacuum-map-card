@@ -8,7 +8,10 @@ import { roomIdAtImagePoint } from "../model/room-hit-test";
 import { MapMode } from "../model/map_mode/map-mode";
 import { SelectionType } from "../model/map_mode/selection-type";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
-import { getUsableSelectedRooms, rebuildSelection } from "./selection";
+import { createContext, getUsableSelectedRooms, rebuildSelection } from "./selection";
+import { Room } from "../model/map_objects/room";
+import { buildAreaRooms } from "./area-mapping";
+import { labelAtPinnedIcon, nameLabel, nudgeLabel } from "./room-labels";
 
 /** The live `rooms` attribute of the preset's camera, or undefined when it exposes none. */
 export function getLiveRooms(card: XiaomiVacuumMapCard): Record<string, MapExtractorRoom> | undefined {
@@ -302,4 +305,119 @@ function handleAreaRoomClick(card: XiaomiVacuumMapCard, event: MouseEvent): void
     if (roomId === undefined) return;
     const room = areaRooms.find(candidate => candidate.segments.some(segment => segment.id === roomId));
     if (room) void room.click();
+}
+
+/**
+ * The selectable rooms of a ROOM mode: the camera's rooms (with configured ones it does not report
+ * and stale ones), or the mode's configured rooms when the camera reports none, or, in a mode that
+ * cleans Home Assistant areas, the areas drawn from the area mapping. Each takes its configured
+ * icon, label and state, its detected outline and its mode's name and label offset.
+ */
+export function buildSelectableRooms(
+    card: XiaomiVacuumMapCard,
+    newMode: MapMode,
+): { rooms: Room[]; sendsAreaIds: boolean } {
+    const configuredRooms = newMode.predefinedSelections.map(ps => ps as RoomConfig);
+    // A mode that cleans Home Assistant areas (#120) shows its configured rooms only: the
+    // camera's rooms and their detected outlines are named by segment ids, which its
+    // service would not take.
+    const sendsAreaIds = modeTargetsAreas(card, newMode);
+    // Its rooms are the areas instead, each drawn from the camera rooms Home Assistant's area
+    // mapping assigns it, where the vacuum's integration has a confirmed join (option 5).
+    const areaRooms = sendsAreaIds
+        ? new Map(buildAreaRooms(card, newMode).map(room => [String(room.config.id), room]))
+        : undefined;
+    const extractedRooms = sendsAreaIds ? undefined : getRoomsConfig(card)?.rooms;
+    const staleRoomIds = new Set(getStaleRoomIds(card, newMode));
+    const configuredRoomsById = new Map(configuredRooms.map(room => [String(room.id), room]));
+    // A configured id the camera no longer reports is still drawn, from its configured
+    // (now wrong) outline, so the warning has something to point at. It is marked stale
+    // and cannot be selected; `_getSelection` is the second guard for a selection that
+    // predates a re-map.
+    const staleRooms = [...staleRoomIds]
+        .map(id => configuredRoomsById.get(id))
+        .filter((room): room is RoomConfig => room !== undefined);
+    // A configured id the camera does report, but with an entry the card cannot use (null,
+    // no numeric geometry), is a live room without metadata geometry: it keeps its
+    // configured outline instead of vanishing.
+    const extractedIds = new Set((extractedRooms ?? []).map(room => String(room.id)));
+    const unmappedRooms = configuredRooms.filter(
+        room => room?.id !== undefined && !extractedIds.has(String(room.id)) && !staleRoomIds.has(String(room.id)),
+    );
+    const roomConfigs = areaRooms
+        ? [
+              ...[...areaRooms.values()].map(room => room.config).filter(room => !staleRoomIds.has(String(room.id))),
+              ...staleRooms,
+          ]
+        : extractedRooms?.length
+          ? [...extractedRooms, ...unmappedRooms, ...staleRooms]
+          : configuredRooms;
+    const detectedRegions = new Map(
+        ((!sendsAreaIds && card.roomColorDetection?.regions) || []).map(region => [region.id, region]),
+    );
+    const rooms = roomConfigs.map(room => {
+        const configured = configuredRoomsById.get(String(room.id));
+        const stale = staleRoomIds.has(String(room.id));
+        // A deleted area keeps nothing of the rooms it was mapped to.
+        const areaRoom = stale ? undefined : areaRooms?.get(String(room.id));
+        const drawnArea = (areaRoom?.segments.length ?? 0) > 0;
+        const region = areaRoom
+            ? areaRoom.imageOutline && { outline: areaRoom.imageOutline }
+            : detectedRegions.get(String(room.id));
+        const center = room.label ? [room.label.x, room.label.y] : undefined;
+        const nudge = newMode.roomLabelOffsets[String(room.id)];
+        const mapNudge = nudge?.unit === "map";
+        // A pinned icon stays at its configured point whatever places the room (#136).
+        const pinnedIcon = configured?.icon?.pinned === true ? configured.icon : undefined;
+        // An area drawn from camera rooms has its icon placed by `buildAreaRooms`.
+        const icon = pinnedIcon
+            ? { ...pinnedIcon }
+            : drawnArea
+              ? room.icon
+              : configured?.icon
+                ? {
+                      ...configured.icon,
+                      x: center?.[0] ?? configured.icon.x,
+                      y: center?.[1] ?? configured.icon.y,
+                  }
+                : undefined;
+        // An area room's label is placed by `buildAreaRooms` already. A detected room's label
+        // sits on the detected centre: a configured label point and offset belong to the
+        // configured outline, so they are dropped.
+        const placedLabel =
+            region && room.label && !areaRoom
+                ? { ...room.label, offset_x: 0, offset_y: 0 }
+                : (room.label ?? configured?.label);
+        const label = pinnedIcon
+            ? labelAtPinnedIcon(placedLabel, pinnedIcon, {
+                  placed: room !== configured,
+                  configuredLabel: drawnArea && configured?.label !== undefined,
+              })
+            : placedLabel;
+        const config: RoomConfig = {
+            ...configured,
+            ...room,
+            icon,
+            // `room_names` changes or hides the name it shows (#133), and
+            // `room_label_offsets` nudges it on top of that (#126).
+            label: nudgeLabel(
+                nameLabel(label, newMode.roomNameOverride(room.id), { icon, outline: room.outline }),
+                mapNudge ? undefined : nudge,
+            ),
+            variables: configured?.variables,
+            default_state: configured?.default_state,
+            state_entity: configured?.state_entity,
+        };
+        const segments = areaRoom?.segments ?? [];
+        return new Room(config, createContext(card), {
+            imageOutline: region?.outline,
+            stale,
+            segments,
+            labelImageOffset: mapNudge ? [nudge.offset_x ?? 0, nudge.offset_y ?? 0] : undefined,
+            // In an area mode only an area drawn from camera rooms is hit-tested by the card;
+            // an icon-only area or one with its own outline keeps its own click targets.
+            cardHitTest: card.roomColorDetection !== undefined && (!sendsAreaIds || segments.length > 0),
+        });
+    });
+    return { rooms, sendsAreaIds };
 }
