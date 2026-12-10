@@ -86,6 +86,7 @@ export default defineConfig({
                 "runtime-calibration.spec.ts",
                 "theme-colours.spec.ts",
                 "zoom-anchor.spec.ts",
+                "cropped-map-view.spec.ts",
             ],
         },
     ],
