@@ -73,9 +73,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Template defects** (`BenjaminPaap_myneato.json` menu `type`, `romedtino_simple-wyze-vac.json`
   `max_selection`, `Tasshack_dreame-vacuum.json` `cleaning_count` unit) and a test that rejects
   unknown template keys. *Needs council* (generated defaults).
-- **Room detection cost** (`src/model/room-color-detector.ts`, `src/card/rooms.ts`): keep only the
-  image size instead of the RGBA buffer, then measure on a phone whether the trace needs a worker
-  or chunking.
 - **Nullable early state** (`src/xiaomi-vacuum-map-card.ts` `!` fields, `_getCurrentPreset`, DOM
   getters): type them as possibly missing and fix what the compiler lists, one area at a time.
 - **Module split** (`src/xiaomi-vacuum-map-card.ts` tap handling and `render()` side effects,
@@ -116,6 +113,15 @@ Accepted in the 1.0 line, each with what would fix it:
   an open-plan neighbour, or a doorway strip that runs more than a few pixels past the outline's
   bounding box. Such a room is drawn as the integration publishes it (for Valetudo's MQTT Vacuum
   Camera, a convex hull). A wider trace window for outline rooms would cover the doorway case.
+- Room detection traces the map on the main thread in one task when a snapshot loads. A detection
+  is reused for newer snapshots of the same rooms (ten minutes, one when a room was missed), so the
+  stall comes with the first load and after the map's rooms, size or calibration change. Measured
+  in Chromium (median of 7 runs, 2026-12-10), unthrottled / 4x / 6x CPU throttling as a phone
+  proxy: the apartment fixture (304 x 216, 9 rooms) 37 / 102 / 150 ms; the same map at 912 x 648
+  186 / 804 / 1170 ms; 1024 x 1024 with 20 rooms 393 / 1569 / 2382 ms (one shared colour: 455 /
+  1898 / 2867 ms). Running the trace in a worker would remove it, but makes detection asynchronous
+  (stale results, a sync fallback where a worker cannot start) and the single-file bundle needs the
+  worker's code inlined at build time.
 
 ## Open questions and risks
 

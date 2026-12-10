@@ -45,7 +45,7 @@ describe("RoomColorDetector.detectFromImageData", () => {
 
         expect(detection).toBeDefined();
         const result = detection!;
-        expect(result.imageData).toBe(imageData);
+        expect([result.width, result.height]).toEqual([imageData.width, imageData.height]);
         expect(result.regions.map(region => region.id).sort()).toEqual(["0", "1", "2"]);
 
         const expectedCenters: Record<string, PointType> = {

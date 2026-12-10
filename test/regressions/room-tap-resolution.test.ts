@@ -43,7 +43,8 @@ function detectionOfRoom0(): RoomColorDetection {
     const labels = new Int16Array(WIDTH * HEIGHT).fill(-1);
     for (let y = 20; y < 70; y++) for (let x = 20; x < 80; x++) labels[y * WIDTH + x] = 0;
     return {
-        imageData: { width: WIDTH, height: HEIGHT, data: new Uint8ClampedArray(WIDTH * HEIGHT * 4) },
+        width: WIDTH,
+        height: HEIGHT,
         regions: [
             {
                 id: "0",
