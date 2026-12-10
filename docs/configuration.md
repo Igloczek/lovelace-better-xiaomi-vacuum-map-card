@@ -594,10 +594,27 @@ live_path:
 
 <sup>1</sup> Exactly one of `camera`, `entity`, `calibration_points`, `identity` or `platform` must be provided
 
-An `entity` source holds the points as a JSON list in its state (or as a list in `attribute`). While
-the source has no usable points - an `unavailable` or `unknown` sensor after a restart, text that is
-not JSON, a point without `map` or `vacuum` - the card shows the map with an invalid-calibration
-warning and no map controls; they return as soon as the entity reports its points.
+An `entity` source holds the points as a JSON list in its state, or in `attribute` as a list or its
+JSON text. Every source - these, the camera's `calibration_points` and configured points - is read
+the same way:
+
+- Three points give an affine mapping, four a perspective one. A source that publishes more than four
+  uses the first four (configured `calibration_points` take three or four).
+- Each point needs `map` and `vacuum`, each with `x` and `y` as numbers. A number written as text
+  (`x: "25500"`) is read as a number; anything else (`null`, `true`, `"25,5"`) is not.
+- No three of the points used may lie on one line, on the map or on the vacuum side.
+
+While a source has no usable points, the card shows the map with an invalid-calibration warning and
+no map controls; they return as soon as the source reports usable points. A second line says why:
+
+| Reason                                                                           | What to do                                                                          |
+|----------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| `sensor.x is unavailable` / `is unknown`                                         | Wait for the integration to publish (an MQTT sensor after a Home Assistant restart) |
+| `sensor.x has no attribute foo`, `sensor.x not found`                            | Check `entity` and `attribute`                                                      |
+| `... is not JSON`, `... is not a list of calibration points`                     | Publish a list of points, or its JSON text                                          |
+| `Needs at least 3 calibration points, got N`                                     | Add points                                                                          |
+| `Calibration point N has no map`, `...: vacuum.x is not a number`                | Fix that point                                                                      |
+| `The map points lie on one line` (or vacuum), `... do not give a usable mapping` | Pick points that span the map, not one line                                         |
 
 ### Calibration points options
 

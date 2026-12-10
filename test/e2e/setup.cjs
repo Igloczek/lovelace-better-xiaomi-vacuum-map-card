@@ -474,7 +474,8 @@ async function main() {
         {
             // runtime-calibration.spec.ts: the calibration comes from an entity's state, as the Valetudo
             // RE template documents (an MQTT sensor); the spec posts `sensor.e2e_calibration` through
-            // the REST API, `unavailable` first, as after a Home Assistant restart.
+            // the REST API, `unavailable` first, as after a Home Assistant restart. The `attribute`
+            // view reads `sensor.e2e_calibration_attribute`'s `calibration_points` attribute.
             url_path: "e2e-calibration",
             title: "E2E calibration",
             config: {
@@ -486,6 +487,24 @@ async function main() {
                         cards: [
                             card({
                                 calibration_source: { entity: "sensor.e2e_calibration" },
+                                map_modes: [{ template: "vacuum_clean_zone" }, { template: "vacuum_goto" }],
+                                tiles: [],
+                                icons: [],
+                                persist_map_view: false,
+                            }),
+                        ],
+                    },
+                    {
+                        // The points in an attribute, as JSON text with quoted numbers: the card reads
+                        // them as it reads the same text in a state.
+                        title: "Attribute",
+                        path: "attribute",
+                        cards: [
+                            card({
+                                calibration_source: {
+                                    entity: "sensor.e2e_calibration_attribute",
+                                    attribute: "calibration_points",
+                                },
                                 map_modes: [{ template: "vacuum_clean_zone" }, { template: "vacuum_goto" }],
                                 tiles: [],
                                 icons: [],

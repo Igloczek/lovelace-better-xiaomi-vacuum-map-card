@@ -12,6 +12,7 @@ import { TilesGenerator } from "../model/generators/tiles-generator";
 import { IconListGenerator } from "../model/generators/icon-list-generator";
 import { sortByOrder } from "../model/generators/override-list";
 import { CoordinatesConverter } from "../model/map_objects/coordinates-converter";
+import { CalibrationResult, normalizeCalibration } from "../model/map_objects/calibration";
 import { ServiceCallSchema } from "../model/map_mode/service-call-schema";
 import { isCameraRoomsKnown } from "../model/source-availability";
 import { SelectionType } from "../model/map_mode/selection-type";
@@ -23,41 +24,67 @@ import { callServiceForReason } from "./run";
 import { PRESET_PLACE, reportFailure } from "./action-feedback";
 import { beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
 
-export function getCalibration(card: XiaomiVacuumMapCard, config: CardPresetConfig): CalibrationPoint[] | undefined {
-    if (config.calibration_source?.identity) {
-        return [
-            { map: { x: 0, y: 0 }, vacuum: { x: 0, y: 0 } },
-            { map: { x: 1, y: 0 }, vacuum: { x: 1, y: 0 } },
-            { map: { x: 0, y: 1 }, vacuum: { x: 0, y: 1 } },
-        ];
+/** A state Home Assistant reports while an entity has no value. */
+const NO_VALUE_STATES = new Set(["unavailable", "unknown"]);
+
+/**
+ * Reads the preset's calibration from its source and normalises it (`normalizeCalibration`):
+ * numeric points, or why there are none. `undefined` when there is no source to read yet (no
+ * `hass`) or none configured.
+ */
+export function getCalibration(card: XiaomiVacuumMapCard, config: CardPresetConfig): CalibrationResult | undefined {
+    const source = config.calibration_source;
+    if (source?.identity) {
+        return normalizeCalibration(IDENTITY_CALIBRATION, "identity");
     }
-    if (
-        config.calibration_source?.calibration_points &&
-        [3, 4].includes(config.calibration_source.calibration_points.length)
-    ) {
-        return config.calibration_source.calibration_points;
+    if (source?.calibration_points) {
+        return normalizeCalibration(source.calibration_points, "calibration_points");
     }
     if (!card.hass) {
         return undefined;
     }
-    if (config.calibration_source?.entity && !config.calibration_source?.attribute) {
-        return JSON.parse(card.hass.states[config.calibration_source.entity]?.state);
+    if (source?.entity) {
+        const entity = source.entity;
+        const state = card.hass.states[entity];
+        if (!state) return { problem: { reason: "no_value", entity, missing: true } };
+        if (!source.attribute) {
+            if (NO_VALUE_STATES.has(state.state))
+                return { problem: { reason: "no_value", entity, state: state.state } };
+            return normalizeCalibration(state.state, entity);
+        }
+        const attributes = state.attributes ?? {};
+        if (!(source.attribute in attributes)) {
+            if (NO_VALUE_STATES.has(state.state))
+                return { problem: { reason: "no_value", entity, state: state.state } };
+            return { problem: { reason: "no_value", entity, attribute: source.attribute } };
+        }
+        return normalizeCalibration(attributes[source.attribute], `${entity}.${source.attribute}`);
     }
-    if (config.calibration_source?.entity && config.calibration_source?.attribute) {
-        return card.hass.states[config.calibration_source.entity]?.attributes[config.calibration_source.attribute];
+    if (source?.camera) {
+        const camera = config.map_source?.camera ?? "";
+        const state = card.hass.states[camera];
+        if (!state) return { problem: { reason: "no_value", entity: camera, missing: true } };
+        const attributes = state.attributes ?? {};
+        if (!("calibration_points" in attributes)) {
+            if (NO_VALUE_STATES.has(state.state))
+                return { problem: { reason: "no_value", entity: camera, state: state.state } };
+            return { problem: { reason: "no_value", entity: camera, attribute: "calibration_points" } };
+        }
+        return normalizeCalibration(attributes.calibration_points, `${camera}.calibration_points`);
     }
-    if (config.calibration_source?.camera) {
-        return card.hass.states[config.map_source?.camera ?? ""]?.attributes["calibration_points"];
-    }
-    if (config.calibration_source?.platform) {
-        return PlatformGenerator.getCalibration(config.calibration_source.platform);
-    }
-    const platformCalibration = PlatformGenerator.getCalibration(config.vacuum_platform);
+    const platform = source?.platform ?? config.vacuum_platform;
+    const platformCalibration = PlatformGenerator.getCalibration(platform);
     if (platformCalibration) {
-        return platformCalibration;
+        return normalizeCalibration(platformCalibration, "platform");
     }
     return undefined;
 }
+
+const IDENTITY_CALIBRATION: CalibrationPoint[] = [
+    { map: { x: 0, y: 0 }, vacuum: { x: 0, y: 0 } },
+    { map: { x: 1, y: 0 }, vacuum: { x: 1, y: 0 } },
+    { map: { x: 0, y: 1 }, vacuum: { x: 0, y: 1 } },
+];
 
 export function getAllPresets(card: XiaomiVacuumMapCard): CardPresetConfig[] {
     return card.config ? [card.config, ...(card.config.additional_presets ?? [])] : [];
@@ -360,34 +387,43 @@ export function setPreset(card: XiaomiVacuumMapCard, config: CardPresetConfig): 
 const converterCalibrations = new WeakMap<CoordinatesConverter, string>();
 
 /**
- * Builds the converter `render()` reads. A runtime calibration (an entity's state or attribute, the
- * camera's attribute) is not checked by the config validator: a value no mapping can be built from -
- * an `unavailable` or `unknown` state, text that is no JSON, a value that is no list, a point missing
- * its `map` or `vacuum` - leaves the card uncalibrated, so it shows the invalid-calibration warning
- * instead of throwing inside `render()`. Every value that built a mapping before still builds it.
+ * Builds the converter `render()` reads, and `calibrationProblem`, the reason the warning gives when
+ * there is no mapping. A runtime calibration (an entity's state or attribute, the camera's
+ * attribute) is not checked by the config validator, and a configured one is checked only for its
+ * shape: every source goes through `normalizeCalibration`, and a value no mapping can be built from
+ * leaves the card uncalibrated, so it shows the invalid-calibration warning instead of throwing
+ * inside `render()` or sending zones through a broken mapping. Every value that built a correct
+ * mapping before builds the same one.
  */
 export function updateCalibration(card: XiaomiVacuumMapCard, config: CardPresetConfig): void {
     const previous = card.coordinatesConverter;
     card.coordinatesConverter = undefined;
-    let calibrationPoints: CalibrationPoint[] | undefined;
+    let result: CalibrationResult | undefined;
     try {
-        calibrationPoints = getCalibration(card, config);
+        result = getCalibration(card, config);
     } catch {
-        calibrationPoints = undefined;
+        result = undefined;
     }
-    const calibration = JSON.stringify(calibrationPoints ?? null);
+    const calibration = JSON.stringify(result ?? null);
     if (previous && converterCalibrations.get(previous) === calibration) {
         card.coordinatesConverter = previous;
         return;
     }
+    const points = result && "points" in result ? result.points : undefined;
     let converter: CoordinatesConverter;
     try {
-        converter = new CoordinatesConverter(calibrationPoints);
+        converter = new CoordinatesConverter(points);
     } catch {
         converter = new CoordinatesConverter(undefined);
     }
     converterCalibrations.set(converter, calibration);
     card.coordinatesConverter = converter;
+    card.calibrationProblem =
+        result && "problem" in result
+            ? result.problem
+            : points && !converter.calibrated
+              ? { reason: "degenerate" }
+              : undefined;
 }
 
 export function setInternalVariable(card: XiaomiVacuumMapCard, variable: string, value: ReplacedKey) {

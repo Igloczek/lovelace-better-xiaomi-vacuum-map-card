@@ -133,6 +133,8 @@ paints Home Assistant's icon elements as solid squares in their `color`.
 Assistant restart), the card draws the map and the invalid-calibration warning, painted in its box
 (hiding it changes its pixels), and no map controls; the sensor's points bring the controls back and
 remove the warning, and `unknown` shows the warning again. The card used to throw in `render()`.
+The warning's second line (the reason) is painted, and at phone width (a 328 px card) a long
+entity id wraps inside the card instead of being cut off by `hui-warning`'s single line.
 
 `keyboard.spec.ts` runs in Chromium and WebKit, with no baselines. A real keyboard Tabs from a
 button in front of the card through every control in the order it is drawn (the preset arrow, the

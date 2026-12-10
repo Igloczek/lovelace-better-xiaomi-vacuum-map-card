@@ -121,3 +121,53 @@ test("an unavailable calibration sensor shows the warning and recovers when it r
     await expectPainted(page);
     await expect(card.locator(".map-controls-wrapper")).toHaveCount(0);
 });
+
+/*
+ * The warning's second line says why (`calibration-warning-reason`). An entity id has no spaces, so
+ * at phone width a long one must wrap inside the card instead of widening it or being cut off.
+ */
+test("the reason line is painted and a long entity id wraps at phone width", async ({ page }) => {
+    // A phone: a 360 px screen, the card 328 px wide inside the dashboard's margins.
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.evaluate(() => ((document.getElementById("card-root") as HTMLElement).style.width = "328px"));
+    const longSensor = "sensor.upstairs_robot_vacuum_map_calibration_points_from_the_mqtt_bridge";
+    await page.evaluate(
+        async ({ entity }) => {
+            const harness = (window as unknown as VisualWindow).visualHarness;
+            harness.hass = {
+                ...harness.hass,
+                states: { ...harness.hass.states, [entity.entity_id as string]: entity },
+            };
+        },
+        { entity: { ...sensorState("unavailable"), entity_id: longSensor } },
+    );
+    await page.evaluate(input => (window as unknown as VisualWindow).visualHarness.mount(input), {
+        ...config,
+        calibration_source: { entity: longSensor },
+    });
+
+    const card = page.locator(CARD);
+    await expectPainted(page);
+    const reason = card.locator(".calibration-warning-reason");
+    await expect(reason).toHaveText(`${longSensor} is unavailable`);
+
+    const reasonBox = (await reason.boundingBox())!;
+    const cardBox = (await card.locator("ha-card").boundingBox())!;
+    const lineHeight = await reason.evaluate(element => parseFloat(getComputedStyle(element).lineHeight) || 20);
+    expect(reasonBox.height, "the long id wraps onto more lines").toBeGreaterThan(lineHeight * 1.5);
+    expect(reasonBox.x).toBeGreaterThanOrEqual(cardBox.x - 0.5);
+    expect(reasonBox.x + reasonBox.width, "the reason stays inside the card").toBeLessThanOrEqual(
+        cardBox.x + cardBox.width + 0.5,
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), "no horizontal scroll").toBeLessThanOrEqual(
+        360,
+    );
+    const fullyVisible = await reason.evaluate(element => element.scrollWidth <= element.clientWidth + 1);
+    expect(fullyVisible, "the reason is not cut off").toBe(true);
+
+    // Its own pixels: hiding the reason line changes its box.
+    const shown = await page.screenshot({ clip: reasonBox, animations: "disabled" });
+    await reason.evaluate(element => ((element as HTMLElement).style.visibility = "hidden"));
+    const hidden = await page.screenshot({ clip: reasonBox, animations: "disabled" });
+    expect(shown.equals(hidden), "the reason line must be painted in its box").toBe(false);
+});
