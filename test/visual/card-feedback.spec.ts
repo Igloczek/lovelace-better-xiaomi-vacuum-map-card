@@ -978,12 +978,21 @@ const CONTROLS = [
 /** The card's own threshold for a call with no answer (`ACTIVITY_NO_ANSWER_MS`). */
 const NO_ANSWER_MS = 15_000;
 
-async function expectStillWaitingClear(page: Page, label: string): Promise<void> {
-    // Time itself is under test here: the page clock (installed before the mount) jumps past the
-    // 15 s threshold instead of the test sleeping through it. Just short of it, nothing is said yet.
-    await page.clock.fastForward(NO_ANSWER_MS - 1_000);
-    await settled(page);
+/**
+ * Time itself is under test here: the page clock (installed before the mount) jumps past the 15 s
+ * threshold instead of the test sleeping through it. That clock keeps running in real time, so the
+ * jump is measured from the press (`pressedAt`, page time read just before it), and the clock stays
+ * paused just short of the threshold while that frame is checked: the real seconds a busy runner
+ * spends between the press and the check must not count as the card's time.
+ */
+async function expectStillWaitingClear(page: Page, label: string, pressedAt: number): Promise<void> {
+    await page.clock.pauseAt(pressedAt + NO_ANSWER_MS - 1_000);
+    // The paused clock runs no frames, so this waits for Lit alone: what the card renders at 14 s.
+    await page
+        .locator(CARD)
+        .evaluate((card: Element) => (card as Element & { updateComplete: Promise<unknown> }).updateComplete);
     expect(await boxOf(page, ".inline-feedback"), `${label}: nothing said before 15 s`).toBeNull();
+    await page.clock.resume();
     await page.clock.fastForward(1_000);
     await expect.poll(() => boxOf(page, ".inline-feedback"), { message: `${label}: the line is drawn` }).not.toBeNull();
     await settled(page);
@@ -1014,23 +1023,27 @@ test.describe("a call still out at 15 s", () => {
         test(`says so in a line that covers no control at ${variant.name}`, async ({ page }) => {
             await page.clock.install();
             await mountActivity(page, variant);
-            await page.locator(CARD).evaluate((card: Element) => {
+            const pressedAt = await page.locator(CARD).evaluate((card: Element) => {
                 const icon = card.shadowRoot!.querySelector(".single-icon")!;
                 icon.scrollIntoView({ block: "nearest" });
+                const at = Date.now();
                 icon.dispatchEvent(new CustomEvent("action", { detail: { action: "tap" } }));
+                return at;
             });
-            await expectStillWaitingClear(page, `icon at ${variant.name}`);
+            await expectStillWaitingClear(page, `icon at ${variant.name}`, pressedAt);
         });
     }
 
     test("says so for a tile in a line under the tiles that covers no control", async ({ page }) => {
         await page.clock.install();
         await mountActivity(page, { name: "390 px", width: 390 });
-        await page.locator(CARD).evaluate((card: Element) => {
+        const pressedAt = await page.locator(CARD).evaluate((card: Element) => {
+            const at = Date.now();
             card.shadowRoot!.querySelector(".tile-filter-wrapper > div")!.dispatchEvent(
                 new CustomEvent("action", { detail: { action: "tap" } }),
             );
+            return at;
         });
-        await expectStillWaitingClear(page, "tile at 390 px");
+        await expectStillWaitingClear(page, "tile at 390 px", pressedAt);
     });
 });

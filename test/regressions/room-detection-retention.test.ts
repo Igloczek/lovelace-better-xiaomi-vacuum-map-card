@@ -53,6 +53,22 @@ function reachableBuffers(root: unknown): ArrayBufferView[] {
     return found;
 }
 
+/**
+ * Whether `target` is collected once nothing but the weak reference holds it. A WeakRef target stays
+ * alive until the current job ends, and the engine's background work (a concurrent compile of the
+ * detection's loops, finishing late on a loaded machine) can hold it a little longer, so this
+ * collects after each of a few turns of the event loop. Something that keeps the target reachable,
+ * the leak this proves absent, keeps it through every round.
+ */
+async function collected(target: WeakRef<object>, rounds = 20): Promise<boolean> {
+    for (let round = 0; round < rounds; round++) {
+        await new Promise(resolve => setTimeout(resolve, round === 0 ? 0 : 10));
+        collectGarbage();
+        if (target.deref() === undefined) return true;
+    }
+    return false;
+}
+
 describe("a room detection keeps no image pixels", () => {
     it("reaches no RGBA buffer, and at most the two-byte label map per pixel", () => {
         const imageData = apartmentImageData();
@@ -74,11 +90,8 @@ describe("a room detection keeps no image pixels", () => {
         const pixels = new WeakRef(imageData.data);
         const detection = detectApartment(imageData);
         imageData = undefined;
-        // A WeakRef target stays alive until the current job ends.
-        await new Promise(resolve => setImmediate(resolve));
-        collectGarbage();
 
-        expect(pixels.deref() === undefined, "the snapshot's pixels were collected").toBe(true);
+        expect(await collected(pixels), "the snapshot's pixels were collected").toBe(true);
         // Taps and size still work from the kept detection alone.
         expect(detection.width * detection.height).toBe(detection.labels.length);
         const region = detection.regions[0];
