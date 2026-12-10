@@ -65,6 +65,11 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   `src/components/tile.ts`, `src/card/events.ts`, `render()` before `hass`): coerce menu values,
   report a bad `jsonify` value, return nothing without `hass`. *Needs council* for the `precision`
   range and the out-of-range `map_mode.set` index.
+- **Rotation pivot on an uneven crop** (`src/card/map-view.ts`, the content transform in
+  `src/card/styles.ts`): with `map_source.crop` uneven (left ≠ right or top ≠ bottom), `map_rotation`
+  alone (the initial render and the reset) turns the map about the full image's centre, while
+  `map_view.rotation` turns it about the middle of the cropped window. Aligning them changes the view
+  of existing uneven-crop setups. *Needs council*.
 - **Mode ids that are not segments** (`src/card/selection.ts`, `src/card/rooms.ts`,
   `rand256_valetudo_re.json`): let a ROOM mode say its ids are zones or spots, so camera rooms and
   the stale audit leave them alone. *Needs council*.
