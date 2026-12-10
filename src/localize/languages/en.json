@@ -296,6 +296,9 @@
         "mop_pad_humidity": {
             "label": "Mop pad"
         },
+        "mop_attached": {
+            "label": "Mop attached"
+        },
         "cleaning_mode": {
             "label": "Cleaning mode"
         },

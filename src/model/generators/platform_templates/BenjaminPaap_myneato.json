@@ -19,8 +19,8 @@
     },
     "icons": [
         {
-            "type": "single",
             "menu_id": "mode_selector",
+            "icon_id": "mode_selector_eco",
             "icon": "mdi:fan-speed-1",
             "label": "Eco",
             "tap_action": {
@@ -42,8 +42,8 @@
             ]
         },
         {
-            "type": "single",
             "menu_id": "mode_selector",
+            "icon_id": "mode_selector_turbo",
             "icon": "mdi:fan-speed-2",
             "label": "Turbo",
             "tap_action": {
@@ -66,6 +66,7 @@
         },
         {
             "menu_id": "mode_selector",
+            "icon_id": "mode_selector_max",
             "icon": "mdi:fan-speed-3",
             "label": "Max",
             "tap_action": {

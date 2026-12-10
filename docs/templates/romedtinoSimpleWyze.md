@@ -10,7 +10,8 @@ To reset a value for a given consumable press and hold a matching tile.
 
 * ### Room cleaning (`vacuum_clean_segment`)
 
-  Uses IDs to clean specific rooms. Requires `predefined_selections` to be provided.
+  Uses IDs to clean specific rooms. Requires `predefined_selections` to be provided. The ids are
+  the room names the integration knows; any number of rooms can be selected.
 
   [Configuration generator](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card/discussions/317)
 

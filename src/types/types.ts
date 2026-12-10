@@ -276,7 +276,7 @@ export interface TileFromSensorTemplate extends TileTemplate {
 }
 
 export interface IconTemplate extends Omit<IconActionConfig, "icon"> {
-    readonly type: "single" | "menu";
+    readonly type?: "single" | "menu";
 }
 
 export interface SingleIconTemplate extends IconTemplate {

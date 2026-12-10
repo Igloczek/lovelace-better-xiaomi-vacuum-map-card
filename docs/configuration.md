@@ -828,7 +828,7 @@ on it, over a value card-mod or a theme gives the same control.
 | `service_call_schema`   | object or list | yes<sup>2</sup> | -       | [Service call schema](#service-call-schema-options) that should be used in this mode; a list of them is sent in order |
 | `run_immediately`       | boolean | no              | `false` | Enables calling service immediately after choosing a selection                       |
 | `coordinates_rounding`  | boolean | no              | `true`  | Enables coordinates rounding                                                         |
-| `max_selections`        | integer | no              | 1       | Maximal number of selections                                                         |
+| `max_selections`        | integer | no              | 999     | Maximal number of selections                                                         |
 | `id_type`               | string  | no              | -       | `number` or `string`: the type room ids are sent as in a `ROOM` mode<sup>4</sup>      |
 | `cleaning_order`        | boolean | no              | template, else `false` | ROOM modes: number the selected rooms in the order they are sent. On by default only where the integration follows that order ([cleaning order](#cleaning-order)) |
 | `repeats_type`          | string  | no              | `NONE`  | Type of repeats inclusion, one of [supported ones](#supported-repeats-types)         |

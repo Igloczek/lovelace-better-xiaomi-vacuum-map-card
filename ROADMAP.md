@@ -53,14 +53,14 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   predefined zones and points are chosen only by a tap on the map, and manual zones, points and
   paths are drawn only with a pointer. Decide how a keyboard picks them (for example a list of the
   selectable rooms and points beside the map, or focusable map objects) before building it.
+- **Dead template `variables` in `isSelfContainedTemplate`** (`src/model/generators/platform-generator.ts`):
+  it counts a mode template's `variables` as known placeholders, but `MapMode` never applies template
+  `variables` and the template schema test forbids them. Remove the dead branch.
 - **Rotation pivot on an uneven crop** (`src/card/map-view.ts`, the content transform in
   `src/card/styles.ts`): with `map_source.crop` uneven (left ≠ right or top ≠ bottom), `map_rotation`
   alone (the initial render and the reset) turns the map about the full image's centre, while
   `map_view.rotation` turns it about the middle of the cropped window. Aligning them changes the view
   of existing uneven-crop setups. *Needs council*.
-- **Template defects** (`BenjaminPaap_myneato.json` menu `type`, `romedtino_simple-wyze-vac.json`
-  `max_selection`, `Tasshack_dreame-vacuum.json` `cleaning_count` unit) and a test that rejects
-  unknown template keys. *Needs council* (generated defaults).
 
 ## Postponed, with unblock conditions
 
