@@ -386,5 +386,21 @@
         "timed_out": "Refresh is taking long",
         "camera_unavailable": "The map camera is unavailable.",
         "download_failed": "The download failed; the last map is kept."
+    },
+    "controls": {
+        "lock_map": "Lock map",
+        "reset_view": "Reset map view",
+        "zoom_in": "Zoom in",
+        "zoom_out": "Zoom out",
+        "mode": "Mode: {0}",
+        "run": "Start: {0}",
+        "add_zone": "Add zone",
+        "undo_point": "Remove last point",
+        "clear_path": "Clear path",
+        "repeats": "Repeats: {0}",
+        "previous_preset": "Previous preset",
+        "next_preset": "Next preset",
+        "activate_preset": "Activate {0}",
+        "activate_preset_unnamed": "Activate preset"
     }
 }

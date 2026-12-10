@@ -48,7 +48,16 @@ export function trackMountedElement(element: Element): void {
     mountedElements.add(element);
 }
 
+/**
+ * Home Assistant's dropdown, with the one method the card calls when an entry is chosen. The real one
+ * opens on its trigger's click and fires `wa-after-show` once shown; a test fires that itself.
+ */
+class HaDropdownStub extends HTMLElement {
+    hideMenu(): void {}
+}
+
 function defineHaElements(): void {
+    if (!customElements.get("ha-dropdown")) customElements.define("ha-dropdown", HaDropdownStub);
     for (const tag of HA_ELEMENTS) {
         if (customElements.get(tag)) continue;
         customElements.define(tag, class extends HTMLElement {});

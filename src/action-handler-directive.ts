@@ -7,6 +7,11 @@ import { ACTION_HANDLER_CUSTOM_ELEMENT_NAME } from "./const";
 
 const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
 
+/** The keys that press a focused control, as on a native button. */
+export function isPressKey(ev: KeyboardEvent): boolean {
+    return (ev.key === "Enter" || ev.key === " ") && !ev.altKey && !ev.ctrlKey && !ev.metaKey;
+}
+
 /** Document events that end a pending hold. */
 const CANCEL_EVENTS = ["touchcancel", "mouseout", "mouseup", "touchmove", "mousewheel", "wheel", "scroll"];
 
@@ -92,7 +97,12 @@ export class XiaomiVacuumMapCardActionHandler extends HTMLElement implements Xia
             this.held = false;
             let x;
             let y;
-            if ((ev as TouchEvent).touches) {
+            if (ev instanceof KeyboardEvent) {
+                // A key has no point: the hold ripple grows from the control's middle.
+                const box = element.getBoundingClientRect();
+                x = box.left + box.width / 2 + window.scrollX;
+                y = box.top + box.height / 2 + window.scrollY;
+            } else if ((ev as TouchEvent).touches) {
                 x = (ev as TouchEvent).touches[0].pageX;
                 y = (ev as TouchEvent).touches[0].pageY;
             } else {
@@ -133,11 +143,28 @@ export class XiaomiVacuumMapCardActionHandler extends HTMLElement implements Xia
             }
         };
 
-        const handleEnter = (ev: KeyboardEvent): void => {
-            if (ev.key !== "Enter") {
-                return;
-            }
+        // Enter and Space act as a press of the pointer: going down starts the hold timer, coming up
+        // taps, holds or double taps exactly as a mouse button or a finger does. Only a key that went
+        // down on this control counts, so the Enter that chose a menu entry or another control and
+        // moved the focus here never presses it. A held key repeats its keydown: one press.
+        let pressedKey: string | undefined;
+        const keyDown = (ev: KeyboardEvent): void => {
+            if (!isPressKey(ev) || ev.target !== element) return;
+            // Space would scroll the page.
+            ev.preventDefault();
+            if (ev.repeat || pressedKey !== undefined) return;
+            pressedKey = ev.key;
+            start(ev);
+        };
+        const keyUp = (ev: KeyboardEvent): void => {
+            if (ev.key !== pressedKey) return;
+            pressedKey = undefined;
             end(ev);
+        };
+        const keyCancel = (): void => {
+            if (pressedKey === undefined) return;
+            pressedKey = undefined;
+            this.cancel();
         };
 
         element.addEventListener("touchstart", start, { passive: true });
@@ -147,7 +174,9 @@ export class XiaomiVacuumMapCardActionHandler extends HTMLElement implements Xia
         element.addEventListener("mousedown", start, { passive: true });
         element.addEventListener("click", end);
 
-        element.addEventListener("keyup", handleEnter);
+        element.addEventListener("keydown", keyDown);
+        element.addEventListener("keyup", keyUp);
+        element.addEventListener("blur", keyCancel);
     }
 
     private startAnimation(x: number, y: number): void {

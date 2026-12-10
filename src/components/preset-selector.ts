@@ -5,6 +5,15 @@ import { CardPresetConfig } from "../types/types";
 import { RootlessLitElement } from "./rootless-lit-element";
 import type { ActivityState } from "../card/control-activity";
 import { busyGlyph, drawnActivity } from "../card/control-feedback";
+import { pressable } from "../pressable-directive";
+
+/** The selector's names for a screen reader, in the card's language. */
+export interface PresetSelectorLabels {
+    previous: string;
+    next: string;
+    /** The name of the preset, as a button that activates it. */
+    activate: string;
+}
 
 @customElement("better-xvmc-preset-selector")
 export class PresetSelector extends RootlessLitElement {
@@ -35,6 +44,9 @@ export class PresetSelector extends RootlessLitElement {
     @property({ attribute: false })
     private nextPresetIndex!: number;
 
+    @property({ attribute: false })
+    private labels?: PresetSelectorLabels;
+
     /** The preset's activation failed: the card's bubble below the name says why. */
     @property({ attribute: false })
     private activationFailed = false;
@@ -54,7 +66,10 @@ export class PresetSelector extends RootlessLitElement {
         const activity = drawnActivity(this.activity);
         return html`
             <div class="preset-selector-wrapper">
-                <div class="preset-selector-icon-wrapper" @click="${this.openPreviousPreset}">
+                <div
+                    class="preset-selector-icon-wrapper"
+                    ${pressable({ label: this.labels?.previous ?? "", disabled: this.previousPresetIndex === -1 })}
+                    @click="${this.openPreviousPreset}">
                     <ha-icon
                         icon="mdi:chevron-${rtl ? "right" : "left"}"
                         class="preset-selector-icon ${this.previousPresetIndex === -1 ? "disabled" : ""}">
@@ -65,6 +80,7 @@ export class PresetSelector extends RootlessLitElement {
                         this.activationFailed ? "feedback-failure feedback-anchor" : ""
                     } ${activity ? `activity-${activity}` : ""}"
                     aria-busy="${activity === "busy" ? "true" : "false"}"
+                    ${pressable(this.presetActivable ? { label: this.labels?.activate ?? this.presetName } : undefined)}
                     @click="${(): void => this.executePresetsActivation()}">
                     <div class="preset-name-row">
                         <div class="preset-label">${this.presetName}</div>
@@ -80,7 +96,10 @@ export class PresetSelector extends RootlessLitElement {
                         ${new Array(this.availablePresets.length).fill(0).map((_, i) => (i === this.availablePresetIndex ? "●" : "○"))}
                     </div>
                 </div>
-                <div class="preset-selector-icon-wrapper" @click="${this.openNextPreset}">
+                <div
+                    class="preset-selector-icon-wrapper"
+                    ${pressable({ label: this.labels?.next ?? "", disabled: this.nextPresetIndex === -1 })}
+                    @click="${this.openNextPreset}">
                     <ha-icon
                         icon="mdi:chevron-${rtl ? "left" : "right"}"
                         class="preset-selector-icon ${this.nextPresetIndex === -1 ? "disabled" : ""}">

@@ -799,6 +799,28 @@ export const cardStyles = css`
             cursor: pointer;
         }
 
+        /* The keyboard's focus ring: only for keyboard focus (:focus-visible), so a tap looks as
+           before. Drawn inside the control in its own text colour, which the theme sets to stand out
+           on the control's background; inside, because the rows of icons and actions clip what
+           sticks out. A tile draws it on its whole box, its button being only its content. */
+        [role="button"]:focus-visible,
+        [role="menuitemradio"]:focus-visible,
+        better-xvmc-tile:has(> [role="button"]:focus-visible) {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+
+        better-xvmc-tile > [role="button"]:focus-visible {
+            outline: none;
+        }
+
+        .dropdown-menu-button[role="button"]:focus-visible,
+        .dropdown-list-item[role="menuitemradio"]:focus-visible,
+        .preset-selector-icon-wrapper[role="button"]:focus-visible,
+        .preset-label-wrapper[role="button"]:focus-visible {
+            border-radius: var(--map-card-internal-big-radius);
+        }
+
         .map-wrapper {
             position: relative;
             height: max-content;
