@@ -23,7 +23,7 @@ import { buildSelectableRooms } from "./rooms";
 import { placeDefaultRectangle } from "./zones";
 import { getStaleRoomIds } from "./rooms";
 import { captureSelection, restoreSelection, SelectionSnapshot } from "../model/selection-rebuild";
-import { getWatchedEntitiesForMapMode } from "../utils";
+import { getWatchedEntitiesForMapMode } from "../watched-entities";
 import { isCameraRoomsKnown, isEntitySourceKnown } from "../model/source-availability";
 import { callServiceForReason, runSelection } from "./run";
 import {

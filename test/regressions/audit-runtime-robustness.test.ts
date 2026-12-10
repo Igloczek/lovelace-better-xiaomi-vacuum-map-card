@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ACTION_HANDLER_CUSTOM_ELEMENT_NAME } from "../../src/const";
 import { actionHandlerBind } from "../../src/action-handler-directive";
-import { copyMessage } from "../../src/utils";
+import { copyMessage } from "../../src/clipboard";
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import {
     fixtureConfig,

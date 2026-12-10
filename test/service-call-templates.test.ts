@@ -4,7 +4,7 @@ import { MapMode } from "../src/model/map_mode/map-mode";
 import { ServiceCallSchema } from "../src/model/map_mode/service-call-schema";
 import type { HomeAssistantFixed } from "../src/types/fixes";
 import type { MapModeConfig } from "../src/types/types";
-import { normalizeJinjaQuotes } from "../src/utils";
+import { normalizeJinjaQuotes } from "../src/templating";
 
 /**
  * The service data is sent to Home Assistant's `render_template` as one JSON document. These cases

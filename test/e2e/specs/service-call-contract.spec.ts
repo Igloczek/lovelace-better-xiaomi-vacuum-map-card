@@ -9,7 +9,7 @@ import {
     isExpectedToPass,
     isUserConfigured,
 } from "../../contract/service-contracts";
-import { evaluateJinjaTemplate } from "../../../src/utils";
+import { evaluateJinjaTemplate } from "../../../src/templating";
 import type { HomeAssistantFixed } from "../../../src/types/fixes";
 
 /**

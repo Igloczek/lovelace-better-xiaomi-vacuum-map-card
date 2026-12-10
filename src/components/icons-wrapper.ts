@@ -11,7 +11,7 @@ import {
 import { RootlessLitElement } from "./rootless-lit-element";
 import type { ActivityState } from "../card/control-activity";
 import { HomeAssistantFixed } from "../types/fixes";
-import { areConditionsMet } from "../utils";
+import { areConditionsMet } from "../conditions";
 import { ICON_COLOR_KEYS, resolveColorRules } from "../card/color-rules";
 import { Icon } from "./icon";
 import { HassEntity } from "home-assistant-js-websocket";

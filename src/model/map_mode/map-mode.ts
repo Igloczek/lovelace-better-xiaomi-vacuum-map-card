@@ -13,7 +13,7 @@ import {
 import { localize } from "../../localize/localize";
 import { ServiceCall } from "./service-call";
 import { PlatformGenerator } from "../generators/platform-generator";
-import { evaluateJinjaTemplate, normalizeJinjaQuotes, replaceInTarget } from "../../utils";
+import { evaluateJinjaTemplate, normalizeJinjaQuotes, replaceInTarget } from "../../templating";
 import { Modifier } from "./modifier";
 import { HomeAssistantFixed } from "../../types/fixes";
 import { isHaVersionBefore } from "../ha-version";

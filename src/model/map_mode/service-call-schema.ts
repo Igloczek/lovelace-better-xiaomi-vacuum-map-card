@@ -1,7 +1,7 @@
 import { ReplacedKey, ServiceCallSchemaConfig, VariablesStorage } from "../../types/types";
 import { TemplatableValue } from "./templatable-value";
 import { ServiceCall } from "./service-call";
-import { getFilledTemplate } from "../../utils";
+import { getFilledTemplate } from "../../templating";
 
 /**
  * One service call, or a sequence of them when the configuration is a list: a vacuum whose zone

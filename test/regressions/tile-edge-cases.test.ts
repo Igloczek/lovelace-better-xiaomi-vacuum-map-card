@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Tile } from "../../src/components/tile";
 import { resolveTileMultiplier } from "../../src/model/generators/tiles-generator";
 import { PlatformGenerator } from "../../src/model/generators/platform-generator";
-import { isConditionMet } from "../../src/utils";
+import { isConditionMet } from "../../src/conditions";
 import type { HomeAssistantFixed } from "../../src/types/fixes";
 import type { TileConfig } from "../../src/types/types";
 import { NumberFormat } from "../../src/localize/hass/translation";

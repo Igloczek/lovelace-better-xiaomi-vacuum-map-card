@@ -1,7 +1,8 @@
 import { forwardHaptic } from "custom-card-helpers";
 import { SelectionType } from "../model/map_mode/selection-type";
 import { ManualPoint } from "../model/map_objects/manual-point";
-import { getMousePosition, stopEvent } from "../utils";
+import { getMousePosition } from "../pointer";
+import { stopEvent } from "../utils";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { createContext, runImmediately, selectionChanged } from "./selection";
 
