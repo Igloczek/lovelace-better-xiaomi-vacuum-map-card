@@ -11,7 +11,8 @@ import {
 } from "../../types/types";
 import { localize } from "../../localize/localize";
 import { computeEntityName } from "../../entity-name";
-import { getAllEntitiesFromTheSameDevice, getFilledTemplate } from "../../utils";
+import { getAllEntitiesFromTheSameDevice } from "../../entity-registry";
+import { getFilledTemplate } from "../../templating";
 import { PlatformGenerator } from "./platform-generator";
 import { OverrideList } from "./override-list";
 import { TemplatableItemValue } from "../map_mode/templatable-value";

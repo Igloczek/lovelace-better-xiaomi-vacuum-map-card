@@ -12,7 +12,7 @@ import {
 } from "../../types/types";
 import { localize } from "../../localize/localize";
 import { HomeAssistantFixed } from "../../types/fixes";
-import { getAllEntitiesFromTheSameDevice } from "../../utils";
+import { getAllEntitiesFromTheSameDevice } from "../../entity-registry";
 import { PlatformGenerator } from "./platform-generator";
 import { OverrideList } from "./override-list";
 

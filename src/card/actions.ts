@@ -3,7 +3,7 @@ import { ActionHandlerEvent, handleAction, HomeAssistant } from "custom-card-hel
 import type { ActionableObjectConfig, ActionHandlerFunction, ReplacedKey, VariablesStorage } from "../types/types";
 import { ServiceCallSchema } from "../model/map_mode/service-call-schema";
 import { TemplatableItemValue } from "../model/map_mode/templatable-value";
-import { getFilledTemplate } from "../utils";
+import { getFilledTemplate } from "../templating";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { activateFeedbackAt, FailureReport, feedbackKey, reportFailure } from "./action-feedback";
 import { callServiceForReason } from "./run";

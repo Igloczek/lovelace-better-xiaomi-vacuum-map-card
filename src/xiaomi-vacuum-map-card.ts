@@ -37,14 +37,10 @@ import "./pinch-zoom";
 import { ManualRectangle } from "./model/map_objects/manual-rectangle";
 import { ManualPoint } from "./model/map_objects/manual-point";
 import { ManualPath } from "./model/map_objects/manual-path";
-import {
-    areConditionsMet,
-    checkIfEntitiesChanged,
-    conditional,
-    getMousePosition,
-    getWatchedEntities,
-    hasConfigOrAnyEntityChanged,
-} from "./utils";
+import { areConditionsMet } from "./conditions";
+import { checkIfEntitiesChanged, getWatchedEntities, hasConfigOrAnyEntityChanged } from "./watched-entities";
+import { conditional } from "./utils";
+import { getMousePosition } from "./pointer";
 import { PredefinedPoint } from "./model/map_objects/predefined-point";
 import { PredefinedMultiRectangle } from "./model/map_objects/predefined-multi-rectangle";
 import { Room } from "./model/map_objects/room";

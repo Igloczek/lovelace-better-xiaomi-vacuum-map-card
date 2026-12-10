@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { IconListGenerator } from "../../src/model/generators/icon-list-generator";
 import { TilesGenerator } from "../../src/model/generators/tiles-generator";
-import { getAllEntitiesFromTheSameDevice } from "../../src/utils";
+import { getAllEntitiesFromTheSameDevice } from "../../src/entity-registry";
 import type { MockEntityRegistryEntry, MockHass } from "../harness";
 import { fixtureHass, loadSyntheticFixture, withRegistryEntries } from "../harness";
 

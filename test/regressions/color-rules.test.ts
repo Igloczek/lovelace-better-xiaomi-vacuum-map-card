@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { validateConfig } from "../../src/config-validators";
 import { normalizeConfig } from "../../src/config-normalization";
-import { getWatchedEntities } from "../../src/utils";
+import { getWatchedEntities } from "../../src/watched-entities";
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import {
     fixtureConfig,

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
-import { evaluateJinjaTemplate, normalizeJinjaQuotes } from "../../src/utils";
+import { evaluateJinjaTemplate, normalizeJinjaQuotes } from "../../src/templating";
 import type { CardHandle, MockHass } from "../harness";
 import {
     fixtureConfig,

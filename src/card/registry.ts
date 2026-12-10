@@ -3,7 +3,7 @@ import type { CardPresetConfig, EntityRegistryEntry, Language } from "../types/t
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { lookupEntityRegistry } from "../entity-registry";
 import { cardLanguage } from "../localize/localize";
-import { getWatchedEntities } from "../utils";
+import { getWatchedEntities } from "../watched-entities";
 import { getAllPresets, setPreset } from "./presets";
 
 /**

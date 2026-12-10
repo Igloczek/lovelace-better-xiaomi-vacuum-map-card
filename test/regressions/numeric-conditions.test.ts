@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isConditionMet } from "../../src/utils";
+import { isConditionMet } from "../../src/conditions";
 import type { ConditionConfig } from "../../src/types/types";
 import { fixtureHass, loadSyntheticFixture, withState } from "../harness";
 

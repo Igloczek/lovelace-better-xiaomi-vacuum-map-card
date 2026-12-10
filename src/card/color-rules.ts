@@ -1,6 +1,6 @@
 import type { ColorVariables, IconColorRuleConfig, TileColorRuleConfig, VariablesStorage } from "../types/types";
 import type { HomeAssistantFixed } from "../types/fixes";
-import { areConditionsMet } from "../utils";
+import { areConditionsMet } from "../conditions";
 
 /*
  * `color_rules` (#156): an ordered list on a tile or an icon. The first rule whose `conditions` are

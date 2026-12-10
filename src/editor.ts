@@ -23,7 +23,9 @@ import {
     EVENT_SERVICE_CALL,
     EVENT_SERVICE_CALL_GET,
 } from "./const";
-import { conditional, copyMessage, getAllEntitiesFromTheSameDevice } from "./utils";
+import { conditional } from "./utils";
+import { copyMessage } from "./clipboard";
+import { getAllEntitiesFromTheSameDevice } from "./entity-registry";
 import type { EditorRequest } from "./card/editor-protocol";
 import { dispatchEditorEvent, isRequestFor, readEditorEvent } from "./card/editor-protocol";
 import { HomeAssistantFixed } from "./types/fixes";
