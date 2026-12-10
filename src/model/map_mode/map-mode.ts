@@ -7,6 +7,7 @@ import {
     MapModeConfig,
     PredefinedSelectionConfig,
     RoomLabelOffsetConfig,
+    RoomSource,
     ServiceCallSchemaConfig,
     VariablesStorage,
 } from "../../types/types";
@@ -34,6 +35,8 @@ export class MapMode {
     public maxSelections: number;
     /** The platform cleans selected rooms in the order they are sent (`cleaning_order`). */
     public cleaningOrder: boolean;
+    /** ROOM modes: where the rooms and their ids come from (`room_source`); undefined lets the card decide. */
+    public roomSource?: RoomSource;
     public coordinatesRounding: boolean;
     public coordinatesToMetersDivider: number;
     public runImmediately: boolean;
@@ -109,6 +112,7 @@ export class MapMode {
             : SelectionType.PREDEFINED_POINT;
         this.maxSelections = config.max_selections ?? 999;
         this.cleaningOrder = config.cleaning_order === true;
+        this.roomSource = config.room_source ?? undefined;
         this.coordinatesRounding = config.coordinates_rounding ?? true;
         this.coordinatesToMetersDivider = config.coordinates_to_meters_divider ?? 1000;
         this.runImmediately = config.run_immediately ?? false;
@@ -245,6 +249,8 @@ export class MapMode {
             id_type: this.idType,
             max_selections: this.maxSelections,
             ...(this.selectionType === SelectionType.ROOM ? { cleaning_order: this.cleaningOrder } : {}),
+            // Without it a pasted-back zone or spot mode would offer the camera's rooms again.
+            ...(this.selectionType === SelectionType.ROOM && this.roomSource ? { room_source: this.roomSource } : {}),
             repeats_type: RepeatsType[this.repeatsType],
             max_repeats: this.maxRepeats,
             service_call_schema: JSON.parse(JSON.stringify(this.serviceCallSchema.config)),
@@ -288,10 +294,21 @@ export class MapMode {
             this.serviceCallSchema = new ServiceCallSchema(templateValue.service_call_schema);
             this.legacyServiceCallSchemas = MapMode._legacySchemas(templateValue.legacy_service_call_schemas);
         }
+        // Unlike `cleaning_order`, this holds for a replaced call too: the template's ids are saved zones
+        // or spots whatever call sends them, and `room_source: camera` undoes it.
+        if (!config.room_source && templateValue.room_source) this.roomSource = templateValue.room_source;
         // The template's claim is about the template's own service call; a replaced call has to
         // make its own claim.
         if (config.cleaning_order === undefined && !config.service_call_schema)
             this.cleaningOrder = templateValue.cleaning_order === true;
+    }
+
+    /**
+     * A ROOM mode whose ids are its own (`room_source: predefined`): its rooms are its
+     * `predefined_selections`, never the camera's, and their ids are not audited against the camera.
+     */
+    public hasPredefinedRooms(): boolean {
+        return this.selectionType === SelectionType.ROOM && this.roomSource === "predefined";
     }
 
     /**

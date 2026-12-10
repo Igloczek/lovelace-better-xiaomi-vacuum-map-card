@@ -39,8 +39,10 @@ import {
  * sent nothing. The card now keeps that selection on the map as an unavailable room (drawn stale,
  * named in a warning) and refuses the run on the run button instead of sending an empty room list.
  *
- * The matrix runs every platform template with a ROOM selection, because the guard lives in the
- * card, not in a template.
+ * The matrix runs every platform template with a ROOM selection of camera rooms, because the guard
+ * lives in the card, not in a template. A template whose ids are its own (`room_source: predefined`,
+ * ValetudoRE's saved zones and spots) never offers the camera's rooms; it is covered by
+ * `room-source-predefined.test.ts`.
  */
 
 const BEFORE = loadSyntheticFixture();
@@ -54,9 +56,10 @@ interface RoomTemplate {
 
 const ROOM_TEMPLATES: RoomTemplate[] = PlatformGenerator.getPlatforms().flatMap(platform =>
     PlatformGenerator.getModeTemplateNames(platform)
-        .filter(
-            template => new MapMode(platform, { template } as MapModeConfig, "en").selectionType === SelectionType.ROOM,
-        )
+        .filter(template => {
+            const mode = new MapMode(platform, { template } as MapModeConfig, "en");
+            return mode.selectionType === SelectionType.ROOM && !mode.hasPredefinedRooms();
+        })
         .map(template => ({ platform, template })),
 );
 

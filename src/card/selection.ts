@@ -64,7 +64,7 @@ export function createContext(card: XiaomiVacuumMapCard): Context {
         roomId => {
             // No metadata is "unknown", not "every room is gone": the configured rooms stay the
             // documented fallback. A Home Assistant area id is live while the area exists (#120).
-            return isRoomIdSendable(card, roomId);
+            return isRoomIdSendable(card, roomId, card._getCurrentMode());
         },
         () => card.mapRotation,
         () => card._getCurrentPreset()?.map_source?.room_labels !== false,
@@ -178,9 +178,11 @@ export function setCurrentMode(
             card.selectableRooms = rooms;
             // A rebuild keeps the click order of the rooms that still exist: the order is the
             // cleaning order sent to the platform, and the rebuilt list is in room-id order.
+            // The rooms of a mode with ids of its own come from its config, which is always known.
+            const ownIds = newMode.hasPredefinedRooms();
             ({ selected: card.selectedRooms, held } = restoreSelection(card.selectableRooms, snapshot, {
                 maxSelections,
-                sourceUnknown: isRoomMetadataUnknown(card),
+                sourceUnknown: !ownIds && isRoomMetadataUnknown(card),
             }));
             // A room picked from the camera metadata whose id the camera no longer reports cannot
             // reach a service call, but dropping it silently leaves a card that looks ready and
@@ -190,11 +192,11 @@ export function setCurrentMode(
             // An area that left a mode built from the area mapping (another floor, re-mapped) is still
             // a sendable id but no longer on this map: it leaves the selection like any room that
             // is no longer offered, and is not kept aside as unsendable.
-            if (cameraRoomsSeenBefore && !isRoomMetadataUnknown(card) && card.selectedRooms.length === 0) {
+            if (!ownIds && cameraRoomsSeenBefore && !isRoomMetadataUnknown(card) && card.selectedRooms.length === 0) {
                 const presentKeys = new Set(card.selectableRooms.map(room => room.selectionKey()));
                 card.unavailableRooms = previousSelectedRooms.filter(room => {
                     if (presentKeys.has(room.selectionKey())) return false;
-                    if (sendsAreaIds && isRoomIdSendable(card, room.selectionKey())) return false;
+                    if (sendsAreaIds && isRoomIdSendable(card, room.selectionKey(), newMode)) return false;
                     presentKeys.add(room.selectionKey());
                     return true;
                 });
@@ -335,7 +337,7 @@ export function getUsableSelectedRooms(card: XiaomiVacuumMapCard, mode: MapMode)
     const staleRoomIds = new Set(getStaleRoomIds(card, mode));
     return card.selectedRooms.filter(room => {
         const id = String(room.toVacuum());
-        return !room.stale && !staleRoomIds.has(id) && isRoomIdSendable(card, id);
+        return !room.stale && !staleRoomIds.has(id) && isRoomIdSendable(card, id, mode);
     });
 }
 

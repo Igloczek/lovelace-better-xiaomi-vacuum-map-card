@@ -175,9 +175,11 @@ export class PlatformGenerator {
         if (!cameraHasRooms) return modes;
         const roomsTemplate = this.getRoomsTemplate(platform);
         const roomSelection = SelectionType[SelectionType.ROOM];
-        const hasRoomMode = modes.some(
-            m => this.getModeTemplate(platform, m.template as string)?.selection_type === roomSelection,
-        );
+        // A zone or spot mode (`room_source: predefined`) takes no camera room ids.
+        const hasRoomMode = modes.some(m => {
+            const template = this.getModeTemplate(platform, m.template as string);
+            return template?.selection_type === roomSelection && template.room_source !== "predefined";
+        });
         if (roomsTemplate !== undefined && !hasRoomMode && this.isSelfContainedTemplate(platform, roomsTemplate)) {
             modes.push({ template: roomsTemplate });
         }
@@ -226,7 +228,12 @@ export class PlatformGenerator {
         const platformTemplate = this.getPlatformTemplate(platform);
         for (const templateName in platformTemplate.map_modes.templates) {
             const template = platformTemplate.map_modes.templates[templateName];
-            if (template.selection_type === SelectionType[SelectionType.ROOM]) {
+            // The room template takes the camera's room ids; a zone or spot template
+            // (`room_source: predefined`) has ids of its own.
+            if (
+                template.selection_type === SelectionType[SelectionType.ROOM] &&
+                template.room_source !== "predefined"
+            ) {
                 return templateName;
             }
         }

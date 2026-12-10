@@ -46,11 +46,13 @@ export function getAreas(card: XiaomiVacuumMapCard): AreaRegistry {
 }
 
 /**
- * Whether a ROOM id may be sent: a Home Assistant area id, or a segment id the camera reports (or
- * any segment id while the camera reports no metadata). Used as the second, mode-independent guard
- * in `_getSelection` and for a room's own availability.
+ * Whether a ROOM id of `mode` may be sent: any id of a mode whose ids are its own
+ * (`room_source: predefined`), else a Home Assistant area id, or a segment id the camera reports (or
+ * any segment id while the camera reports no metadata). Used as the second guard in `_getSelection`
+ * and for a room's own availability.
  */
-export function isRoomIdSendable(card: XiaomiVacuumMapCard, id: string): boolean {
+export function isRoomIdSendable(card: XiaomiVacuumMapCard, id: string, mode: MapMode | undefined): boolean {
+    if (mode?.hasPredefinedRooms()) return true;
     return isRoomIdLive(id, getLiveRooms(card), getAreas(card));
 }
 
@@ -59,6 +61,8 @@ export function isRoomIdSendable(card: XiaomiVacuumMapCard, id: string): boolean
  * camera's own rooms are named by segment ids that such a service would not take, so the card never
  * offers them.
  *
+ * - A mode with a `room_source` says what its ids are, and is never an area mode: `camera` names
+ *   segments and `predefined` ids of its own.
  * - An id the camera publishes is never evidence of an area mode, even when it is an area id too: a
  *   Roomba+ camera names its rooms by slugs (`kitchen`, `living_room`) that Home Assistant also uses
  *   for areas, and an area `0` must not hide a segment mode's camera rooms. Such a mode keeps the
@@ -70,7 +74,7 @@ export function isRoomIdSendable(card: XiaomiVacuumMapCard, id: string): boolean
  *   service that takes areas).
  */
 export function modeTargetsAreas(card: XiaomiVacuumMapCard, mode: MapMode | undefined): boolean {
-    if (mode?.selectionType !== SelectionType.ROOM) return false;
+    if (mode?.selectionType !== SelectionType.ROOM || mode.roomSource !== undefined) return false;
     const areas = getAreas(card);
     const liveRoomIds = getLiveRoomIds(card);
     const ids = configuredRoomIds(mode).map(String);
@@ -106,14 +110,14 @@ export function callsCleanArea(mode: MapMode): boolean {
  * metadata no longer contains. Each id is decided on its own (issue #120): an area id is never
  * audited against the camera, so a mode that sends area ids keeps working while the camera publishes
  * segment ids, and a deleted area is stale like a renumbered segment. An empty list when the mode is
- * not a ROOM mode or the camera exposes no metadata.
+ * not a ROOM mode, its ids are its own (`room_source: predefined`) or the camera exposes no metadata.
  *
  * The audit is deliberately recomputed from the current `hass` instead of trusting the room
  * objects: camera metadata can shift while a selection made against the old metadata is still
  * held, and that stale id must not reach the service call (issue #928).
  */
 export function getStaleRoomIds(card: XiaomiVacuumMapCard, mode: MapMode | undefined): string[] {
-    if (mode?.selectionType !== SelectionType.ROOM) return [];
+    if (mode?.selectionType !== SelectionType.ROOM || mode.hasPredefinedRooms()) return [];
     return findStaleRoomIds(configuredRoomIds(mode), getLiveRooms(card), getAreas(card));
 }
 
@@ -129,7 +133,7 @@ export function getStaleRoomIds(card: XiaomiVacuumMapCard, mode: MapMode | undef
  * empty room list.
  */
 export function getUnsendableRoomIds(card: XiaomiVacuumMapCard, mode: MapMode | undefined): string[] {
-    if (mode?.selectionType !== SelectionType.ROOM) return [];
+    if (mode?.selectionType !== SelectionType.ROOM || mode.hasPredefinedRooms()) return [];
     const selectedRooms = [...card.selectableRooms, ...card.unavailableRooms].filter(room => room.selected);
     if (selectedRooms.length === 0) return [];
     if (getUsableSelectedRooms(card, mode).length > 0) return [];
@@ -144,7 +148,11 @@ export function getRoomsConfig(card: XiaomiVacuumMapCard, requestId?: string): R
     const rawRooms = card.hass.states[config.map_source?.camera ?? ""]?.attributes["rooms"];
     const roomsConfig = new Array<RoomConfig>();
     if (rawRooms) {
-        const mode = card.modes.filter(m => m.selectionType === SelectionType.ROOM).reverse()[0];
+        // The rooms are generated for a mode that takes the camera's ids: a zone or spot mode
+        // (`room_source: predefined`) must never have its own ids replaced by them.
+        const mode = card.modes
+            .filter(m => m.selectionType === SelectionType.ROOM && !m.hasPredefinedRooms())
+            .reverse()[0];
         const modeIndex = mode ? card.modes.indexOf(mode) : -1;
         for (const room of readCameraRooms(rawRooms)) {
             const outline = room.outline;
@@ -255,19 +263,23 @@ export function detectRoomColors(card: XiaomiVacuumMapCard): void {
 }
 
 export function refreshRoomsAfterColorDetection(card: XiaomiVacuumMapCard): void {
-    if (card._getCurrentMode()?.selectionType === SelectionType.ROOM) {
+    const mode = card._getCurrentMode();
+    if (mode?.selectionType === SelectionType.ROOM && !mode.hasPredefinedRooms()) {
         rebuildSelection(card);
     }
 }
 
 export function handleRoomColorClick(card: XiaomiVacuumMapCard, event: MouseEvent): void {
-    if (card._getCurrentMode()?.selectionType !== SelectionType.ROOM || !card.roomColorDetection || !card.realScale) {
+    const mode = card._getCurrentMode();
+    if (mode?.selectionType !== SelectionType.ROOM || !card.roomColorDetection || !card.realScale) {
         return;
     }
+    // The detection names camera rooms, which a mode with ids of its own does not offer.
+    if (mode.hasPredefinedRooms()) return;
     if (event.target instanceof Element && event.target.closest(".clickable")) return;
     // The detection names camera rooms. A mode that cleans areas offers none of them: a tap on a room
     // selects the area Home Assistant maps it to (issue #120), and a room in no area selects nothing.
-    if (modeTargetsAreas(card, card._getCurrentMode())) {
+    if (modeTargetsAreas(card, mode)) {
         handleAreaRoomClick(card, event);
         return;
     }
@@ -309,8 +321,9 @@ function handleAreaRoomClick(card: XiaomiVacuumMapCard, event: MouseEvent): void
 
 /**
  * The selectable rooms of a ROOM mode: the camera's rooms (with configured ones it does not report
- * and stale ones), or the mode's configured rooms when the camera reports none, or, in a mode that
- * cleans Home Assistant areas, the areas drawn from the area mapping. Each takes its configured
+ * and stale ones), or the mode's configured rooms when the camera reports none or the mode's ids are
+ * its own (`room_source: predefined`), or, in a mode that cleans Home Assistant areas, the areas
+ * drawn from the area mapping. Each takes its configured
  * icon, label and state, its detected outline and its mode's name and label offset.
  */
 export function buildSelectableRooms(
@@ -327,7 +340,10 @@ export function buildSelectableRooms(
     const areaRooms = sendsAreaIds
         ? new Map(buildAreaRooms(card, newMode).map(room => [String(room.config.id), room]))
         : undefined;
-    const extractedRooms = sendsAreaIds ? undefined : getRoomsConfig(card)?.rooms;
+    // A mode whose ids are its own (saved zones or spots) offers its configured rooms only, drawn
+    // from their configured outlines: the camera's rooms and their detected outlines are segments.
+    const ownIds = newMode.hasPredefinedRooms();
+    const extractedRooms = sendsAreaIds || ownIds ? undefined : getRoomsConfig(card)?.rooms;
     const staleRoomIds = new Set(getStaleRoomIds(card, newMode));
     const configuredRoomsById = new Map(configuredRooms.map(room => [String(room.id), room]));
     // A configured id the camera no longer reports is still drawn, from its configured
@@ -353,7 +369,7 @@ export function buildSelectableRooms(
           ? [...extractedRooms, ...unmappedRooms, ...staleRooms]
           : configuredRooms;
     const detectedRegions = new Map(
-        ((!sendsAreaIds && card.roomColorDetection?.regions) || []).map(region => [region.id, region]),
+        ((!sendsAreaIds && !ownIds && card.roomColorDetection?.regions) || []).map(region => [region.id, region]),
     );
     const rooms = roomConfigs.map(room => {
         const configured = configuredRoomsById.get(String(room.id));
@@ -416,7 +432,7 @@ export function buildSelectableRooms(
             labelImageOffset: mapNudge ? [nudge.offset_x ?? 0, nudge.offset_y ?? 0] : undefined,
             // In an area mode only an area drawn from camera rooms is hit-tested by the card;
             // an icon-only area or one with its own outline keeps its own click targets.
-            cardHitTest: card.roomColorDetection !== undefined && (!sendsAreaIds || segments.length > 0),
+            cardHitTest: card.roomColorDetection !== undefined && !ownIds && (!sendsAreaIds || segments.length > 0),
         });
     });
     return { rooms, sendsAreaIds };

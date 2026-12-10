@@ -118,6 +118,9 @@ internal_variables:
 * ### Predefined zone cleaning (`vacuum_clean_zone_predefined`)
 
   Uses IDs to clean specific zone defined in the configuration. Requires `predefined_selections` to be provided.
+  The ids are the names of zones saved in Valetudo RE, not the camera's segments: the template sets
+  [`room_source: predefined`](../configuration.md#room-source), so the card offers only these zones,
+  even when the map camera publishes `rooms`.
 
   It's possible to change action performed after cleaning (default - `Base`) by defining `afterCleaning` variable.
 
@@ -191,6 +194,8 @@ internal_variables:
 * ### Going to a predefined point (`vacuum_goto_predefined`)
 
   Uses ID to go to a point that has been defined in the configuration. Requires `predefined_selections` to be provided.
+  The ids are the names of spots saved in Valetudo RE; like the predefined zones, the template sets
+  [`room_source: predefined`](../configuration.md#room-source).
 
   [Getting coordinates](/docs/templates/setup.md#getting-coordinates)
 

@@ -147,6 +147,9 @@
                 "cleaning_order": {
                     "invalid": "cleaning_order must be true or false: {0}"
                 },
+                "room_source": {
+                    "invalid": "Invalid room_source: {0} (use camera or predefined)"
+                },
                 "room_label_offsets": {
                     "not_a_number": "{0} must be a number (pixels)",
                     "unknown_key": "Invalid {0}: a room label offset takes only offset_x, offset_y and unit",
