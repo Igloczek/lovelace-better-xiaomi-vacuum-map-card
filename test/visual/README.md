@@ -102,6 +102,12 @@ colour on them, an icon's and a menu's busy, success and failure fills and a til
 rings are still painted in the card's state colours, with none of the user's colour left. A stub
 paints Home Assistant's icon elements as solid squares in their `color`.
 
+`runtime-calibration.spec.ts` runs in Chromium and WebKit, with no baselines. With
+`calibration_source: {entity: ...}` on a sensor that is `unavailable` (an MQTT sensor after a Home
+Assistant restart), the card draws the map and the invalid-calibration warning, painted in its box
+(hiding it changes its pixels), and no map controls; the sensor's points bring the controls back and
+remove the warning, and `unknown` shows the warning again. The card used to throw in `render()`.
+
 `card-feedback.spec.ts` runs in Chromium and WebKit, with no baselines. Through the controls
 themselves (Run with nothing selected, and Run or the Start icon with a rejected service call, then a
 tap on the message to open its reason), each message must lie inside the card and never on the map, so

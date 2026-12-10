@@ -343,16 +343,33 @@ export function setPreset(card: XiaomiVacuumMapCard, config: CardPresetConfig): 
 /** The calibration each converter was built from; render calls `updateCalibration` every time. */
 const converterCalibrations = new WeakMap<CoordinatesConverter, string>();
 
+/**
+ * Builds the converter `render()` reads. A runtime calibration (an entity's state or attribute, the
+ * camera's attribute) is not checked by the config validator: a value no mapping can be built from -
+ * an `unavailable` or `unknown` state, text that is no JSON, a value that is no list, a point missing
+ * its `map` or `vacuum` - leaves the card uncalibrated, so it shows the invalid-calibration warning
+ * instead of throwing inside `render()`. Every value that built a mapping before still builds it.
+ */
 export function updateCalibration(card: XiaomiVacuumMapCard, config: CardPresetConfig): void {
     const previous = card.coordinatesConverter;
     card.coordinatesConverter = undefined;
-    const calibrationPoints = getCalibration(card, config);
+    let calibrationPoints: CalibrationPoint[] | undefined;
+    try {
+        calibrationPoints = getCalibration(card, config);
+    } catch {
+        calibrationPoints = undefined;
+    }
     const calibration = JSON.stringify(calibrationPoints ?? null);
     if (previous && converterCalibrations.get(previous) === calibration) {
         card.coordinatesConverter = previous;
         return;
     }
-    const converter = new CoordinatesConverter(calibrationPoints);
+    let converter: CoordinatesConverter;
+    try {
+        converter = new CoordinatesConverter(calibrationPoints);
+    } catch {
+        converter = new CoordinatesConverter(undefined);
+    }
     converterCalibrations.set(converter, calibration);
     card.coordinatesConverter = converter;
 }

@@ -472,6 +472,31 @@ async function main() {
             },
         },
         {
+            // runtime-calibration.spec.ts: the calibration comes from an entity's state, as the Valetudo
+            // RE template documents (an MQTT sensor); the spec posts `sensor.e2e_calibration` through
+            // the REST API, `unavailable` first, as after a Home Assistant restart.
+            url_path: "e2e-calibration",
+            title: "E2E calibration",
+            config: {
+                title: "E2E calibration",
+                views: [
+                    {
+                        title: "Entity",
+                        path: "entity",
+                        cards: [
+                            card({
+                                calibration_source: { entity: "sensor.e2e_calibration" },
+                                map_modes: [{ template: "vacuum_clean_zone" }, { template: "vacuum_goto" }],
+                                tiles: [],
+                                icons: [],
+                                persist_map_view: false,
+                            }),
+                        ],
+                    },
+                ],
+            },
+        },
+        {
             // rotated-zone.spec.ts: xiaomi_miot's turnable zone on the fake vacuum, which takes the
             // Viomi zone protocol (set_uploadmap, set_zone, set_mode) the way the robot parses it.
             url_path: "e2e-rotated-zone",

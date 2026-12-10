@@ -591,6 +591,11 @@ live_path:
 
 <sup>1</sup> Exactly one of `camera`, `entity`, `calibration_points`, `identity` or `platform` must be provided
 
+An `entity` source holds the points as a JSON list in its state (or as a list in `attribute`). While
+the source has no usable points - an `unavailable` or `unknown` sensor after a restart, text that is
+not JSON, a point without `map` or `vacuum` - the card shows the map with an invalid-calibration
+warning and no map controls; they return as soon as the entity reports its points.
+
 ### Calibration points options
 
 Each of calibration points must have a following structure:
