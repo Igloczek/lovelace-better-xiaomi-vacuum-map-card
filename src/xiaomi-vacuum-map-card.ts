@@ -210,8 +210,8 @@ windowWithCards.customCards.push({
 @customElement(CARD_CUSTOM_ELEMENT_NAME)
 export class XiaomiVacuumMapCard extends LitElement {
     @state() oldConfig = false;
-    @state() config!: XiaomiVacuumMapCardConfig;
-    @state() presetIndex!: number;
+    @state() config?: XiaomiVacuumMapCardConfig;
+    @state() presetIndex?: number;
     @state() realScale!: number;
     @state() realImageWidth!: number;
     @state() realImageHeight!: number;
@@ -659,7 +659,8 @@ export class XiaomiVacuumMapCard extends LitElement {
         }
         // Home Assistant can attach the card before its first hass; the map renders once it arrives.
         const hass = this.hass;
-        if (!hass) return;
+        const config = this.config;
+        if (!hass || !config) return;
         const invalidEntities = areAllEntitiesDefined(this.watchedEntities, hass);
         if (invalidEntities.length > 0) {
             return showInvalidEntities(this, invalidEntities);
@@ -668,12 +669,14 @@ export class XiaomiVacuumMapCard extends LitElement {
         let preset = this._getCurrentPreset();
         const allPresets = getAllPresets(this);
         let availablePresets = getAllAvailablePresets(this);
-        let availablePresetIndex = availablePresets.indexOf(allPresets[this.presetIndex]);
+        const availableIndexOf = (index: number | undefined): number =>
+            index === undefined ? -1 : availablePresets.indexOf(allPresets[index]);
+        let availablePresetIndex = availableIndexOf(this.presetIndex);
         if (availablePresetIndex === -1) {
             this._firstHass();
             preset = this._getCurrentPreset();
             availablePresets = getAllAvailablePresets(this);
-            availablePresetIndex = availablePresets.indexOf(allPresets[this.presetIndex]);
+            availablePresetIndex = availableIndexOf(this.presetIndex);
         }
         // A valid config always has a preset (`setConfig` sets it); this only narrows the type.
         if (!preset) return;
@@ -893,8 +896,8 @@ export class XiaomiVacuumMapCard extends LitElement {
                 @keydown=${(e: KeyboardEvent) => dismissOnEscape(this, e)}
                 @scroll=${{ handleEvent: (e: Event) => dismissFloatingOnScroll(this, e), capture: true }}>
                 ${conditional(
-                    (this.config.title ?? "").length > 0,
-                    () => html`<h1 class="card-header">${this.config.title}</h1>`,
+                    (config.title ?? "").length > 0,
+                    () => html`<h1 class="card-header">${config.title}</h1>`,
                 )}
                 <better-xvmc-preset-selector
                     .activationFailed=${failedControlKey(this) === PRESET_KEY}
@@ -955,7 +958,8 @@ export class XiaomiVacuumMapCard extends LitElement {
     }
 
     _firstHass(): void {
-        if (this.configErrors.length === 0 && !this.oldConfig) {
+        // Home Assistant can hand the card hass before its config; `setConfig` selects the preset then.
+        if (this.config && this.configErrors.length === 0 && !this.oldConfig) {
             const allPresets = getAllPresets(this);
             const allAvailablePresets = getAllAvailablePresets(this);
             const index = allPresets.indexOf(allAvailablePresets[0]);

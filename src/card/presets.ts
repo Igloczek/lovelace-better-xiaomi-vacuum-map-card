@@ -55,7 +55,7 @@ export function getCalibration(card: XiaomiVacuumMapCard, config: CardPresetConf
 }
 
 export function getAllPresets(card: XiaomiVacuumMapCard): CardPresetConfig[] {
-    return [card.config, ...(card.config.additional_presets ?? [])];
+    return card.config ? [card.config, ...(card.config.additional_presets ?? [])] : [];
 }
 
 export function getAllAvailablePresets(card: XiaomiVacuumMapCard): CardPresetConfig[] {
@@ -63,14 +63,16 @@ export function getAllAvailablePresets(card: XiaomiVacuumMapCard): CardPresetCon
     const available = allPresets.filter(
         p => (p.conditions?.length ?? 0) === 0 || areConditionsMet(p, card.internalVariables, card.hass),
     );
-    return available.length === 0 ? [allPresets[0]] : available;
+    return available.length === 0 ? allPresets.slice(0, 1) : available;
 }
 
 export function getPreviousPresetIndex(card: XiaomiVacuumMapCard): number {
+    const current = card.presetIndex;
+    if (current === undefined) return -1;
     const allPresets = getAllPresets(card);
     const previousPresets = allPresets.filter(
         (p, i) =>
-            i < card.presetIndex &&
+            i < current &&
             ((p.conditions?.length ?? 0) === 0 || areConditionsMet(p, card.internalVariables, card.hass)),
     );
     if (previousPresets.length === 0) return -1;
@@ -78,10 +80,12 @@ export function getPreviousPresetIndex(card: XiaomiVacuumMapCard): number {
 }
 
 export function getNextPresetIndex(card: XiaomiVacuumMapCard): number {
+    const current = card.presetIndex;
+    if (current === undefined) return -1;
     const allPresets = getAllPresets(card);
     const previousPresets = allPresets.filter(
         (p, i) =>
-            i > card.presetIndex &&
+            i > current &&
             ((p.conditions?.length ?? 0) === 0 || areConditionsMet(p, card.internalVariables, card.hass)),
     );
     if (previousPresets.length === 0) return -1;
@@ -115,11 +119,16 @@ function nextPresetGeneration(card: XiaomiVacuumMapCard): number {
 }
 
 export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = false, force = false): void {
-    index = Math.min(Math.max(index, 0), card.config.additional_presets?.length ?? 0);
+    const cardConfig = card.config;
+    // Nothing to select before `setConfig` (Home Assistant may hand the card hass first).
+    if (!cardConfig) return;
+    index = Math.min(Math.max(index, 0), cardConfig.additional_presets?.length ?? 0);
     if (index === card.presetIndex && !force) {
         return;
     }
-    const config = index === 0 ? card.config : (card.config.additional_presets ?? [])[index - 1];
+    const config = index === 0 ? cardConfig : (cardConfig.additional_presets ?? [])[index - 1];
+    // The index is clamped to the presets above; this only narrows the type.
+    if (!config) return;
     // Re-entering the same preset without the user asking (a config set again by the editor or the
     // dashboard, the first hass) keeps the mode and the selection where they still exist.
     // Switching preset is the user's choice and starts afresh.
@@ -239,7 +248,7 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
             });
     }
 
-    if (user && card.currentPreset.activate_on_switch) {
+    if (user && card.currentPreset?.activate_on_switch) {
         executePresetsActivation(card);
     }
     selectionChanged(card);

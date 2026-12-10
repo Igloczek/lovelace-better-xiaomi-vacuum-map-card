@@ -417,8 +417,9 @@ describe("the card renders instead of throwing", () => {
     it("setConfig stores the normalised config the rest of the card reads", async () => {
         const hass = fixtureHass(loadSyntheticFixture());
         const card = await mountCard(config({ icons: null, map_locked: null }), hass);
-        expect(card.element.config.icons).toBeUndefined();
-        expect(card.element.config.map_locked).toBeUndefined();
+        expect(card.element.config).toBeDefined();
+        expect(card.element.config?.icons).toBeUndefined();
+        expect(card.element.config?.map_locked).toBeUndefined();
         await card.cleanup();
     });
 });

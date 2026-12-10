@@ -90,7 +90,8 @@ function hasUnsendableRoomSelection(card: XiaomiVacuumMapCard, mode: MapMode | u
  */
 export async function handleServiceCallGet(card: XiaomiVacuumMapCard, e?: Event): Promise<void> {
     const request = e ? readEditorEvent(EVENT_SERVICE_CALL_GET, e) : {};
-    if (!isRequestFor(request, card.config.entity, card.config.map_source?.camera)) return;
+    // A card attached before its config has no call to show.
+    if (!card.config || !isRequestFor(request, card.config.entity, card.config.map_source?.camera)) return;
     const currentPreset = card._getCurrentPreset();
     const currentMode = card._getCurrentMode();
     const answer = (detail: { serviceCall?: string; error?: string }): void => {
@@ -127,7 +128,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
     // renders through the websocket first, so a guard placed after the render would let a quick
     // second tap render and send the same run again once the first call finished. The spinning
     // run button already says a run is out, so the second tap is ignored without a word.
-    if (!debug && !(card.config.debug ?? false) && card.serviceCallInFlight) return;
+    if (!debug && !(card.config?.debug ?? false) && card.serviceCallInFlight) return;
     // A ROOM mode whose whole selection is unavailable sends nothing: refuse before the template
     // render or the service call, and keep the selection so the user can see what happened.
     if (hasUnsendableRoomSelection(card, currentMode)) {
@@ -143,7 +144,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         // Said after the reset below, which gives a zone mode its default zone back: the hint is
         // about the selection the user now sees.
     } else {
-        const showOnly = debug || (card.config.debug ?? false);
+        const showOnly = debug || (card.config?.debug ?? false);
         // Showing the call (hold, `debug`) sends nothing, so it works while the vacuum is offline.
         if (!showOnly && refuseUnavailableVacuum(card)) return;
         const place = runPlace(card);
