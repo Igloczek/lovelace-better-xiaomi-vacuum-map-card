@@ -54,6 +54,7 @@ export default defineConfig({
                 "card-feedback.spec.ts",
                 "control-styling.spec.ts",
                 "tile-icon.spec.ts",
+                "keyboard.spec.ts",
             ],
         },
     ],

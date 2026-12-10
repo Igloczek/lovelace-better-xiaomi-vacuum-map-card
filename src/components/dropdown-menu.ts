@@ -47,14 +47,35 @@ export class DropdownMenu<T extends DropdownEntry> extends RootlessLitElement {
     @property({ attribute: false })
     private busy = false;
 
+    /** The trigger's name for a screen reader; the current entry's name when not given. */
+    @property({ attribute: false })
+    private label?: string;
+
     @query(".dropdown-menu")
     private menu: HaDropdown | undefined;
+
+    /** The menu was opened from the keyboard: once shown, the focus goes into it. */
+    private openedByKey = false;
 
     public override render(): TemplateResult {
         const currentValue = this.values[this.currentIndex];
         return html`
-            <ha-dropdown distance="-50" class="dropdown-menu ${this.additionalClasses.join(" ")}" fixed="true" activatable>
-                <div class="dropdown-menu-button clickable" slot="trigger">
+            <ha-dropdown
+                distance="-50"
+                class="dropdown-menu ${this.additionalClasses.join(" ")}"
+                fixed="true"
+                activatable
+                @wa-after-show=${(): void => this.focusEntryAfterKeyOpen()}
+                @wa-after-hide=${(): void => {
+                    this.openedByKey = false;
+                }}>
+                <div
+                    class="dropdown-menu-button clickable"
+                    slot="trigger"
+                    role="button"
+                    tabindex="0"
+                    aria-label="${this.label || currentValue?.tooltip || currentValue?.name || nothing}"
+                    @keydown=${(e: KeyboardEvent): void => this.triggerKeyDown(e)}>
                     <paper-button
                         class="dropdown-menu-button-button"
                         data-menu-id=${this.menuId ?? nothing}
@@ -72,8 +93,13 @@ export class DropdownMenu<T extends DropdownEntry> extends RootlessLitElement {
                     (mode, index) =>
                         html`
                         <div class="dropdown-list-item"
+                             role="menuitemradio"
+                             tabindex="-1"
+                             aria-checked="${this.currentIndex === index ? "true" : "false"}"
+                             aria-label="${mode.name || mode.tooltip || nothing}"
                              ?activated="${this.currentIndex === index}"
                              @click="${(): void => this.internalClick(index)}"
+                             @keydown=${(e: KeyboardEvent): void => this.entryKeyDown(e, index)}
                              title="${mode.tooltip ?? ""}"
                              data-icon-id=${mode.id ?? nothing}
                         >
@@ -101,6 +127,62 @@ export class DropdownMenu<T extends DropdownEntry> extends RootlessLitElement {
     private internalClick(value: number): void {
         this.menu?.hideMenu();
         this.setValue(value);
+    }
+
+    private trigger(): HTMLElement | null {
+        return this.querySelector<HTMLElement>(".dropdown-menu-button");
+    }
+
+    private entries(): HTMLElement[] {
+        return [...this.querySelectorAll<HTMLElement>(".dropdown-list-item")];
+    }
+
+    /**
+     * Enter, Space or the down arrow open the menu as a tap does: Home Assistant's dropdown opens on
+     * its trigger's click. The focus then goes to the current entry (`focusEntryAfterKeyOpen`).
+     */
+    private triggerKeyDown(e: KeyboardEvent): void {
+        if (e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key !== "Enter" && e.key !== " " && e.key !== "ArrowDown") return;
+        e.preventDefault();
+        if (e.repeat) return;
+        this.openedByKey = true;
+        this.trigger()?.click();
+    }
+
+    private focusEntryAfterKeyOpen(): void {
+        if (!this.openedByKey) return;
+        this.openedByKey = false;
+        const entries = this.entries();
+        (entries[this.currentIndex] ?? entries[0])?.focus({ preventScroll: true });
+    }
+
+    /**
+     * In the open menu the arrows, Home and End move between the entries, and Enter or Space chooses
+     * one as a tap does and gives the focus back to the trigger. Escape and Tab close the menu in
+     * Home Assistant's dropdown.
+     */
+    private entryKeyDown(e: KeyboardEvent, index: number): void {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        const entries = this.entries();
+        const move: Record<string, number> = {
+            ArrowDown: (index + 1) % entries.length,
+            ArrowUp: (index - 1 + entries.length) % entries.length,
+            Home: 0,
+            End: entries.length - 1,
+        };
+        if (e.key in move) {
+            e.preventDefault();
+            e.stopPropagation();
+            entries[move[e.key]]?.focus({ preventScroll: true });
+            return;
+        }
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.repeat) return;
+        this.internalClick(index);
+        this.trigger()?.focus({ preventScroll: true });
     }
 
     public static override get styles(): CSSResultGroup {

@@ -77,6 +77,9 @@ export class Tile extends RootlessLitElement {
         return html`
             <div
                 .title="${editorTitle(this.isInEditor, "tile_id", this.config.tile_id, this.config.tooltip)}"
+                role="button"
+                tabindex="0"
+                aria-label="${[this.config.tooltip ?? title, value].filter(part => (part ?? "").trim() !== "").join(": ")}"
                 aria-busy="${activity === "busy" ? "true" : "false"}"
                 @action="${this.onAction(this.config)}"
                 .actionHandler="${actionHandler({

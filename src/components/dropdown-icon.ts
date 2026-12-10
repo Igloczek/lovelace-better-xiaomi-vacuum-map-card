@@ -52,6 +52,7 @@ export class DropdownIcon extends RootlessLitElement {
             <better-xvmc-dropdown-menu
                 .title="${editorTitle(this.isInEditor, "menu_id", this.config[0].menu_id, this.config[currentIndex].tooltip)}"
                 .menuId=${this.config[0].menu_id}
+                .label=${menuLabel(this.config[currentIndex])}
                 .triggerStyle=${this.config[currentIndex]?.colorVariables}
                 .values=${items}
                 .currentIndex=${currentIndex}
@@ -80,4 +81,9 @@ export class DropdownIcon extends RootlessLitElement {
             }
         `;
     }
+}
+
+/** A menu's name for a screen reader: what it changes and its current value ("Change fan speed: Turbo"). */
+function menuLabel(current: DropdownIconActionConfig[number] | undefined): string {
+    return [current?.tooltip, current?.label].filter(part => typeof part === "string" && part.trim() !== "").join(": ");
 }

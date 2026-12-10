@@ -113,6 +113,7 @@ import {
 } from "./card/presets";
 import {
     createMapControls,
+    presetSelectorLabels,
     showConfigErrors,
     showInvalidCalibrationWarning,
     showInvalidEntities,
@@ -169,6 +170,7 @@ import {
     updateSelectables,
 } from "./card/selection";
 import { cardStyles } from "./card/styles";
+import { pressable } from "./pressable-directive";
 import {
     advanceCardLivePathOnUpdate,
     connectLivePath,
@@ -770,6 +772,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                         <ha-icon
                             icon="${this.mapLocked ? "mdi:lock" : "mdi:lock-open"}"
                             class="standalone-icon-on-map clickable ripple"
+                            ${pressable({ label: this._localize("controls.lock_map"), pressed: this.mapLocked })}
                             @click="${this._toggleLock}"></ha-icon>
                     </div>
                     ${renderMapFeedback(this)}
@@ -777,15 +780,18 @@ export class XiaomiVacuumMapCard extends LitElement {
                         <ha-icon
                             icon="mdi:image-filter-center-focus"
                             class="icon-on-map clickable ripple"
+                            ${pressable({ label: this._localize("controls.reset_view") })}
                             @click="${this._resetMapView}"></ha-icon>
                         <div class="map-zoom-icons-main">
                             <ha-icon
                                 icon="mdi:magnify-minus"
                                 class="icon-on-map clickable ripple"
+                                ${pressable({ label: this._localize("controls.zoom_out") })}
                                 @click="${this._zoomOut}"></ha-icon>
                             <ha-icon
                                 icon="mdi:magnify-plus"
                                 class="icon-on-map clickable ripple"
+                                ${pressable({ label: this._localize("controls.zoom_in") })}
                                 @click="${this._zoomIn}"></ha-icon>
                         </div>
                     </div>
@@ -820,6 +826,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                                             .values=${modes}
                                             .currentIndex=${this.selectedMode}
                                             .setValue=${this._selectMode}
+                                            .label=${this._localize(["controls.mode", "{0}", modes[this.selectedMode]?.name ?? ""])}
                                             .renderNameCollapsed=${true}>
                                         </better-xvmc-dropdown-menu>
                                         `,
@@ -890,6 +897,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                     .presetActivable=${preset.activate !== undefined}
                     .presetName=${preset.preset_name}
                     .executePresetsActivation=${this._activatePreset}
+                    .labels=${presetSelectorLabels(this, preset.preset_name ?? "")}
                     .openNextPreset=${this._openNextPreset}
                     .nextPresetIndex=${getNextPresetIndex(this)}>
                 </better-xvmc-preset-selector>

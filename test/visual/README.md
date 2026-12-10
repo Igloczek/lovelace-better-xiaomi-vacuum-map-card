@@ -114,6 +114,15 @@ Assistant restart), the card draws the map and the invalid-calibration warning, 
 (hiding it changes its pixels), and no map controls; the sensor's points bring the controls back and
 remove the warning, and `unknown` shows the warning again. The card used to throw in `render()`.
 
+`keyboard.spec.ts` runs in Chromium and WebKit, with no baselines. A real keyboard Tabs from a
+button in front of the card through every control in the order it is drawn (the preset arrow, the
+lock, reset and zoom, the mode menu, add zone, the run button, an icon, an icon menu and a tile), each
+named for a screen reader. Each paints its focus ring on its edge, inside its box (the icon and
+action rows clip what sticks out), in its own text colour, and loses it on blur; a mouse press paints
+none. Enter locks the map and Space unlocks it, Space on an icon and Enter on a tile run their tap
+actions without scrolling the page, and the arrows and Enter choose a mode from the menu's entries.
+The harness's dropdown never opens; the real menu is proven by `test/e2e/specs/keyboard.spec.ts`.
+
 `card-feedback.spec.ts` runs in Chromium and WebKit, with no baselines. Through the controls
 themselves (Run with nothing selected, and Run or the Start icon with a rejected service call, then a
 tap on the message to open its reason), each message must lie inside the card and never on the map, so

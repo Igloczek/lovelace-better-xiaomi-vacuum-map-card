@@ -89,7 +89,7 @@ async function clickRooms(card: CardHandle, ids: readonly string[]): Promise<voi
 
 /**
  * Presses the card's own run control and lets its action handler fire. The control is bound with
- * `hasDoubleClick`, so a click or Enter is turned into a `tap` 250 ms later.
+ * `hasDoubleClick`, so a click or an Enter press is turned into a `tap` 250 ms later.
  */
 async function runSelection(card: CardHandle, activation: "click" | "keyboard" = "click"): Promise<void> {
     const button = card.shadowRoot.querySelector(".map-actions-item.main");
@@ -97,10 +97,10 @@ async function runSelection(card: CardHandle, activation: "click" | "keyboard" =
     if (activation === "click") {
         button.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
     } else {
-        const event = new KeyboardEvent("keyup", { bubbles: true, composed: true, key: "Enter" });
-        // The action handler still reads the legacy `keyCode`.
-        Object.defineProperty(event, "keyCode", { value: 13 });
-        button.dispatchEvent(event);
+        // A key press, as a browser sends it: down, then up on the same control.
+        for (const type of ["keydown", "keyup"]) {
+            button.dispatchEvent(new KeyboardEvent(type, { bubbles: true, composed: true, key: "Enter" }));
+        }
     }
     await settle(card.element, 400);
 }

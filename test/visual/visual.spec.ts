@@ -1066,8 +1066,7 @@ test("horizontal layout keeps room, mode and tile interactions", async ({ page }
     await page.locator(`${CARD} .controls-column better-xvmc-tile`).first().click();
 
     // Focus order follows DOM order, which the layout does not reorder: the map and its controls
-    // come before the controls column. The card has no tabbable controls in either layout today, so
-    // this asserts the order a future keyboard implementation must preserve.
+    // come before the controls column, so Tab reaches the map's controls before the others.
     const order = await page.evaluate(() => {
         const card = document.querySelector("better-xiaomi-vacuum-map-card");
         const map = card?.shadowRoot?.querySelector(".map-wrapper");

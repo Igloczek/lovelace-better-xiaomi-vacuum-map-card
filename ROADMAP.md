@@ -55,9 +55,10 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   rejected value shows. *Needs council* (accepted values).
 - **Run button double-tap delay** (`src/card/render.ts`, `src/card/run.ts`): bind the debug double
   tap only with `debug: true` and show its output on the card. *Needs council* (gesture change).
-- **Keyboard and screen-reader access** (`src/card/render.ts`, `src/components/*`): `role`,
-  `tabindex`, a localized name and Enter/Space on every control; a keyboard path for map
-  selections decided separately.
+- **Keyboard path for map selections** (`src/model/map_objects/*`, `src/card/selection.ts`): rooms,
+  predefined zones and points are chosen only by a tap on the map, and manual zones, points and
+  paths are drawn only with a pointer. Decide how a keyboard picks them (for example a list of the
+  selectable rooms and points beside the map, or focusable map objects) before building it.
 - **Malformed input reported, not thrown** (`src/components/icons-wrapper.ts`, `src/card/actions.ts`,
   `src/components/tile.ts`, `src/card/events.ts`, `render()` before `hass`): coerce menu values,
   report a bad `jsonify` value, return nothing without `hass`. *Needs council* for the `precision`
@@ -78,8 +79,8 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Module split** (`src/xiaomi-vacuum-map-card.ts` tap handling and `render()` side effects,
   `src/card/selection.ts` room building, `src/model/room-color-detector.ts`, `src/utils.ts`): one
   module per pull request, state changes moved to `willUpdate`.
-- **Test gaps**: WebKit gestures, keyboard use of a control, a resize between a point tap and Start,
-  and the always-skipped `test/smoke.test.ts`.
+- **Test gaps**: WebKit gestures, a resize between a point tap and Start, and the always-skipped
+  `test/smoke.test.ts`.
 - **Browser suites** (`test/visual/*.spec.ts`, `test/e2e/specs/*.spec.ts`, both Playwright
   configs): replace `waitForTimeout` with conditions and run every spec in WebKit unless excluded.
 

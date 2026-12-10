@@ -87,6 +87,7 @@ export default defineConfig({
                 "theme-colours.spec.ts",
                 "zoom-anchor.spec.ts",
                 "cropped-map-view.spec.ts",
+                "keyboard.spec.ts",
             ],
         },
     ],

@@ -1,6 +1,8 @@
-import { html, nothing, TemplateResult } from "lit";
+import { html, TemplateResult } from "lit";
 import { forwardHaptic } from "custom-card-helpers";
 import { actionHandler } from "../action-handler-directive";
+import { pressable } from "../pressable-directive";
+import type { PresetSelectorLabels } from "../components/preset-selector";
 import { CARD_VERSION } from "../const";
 import { SelectionType } from "../model/map_mode/selection-type";
 import { RepeatsType } from "../model/map_mode/repeats-type";
@@ -19,7 +21,10 @@ export function createMapControls(card: XiaomiVacuumMapCard): TemplateResult[] {
     }
     if (currentMode.isManualRectangleSelection()) {
         controls.push(html`
-            <paper-button class="map-actions-item clickable ripple" @click="${(): void => addRectangle(card)}">
+            <paper-button
+                class="map-actions-item clickable ripple"
+                ${pressable({ label: card._localize("controls.add_zone") })}
+                @click="${(): void => addRectangle(card)}">
                 <ha-icon icon="mdi:plus"></ha-icon>
             </paper-button>
         `);
@@ -28,6 +33,7 @@ export function createMapControls(card: XiaomiVacuumMapCard): TemplateResult[] {
         controls.push(html`
             <paper-button
                 class="map-actions-item clickable ripple"
+                ${pressable({ label: card._localize("controls.undo_point") })}
                 @click="${(): void => {
                     card.selectedManualPath.removeLast();
                     forwardHaptic("selection");
@@ -38,6 +44,7 @@ export function createMapControls(card: XiaomiVacuumMapCard): TemplateResult[] {
             </paper-button>
             <paper-button
                 class="map-actions-item clickable ripple"
+                ${pressable({ label: card._localize("controls.clear_path") })}
                 @click="${(): void => {
                     card.selectedManualPath.clear();
                     forwardHaptic("selection");
@@ -52,6 +59,7 @@ export function createMapControls(card: XiaomiVacuumMapCard): TemplateResult[] {
         controls.push(html`
             <paper-button
                 class="map-actions-item clickable ripple"
+                ${pressable({ label: card._localize(["controls.repeats", "{0}", `${card.repeats}`]) })}
                 @click="${(): void => {
                     card.repeats = (card.repeats % currentMode.maxRepeats) + 1;
                     selectionChanged(card);
@@ -69,12 +77,16 @@ export function createMapControls(card: XiaomiVacuumMapCard): TemplateResult[] {
         const message = busy ? undefined : feedbackAt(card, RUN_PLACE);
         const feedback = busy ? "busy" : message?.tone;
         const runIcon = busy ? busyGlyph() : (message?.icon ?? "mdi:play");
-        const label = busy ? card._localize("feedback.sending") : ControlFeedback.spoken(message);
+        const label = busy
+            ? card._localize("feedback.sending")
+            : ControlFeedback.spoken(message) || card._localize(["controls.run", "{0}", currentMode.name]);
         controls.push(html`
             <paper-button
                 class="map-actions-item main clickable ripple ${feedback ? `run-${feedback}` : ""}"
+                role="button"
+                tabindex="0"
                 aria-busy="${busy ? "true" : "false"}"
-                aria-label="${label || nothing}"
+                aria-label="${label}"
                 @action="${handleRunAction(card)}"
                 .actionHandler="${actionHandler({
                     hasHold: true,
@@ -93,6 +105,27 @@ export function createMapControls(card: XiaomiVacuumMapCard): TemplateResult[] {
     }
 
     return controls;
+}
+
+const presetLabels = new WeakMap<XiaomiVacuumMapCard, PresetSelectorLabels>();
+
+/**
+ * The preset selector's names for a screen reader, in the card's language. The same object while
+ * the words stay the same, so the selector does not render again for nothing.
+ */
+export function presetSelectorLabels(card: XiaomiVacuumMapCard, presetName: string): PresetSelectorLabels {
+    const labels: PresetSelectorLabels = {
+        previous: card._localize("controls.previous_preset"),
+        next: card._localize("controls.next_preset"),
+        activate: presetName.trim()
+            ? card._localize(["controls.activate_preset", "{0}", presetName])
+            : card._localize("controls.activate_preset_unnamed"),
+    };
+    const last = presetLabels.get(card);
+    if (last && last.previous === labels.previous && last.next === labels.next && last.activate === labels.activate)
+        return last;
+    presetLabels.set(card, labels);
+    return labels;
 }
 
 /** The errors each card last showed and how; `setConfig` replaces the list when it validates again. */
