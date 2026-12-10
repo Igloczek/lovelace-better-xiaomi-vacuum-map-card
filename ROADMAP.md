@@ -58,8 +58,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   points; otherwise show the invalid-calibration warning. *Needs council* (accepted values).
 - **Zoom anchor on a rotated map** (`src/pinch-zoom/pinch-zoom.ts` `scaleTo`, wheel, pinch): take
   the origin from the content's centre so 90°/270° zoom stays under the pointer.
-- **Action handler options on a reused element** (`src/action-handler-directive.ts` `bind`): read
-  the options at each update, so a conditional icon keeps its own double tap and no tap delay.
 - **Run button double-tap delay** (`src/card/render.ts`, `src/card/run.ts`): bind the debug double
   tap only with `debug: true` and show its output on the card. *Needs council* (gesture change).
 - **Scope the editor's static-config and service-call requests** (`src/editor.ts`,
