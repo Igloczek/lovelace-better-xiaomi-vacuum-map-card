@@ -1,3 +1,6 @@
+import { getHeapStatistics, setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
+
 import { describe, expect, it } from "vitest";
 
 import { CoordinatesConverter } from "../src/model/map_objects/coordinates-converter";
@@ -6,29 +9,54 @@ import type { MapExtractorRoom } from "../src/types/types";
 import { Rect, Rgb, SyntheticMap, roomBounds, syntheticMapCalibration } from "./harness/synthetic-map";
 
 /**
- * A budget for tracing a large map, so a slow change to the detector fails here rather than as a
+ * Budgets for tracing a large map, so a slow change to the detector fails here rather than as a
  * frozen wall tablet. The map is 1024 x 1024 with 20 walled rooms covered in cleaning lanes: once
  * with a six-colour palette that repeats, and once in a single colour whose room bounds overlap, so
- * every room contests the colour and the shared-floor attribution runs over the whole map.
+ * every room contests the colour and the shared-floor attribution runs over the whole map. The
+ * card also reuses a detection for newer snapshots of the same rooms (see
+ * room-detection-reuse.test.ts).
  *
- * Wall-clock budgets flake: test files run in parallel workers and CI runners are shared. The
- * detection is timed against a fixed reference workload measured in between, which slows down
- * with the machine the same way; the best of several runs of each is compared. Detection measured
- * about 18 to 19 times the reference (around 250-330 ms, alone and in the full parallel suite), so
- * the budget is about three times that. The card also reuses a detection for newer snapshots of
- * the same rooms (see room-detection-reuse.test.ts).
+ * Two checks, which a loaded machine does not trip:
+ *
+ * - **Memory allocated** on the JavaScript heap by one detection (median of several runs, in MiB).
+ *   It does not depend on the machine's speed or load, so its budget can be tight. Per-pixel
+ *   arrays, maps and closures are where the detector has slowed down before: with the tinted-floor
+ *   pass of #154 as it was before #162, detection allocated about 330-380 MiB (plain) and 420-440
+ *   MiB (contested) here and took about 1.4 and 1.25 times as long; after #162 it allocates about
+ *   55-125 and 140-165 MiB, and before the pass existed about 115 and 125. The budgets are about
+ *   1.6 times the current figures. (The plain case's figure varies with how far the compiler has
+ *   optimised the detector; a regression of that size raises every run.)
+ * - **CPU time** against a fixed reference workload, for slowdowns that allocate nothing. It
+ *   catches a detector that becomes about twice as slow, not the 1.25-1.4 times above, which the
+ *   allocation check is for. Wall-clock time flaked: test files run in parallel workers, and a
+ *   detection (hundreds of milliseconds) is far likelier to be preempted than a short reference,
+ *   so comparing the best of each tripled the ratio under load. Both are now timed in this
+ *   thread's CPU time (time spent waiting for a core does not count), each after a garbage
+ *   collection (so one's garbage is not collected on the other's clock), in interleaved pairs
+ *   whose median ratio is compared. The ratio measured about 3.1-3.3 (plain) and 4.1-4.4
+ *   (contested) alone and with the whole suite running alongside alike; the budget is about twice
+ *   that, to allow for processors that favour one workload over the other.
  */
-const BUDGET_RATIO = 55;
 const RUNS = 5;
+const CASES = [
+    { label: "a palette of six colours", contested: false, allocationBudgetMb: 200, cpuBudgetRatio: 7 },
+    { label: "one colour on every room", contested: true, allocationBudgetMb: 240, cpuBudgetRatio: 9 },
+];
 
-/**
- * Every room of the grid drawn the same colour, with metadata bounds that reach past their walls
- * into their neighbours': every room then contests the colour, so the attribution pass labels the
- * colour's patches over the whole map and attributes each one. That is the slowest path the
- * detector has: it measured about 7% over the plain grid on the same machine (roughly 218 ms
- * against 204 ms), so the same budget covers it with the plain grid's headroom.
- */
-const CONTESTED_BUDGET_RATIO = 55;
+/** The heap's collector: `--expose-gc` set at run time installs `gc` in contexts made after it. */
+setFlagsFromString("--expose-gc");
+const collectGarbage = runInNewContext("gc") as () => void;
+
+/** This thread's CPU time in milliseconds (`process.cpuUsage` where Node predates the thread's). */
+function cpuMs(): number {
+    const usage = typeof process.threadCpuUsage === "function" ? process.threadCpuUsage() : process.cpuUsage();
+    return (usage.user + usage.system) / 1000;
+}
+
+/** Bytes allocated on the JavaScript heap so far (undefined where Node does not report it). */
+function allocatedBytes(): number | undefined {
+    return (getHeapStatistics() as { total_allocated_bytes?: number }).total_allocated_bytes;
+}
 
 function largeMap(contested = false): { map: SyntheticMap; rooms: Record<string, MapExtractorRoom> } {
     const size = 1024;
@@ -66,17 +94,13 @@ function largeMap(contested = false): { map: SyntheticMap; rooms: Record<string,
     return { map, rooms };
 }
 
-/**
- * A fixed amount of plain pixel work: one 3 x 3 box blur over the map. Timed between detection
- * runs, it slows down with the machine (other test workers, a loaded CI runner) the way detection
- * does, so the budget is a ratio to it rather than a wall-clock time.
- */
-function referenceWork(map: SyntheticMap): number {
-    const { width, height, data } = map;
-    const out = new Uint32Array(width * height);
+let referenceOutput: Uint32Array | undefined;
+
+/** One 3 x 3 box blur of the map's red channel into `out`. */
+function blur({ width, height, data }: SyntheticMap, out: Uint32Array, offset: number): void {
     for (let y = 1; y < height - 1; y++) {
         for (let x = 1; x < width - 1; x++) {
-            let sum = 0;
+            let sum = offset;
             for (let dy = -1; dy <= 1; dy++) {
                 const row = (y + dy) * width;
                 for (let dx = -1; dx <= 1; dx++) sum += data[(row + x + dx) * 4];
@@ -84,36 +108,61 @@ function referenceWork(map: SyntheticMap): number {
             out[y * width + x] = sum;
         }
     }
-    return out[width + 1];
+}
+
+/**
+ * A fixed amount of plain pixel work: eight box blurs over the map (about a quarter of a
+ * detection's time), into a buffer allocated once so it collects no garbage.
+ */
+function referenceWork(map: SyntheticMap): void {
+    const out = (referenceOutput ??= new Uint32Array(map.width * map.height));
+    for (let pass = 0; pass < 8; pass++) blur(map, out, pass);
+}
+
+function median(values: number[]): number {
+    const sorted = [...values].sort((left, right) => left - right);
+    return sorted[sorted.length >> 1];
 }
 
 describe("room detection performance", () => {
-    it.each([
-        { label: "a palette of six colours", contested: false, budget: BUDGET_RATIO },
-        { label: "one colour on every room", contested: true, budget: CONTESTED_BUDGET_RATIO },
-    ])(
+    it.each(CASES)(
         "traces 20 rooms on a 1024 x 1024 map ($label)",
-        ({ contested, budget }) => {
+        ({ contested, allocationBudgetMb, cpuBudgetRatio }) => {
             const { map, rooms } = largeMap(contested);
             const converter = new CoordinatesConverter(syntheticMapCalibration(map.width, map.height));
+            // Warm both up, so the compilers are done with them before anything is measured.
             let detection = RoomColorDetector.detectFromImageData(map, rooms, converter);
-            referenceWork(map);
-            let detectMs = Number.POSITIVE_INFINITY;
-            let referenceMs = Number.POSITIVE_INFINITY;
+            for (let run = 0; run < 3; run++) referenceWork(map);
+
+            const allocatedMb: number[] = [];
+            const ratios: number[] = [];
+            const pairs: string[] = [];
             for (let run = 0; run < RUNS; run++) {
-                let start = performance.now();
+                collectGarbage();
+                let start = cpuMs();
                 referenceWork(map);
-                referenceMs = Math.min(referenceMs, performance.now() - start);
-                start = performance.now();
+                const referenceMs = cpuMs() - start;
+                collectGarbage();
+                const allocatedBefore = allocatedBytes();
+                start = cpuMs();
                 detection = RoomColorDetector.detectFromImageData(map, rooms, converter);
-                detectMs = Math.min(detectMs, performance.now() - start);
+                const detectMs = cpuMs() - start;
+                const allocatedAfter = allocatedBytes();
+                if (allocatedBefore !== undefined && allocatedAfter !== undefined)
+                    allocatedMb.push((allocatedAfter - allocatedBefore) / 2 ** 20);
+                ratios.push(detectMs / referenceMs);
+                pairs.push(`${detectMs.toFixed(0)}/${referenceMs.toFixed(0)} ms`);
             }
             expect(detection?.regions).toHaveLength(20);
             expect(detection?.complete).toBe(true);
-            expect(
-                detectMs / referenceMs,
-                `detection ${detectMs.toFixed(0)} ms against a ${referenceMs.toFixed(1)} ms reference`,
-            ).toBeLessThan(budget);
+            if (allocatedMb.length > 0)
+                expect(
+                    median(allocatedMb),
+                    `MiB allocated per detection: ${allocatedMb.map(mb => mb.toFixed(0)).join(", ")}`,
+                ).toBeLessThan(allocationBudgetMb);
+            expect(median(ratios), `detection against reference CPU time: ${pairs.join(", ")}`).toBeLessThan(
+                cpuBudgetRatio,
+            );
         },
         60_000,
     );
