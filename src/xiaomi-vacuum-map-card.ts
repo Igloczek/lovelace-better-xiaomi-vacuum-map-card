@@ -7,7 +7,7 @@ import {
 } from "./card/map-refresh-button";
 import { CSSResultGroup, html, LitElement, nothing, PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { forwardHaptic, LovelaceCardEditor } from "custom-card-helpers";
+import { LovelaceCardEditor } from "custom-card-helpers";
 import "./editor";
 import type { SelectionSnapshot } from "./model/selection-rebuild";
 import type {
@@ -31,7 +31,7 @@ import { installLegacyCardAlias } from "./card-element-names";
 import { MapView } from "./model/map-view-store";
 import { MapRefreshState } from "./model/map-refresh-policy";
 import { RotateEventDetail } from "./pinch-zoom/pinch-zoom";
-import { cardLanguage, localize, localizeWithHass } from "./localize/localize";
+import { localize, localizeWithHass } from "./localize/localize";
 import PinchZoom from "./pinch-zoom";
 import "./pinch-zoom";
 import { ManualRectangle } from "./model/map_objects/manual-rectangle";
@@ -44,7 +44,6 @@ import {
     getMousePosition,
     getWatchedEntities,
     hasConfigOrAnyEntityChanged,
-    stopEvent,
 } from "./utils";
 import { PredefinedPoint } from "./model/map_objects/predefined-point";
 import { PredefinedMultiRectangle } from "./model/map_objects/predefined-multi-rectangle";
@@ -55,12 +54,6 @@ import { ActiveRoomRun } from "./model/active-room-run";
 import { areAllEntitiesDefined, isOldConfig, validateConfig } from "./config-validators";
 import { normalizeConfig } from "./config-normalization";
 import { MapMode } from "./model/map_mode/map-mode";
-import { SelectionType } from "./model/map_mode/selection-type";
-import { GeneratorWrapper } from "./model/generators/generator-wrapper";
-import { PlatformGenerator } from "./model/generators/platform-generator";
-import { TilesGenerator } from "./model/generators/tiles-generator";
-import { IconListGenerator } from "./model/generators/icon-list-generator";
-import { sortByOrder } from "./model/generators/override-list";
 import { createActionWithConfigHandler } from "./card/actions";
 import { CoordinatesConverter } from "./model/map_objects/coordinates-converter";
 import { MousePosition } from "./model/map_objects/mouse-position";
@@ -68,6 +61,7 @@ import { HomeAssistantFixed } from "./types/fixes";
 import type { HassEntity } from "home-assistant-js-websocket";
 import { IconsWrapper } from "./components/icons-wrapper";
 import { updateRoomPillPalette } from "./card/room-pill";
+import { mapPressEnded, mapPressMoved, mapPressStarted } from "./card/map-taps";
 import { resolveRoomPillPalette, RoomPillPalette } from "./model/room-pill-palette";
 import {
     advanceCardActiveRunOnUpdate,
@@ -101,6 +95,7 @@ import {
 import { generateConfig, getStubConfig } from "./card/stub-config";
 import {
     executePresetsActivation,
+    generateIconsAndTiles,
     getAllAvailablePresets,
     getAllPresets,
     getNextPresetIndex,
@@ -164,8 +159,6 @@ import {
     drawSelection,
     getSelection,
     placeDefaultRectangle,
-    runImmediately,
-    selectionChanged,
     setCurrentMode,
     updateSelectables,
 } from "./card/selection";
@@ -323,6 +316,8 @@ export class XiaomiVacuumMapCard extends LitElement {
     heldSelection?: SelectionSnapshot;
     modes: MapMode[] = [];
     shouldHandleMouseUp = false;
+    /** The map image URL this update renders, decided in `willUpdate` (`getMapSrc`). */
+    mapSrc = "";
     lastHassUpdate?: Date;
     public isInEditor = false;
     mapViewCardKey?: string;
@@ -650,6 +645,25 @@ export class XiaomiVacuumMapCard extends LitElement {
         return hasConfigOrAnyEntityChanged(this.watchedEntities, changedProps, false, this.hass);
     }
 
+    /**
+     * Settles the state this update renders from, once per update; `render()` only reads it. The
+     * guards match `render()`'s, so nothing runs for a card that shows an error instead of the map.
+     */
+    protected override willUpdate(): void {
+        if (this.oldConfig || this.configErrors.length > 0 || !this.hass || !this.config) return;
+        if (areAllEntitiesDefined(this.watchedEntities, this.hass).length > 0) return;
+        const selected = this.presetIndex === undefined ? undefined : getAllPresets(this)[this.presetIndex];
+        // The selected preset is not available any more (its conditions changed): show the first one that is.
+        if (!selected || !getAllAvailablePresets(this).includes(selected)) {
+            this._firstHass();
+        }
+        const preset = this._getCurrentPreset();
+        if (!preset) return;
+        updateCalibration(this, preset);
+        this.mapSrc = getMapSrc(this, preset);
+        updateRoomPillPalette(this);
+    }
+
     protected override render(): TemplateResult | void {
         if (this.oldConfig) {
             return showOldConfig(this);
@@ -666,21 +680,13 @@ export class XiaomiVacuumMapCard extends LitElement {
             return showInvalidEntities(this, invalidEntities);
         }
 
-        let preset = this._getCurrentPreset();
+        const preset = this._getCurrentPreset();
         const allPresets = getAllPresets(this);
-        let availablePresets = getAllAvailablePresets(this);
-        const availableIndexOf = (index: number | undefined): number =>
-            index === undefined ? -1 : availablePresets.indexOf(allPresets[index]);
-        let availablePresetIndex = availableIndexOf(this.presetIndex);
-        if (availablePresetIndex === -1) {
-            this._firstHass();
-            preset = this._getCurrentPreset();
-            availablePresets = getAllAvailablePresets(this);
-            availablePresetIndex = availableIndexOf(this.presetIndex);
-        }
+        const availablePresets = getAllAvailablePresets(this);
+        const availablePresetIndex =
+            this.presetIndex === undefined ? -1 : availablePresets.indexOf(allPresets[this.presetIndex]);
         // A valid config always has a preset (`setConfig` sets it); this only narrows the type.
         if (!preset) return;
-        updateCalibration(this, preset);
 
         const tiles = preset.tiles?.filter(tile => areConditionsMet(tile, this.internalVariables, hass));
         const icons = IconsWrapper.preprocessIcons(
@@ -690,9 +696,8 @@ export class XiaomiVacuumMapCard extends LitElement {
         );
         const modes = this.modes;
 
-        const mapSrc = getMapSrc(this, preset);
+        const mapSrc = this.mapSrc;
         const validCalibration = !!this.coordinatesConverter && this.coordinatesConverter.calibrated;
-        updateRoomPillPalette(this);
         const mapControls = validCalibration ? createMapControls(this) : [];
         const staleRoomIds = getStaleRoomIds(this, this._getCurrentMode());
         // A ROOM selection that would reach the service call as an empty room list: the selected
@@ -971,33 +976,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         config: CardPresetConfig,
         internalVariables: VariablesStorage,
     ): Promise<[IconActionConfig[], TileConfig[]]> {
-        const vacuumPlatform = PlatformGenerator.getPlatformName(config.vacuum_platform);
-        const language = cardLanguage(this.hass, this.config);
-        const iconsPromise = GeneratorWrapper.generate(
-            this.hass,
-            config.icons,
-            config.entity,
-            vacuumPlatform,
-            internalVariables,
-            language,
-            config.append_icons ?? false,
-            (t: IconActionConfig) => t.icon_id,
-            sortByOrder,
-            IconListGenerator.generate,
-        );
-        const tilesPromise = GeneratorWrapper.generate(
-            this.hass,
-            config.tiles,
-            config.entity,
-            vacuumPlatform,
-            internalVariables,
-            language,
-            config.append_tiles ?? false,
-            (t: TileConfig) => t.tile_id,
-            sortByOrder,
-            TilesGenerator.generate,
-        );
-        return Promise.all([iconsPromise, tilesPromise]);
+        return generateIconsAndTiles(this, config, internalVariables);
     }
 
     readonly _handleVisibilityChange = (): void => {
@@ -1045,52 +1024,15 @@ export class XiaomiVacuumMapCard extends LitElement {
     readonly _toggleLock = (): void => toggleLock(this);
 
     _mouseDown(event: PointerEvent | MouseEvent | TouchEvent): void {
-        if (event instanceof MouseEvent && event.button !== 0) {
-            return;
-        }
-        this.shouldHandleMouseUp = true;
+        mapPressStarted(this, event);
     }
 
     _mouseMove(event: MouseEvent | TouchEvent): void {
-        if ((<Element>event.target).classList.contains("draggable")) {
-            return;
-        }
-        this.selectedManualRectangles.filter(r => r.isSelected()).forEach(r => r.externalDrag(event));
-        this.shouldHandleMouseUp = false;
+        mapPressMoved(this, event);
     }
 
-    async _mouseUp(event: PointerEvent | MouseEvent | TouchEvent): Promise<void> {
-        const currentMode = this._getCurrentMode();
-        // A tap is kept in vacuum coordinates, so it needs the calibration (the map shows a warning without it).
-        const calibrated = !!this.coordinatesConverter?.calibrated;
-        if (
-            !(event instanceof MouseEvent && event.button !== 0) &&
-            this.shouldHandleMouseUp &&
-            currentMode &&
-            calibrated
-        ) {
-            const { x, y } = getMousePosition(event, this._getSvgWrapper(), 1);
-            switch (currentMode.selectionType) {
-                case SelectionType.MANUAL_PATH:
-                    forwardHaptic("selection");
-                    this.selectedManualPath.addPoint(x, y);
-                    selectionChanged(this);
-                    break;
-                case SelectionType.MANUAL_POINT:
-                    forwardHaptic("selection");
-                    this.selectedManualPoint = new ManualPoint(x, y, createContext(this));
-                    selectionChanged(this);
-                    if (this._getCurrentMode()?.runImmediately ?? false) {
-                        await runImmediately(this);
-                    }
-                    break;
-                default:
-                    return;
-            }
-            stopEvent(event);
-            this.requestUpdate();
-        }
-        this.shouldHandleMouseUp = false;
+    _mouseUp(event: PointerEvent | MouseEvent | TouchEvent): Promise<void> {
+        return mapPressEnded(this, event);
     }
 
     readonly _resetMapView = (): void => resetMapView(this);
