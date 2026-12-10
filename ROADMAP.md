@@ -35,13 +35,75 @@ reviewed before release. See [CONTRIBUTING.md](CONTRIBUTING.md) for the local wo
 - **Ecovacs SVG viewbox handling.** Needs an Ecovacs SVG camera fixture.
 - **Delayed start.** An automation or script does this better than the card.
 - **Hand icon and tile actions to Home Assistant.** They run through `custom-card-helpers`'
-  `handleAction` (last released 2021), which knows no `assist` action and ignores an action-level
+  `handleAction`, which (as of 2.2.1) knows no `assist` action and ignores an action-level
   `entity` for `more-info`; the card already patches `perform-action` in. Firing Home Assistant's
   `hass-action` event would support every current and future action type, but the card wraps
   `callService` to show a failed call, so it needs a way to keep that feedback first.
 - **Drop `custom-card-helpers`.** Only its types, `fireEvent`, `forwardHaptic`, `hasAction` and
-  `handleAction` are used; small local helpers would remove a stale dependency whose types lag
+  `handleAction` are used; small local helpers would remove a dependency whose action types lag
   Home Assistant's.
+
+## Fixes and code health
+
+Each needs a test that fails first. Items marked *needs council* touch the API (see AGENTS.md).
+
+- **Stale preset generation** (`src/card/presets.ts` `setPresetIndex`): drop a late icon/tile
+  generation whose preset or generation token is no longer current, keep a mode picked meanwhile,
+  skip the generation while `hass` is missing, and catch the last `.then`.
+- **Manual point and path in vacuum coordinates** (`src/model/map_objects/manual-point.ts`,
+  `manual-path.ts`): convert at the tap, as `ManualRectangle` does, so a resize or a new camera
+  frame does not move the target.
+- **Validate runtime calibration** (`src/card/presets.ts` `getCalibration`/`updateCalibration`):
+  catch the `JSON.parse` of an `unavailable` entity and accept only 3–4 finite, non-degenerate
+  points; otherwise show the invalid-calibration warning. *Needs council* (accepted values).
+- **Exported mode variables** (`src/model/map_mode/map-mode.ts` `toMapModeConfig`): export
+  `variables` as written instead of cutting two characters from each end.
+- **Zoom anchor on a rotated map** (`src/pinch-zoom/pinch-zoom.ts` `scaleTo`, wheel, pinch): take
+  the origin from the content's centre so 90°/270° zoom stays under the pointer.
+- **Action handler options on a reused element** (`src/action-handler-directive.ts` `bind`): read
+  the options at each update, so a conditional icon keeps its own double tap and no tap delay.
+- **Run button double-tap delay** (`src/card/render.ts`, `src/card/run.ts`): bind the debug double
+  tap only with `debug: true` and show its output on the card. *Needs council* (gesture change).
+- **Scope the editor's static-config and service-call requests** (`src/editor.ts`,
+  `src/card/events.ts`, `src/card/run.ts`): reuse the rooms request's entity/request id, and answer
+  a failed generation with an error.
+- **Release a zone dragged off the map** (`src/model/map_objects/manual-rectangle.ts`): end the drag
+  on a `mousemove` with no button pressed (or pointer capture).
+- **Idle state updates** (`src/xiaomi-vacuum-map-card.ts` `hass` setter, `src/card/active-run.ts`,
+  `src/card/live-path.ts`): skip storage reads when the vacuum and position states did not change,
+  and replace the per-update 100 ms view-restore timer with a direct restore.
+- **Keyboard and screen-reader access** (`src/card/render.ts`, `src/components/*`): `role`,
+  `tabindex`, a localized name and Enter/Space on every control; a keyboard path for map
+  selections decided separately.
+- **One language per card** (`src/card/presets.ts`, `src/xiaomi-vacuum-map-card.ts`): pass
+  `config.language ?? hass.locale.language` to the mode and icon/tile generators.
+- **Malformed input reported, not thrown** (`src/components/icons-wrapper.ts`, `src/card/actions.ts`,
+  `src/components/tile.ts`, `src/card/events.ts`, `render()` before `hass`): coerce menu values,
+  report a bad `jsonify` value, return nothing without `hass`. *Needs council* for the `precision`
+  range and the out-of-range `map_mode.set` index.
+- **Crop in the view maths** (`src/card/map-view.ts` `centreConfiguredView`, `setRotation`): add
+  the `map_source.crop` offsets so `map_view`, reset and rotation pivot match the docs.
+- **Mode ids that are not segments** (`src/card/selection.ts`, `src/card/rooms.ts`,
+  `rand256_valetudo_re.json`): let a ROOM mode say its ids are zones or spots, so camera rooms and
+  the stale audit leave them alone. *Needs council*.
+- **Template defects** (`BenjaminPaap_myneato.json` menu `type`, `romedtino_simple-wyze-vac.json`
+  `max_selection`, `Tasshack_dreame-vacuum.json` `cleaning_count` unit) and a test that rejects
+  unknown template keys. *Needs council* (generated defaults).
+- **Room detection cost** (`src/model/room-color-detector.ts`, `src/card/rooms.ts`): keep only the
+  image size instead of the RGBA buffer, then measure on a phone whether the trace needs a worker
+  or chunking.
+- **Any CSS colour in the theme** (`src/model/room-pill-palette.ts` `parseCssColor`): normalise
+  `hsl()`, names and `color-mix()` through the browser before parsing.
+- **Nullable early state** (`src/xiaomi-vacuum-map-card.ts` `!` fields, `_getCurrentPreset`, DOM
+  getters): type them as possibly missing and fix what the compiler lists, one area at a time.
+- **Module split** (`src/xiaomi-vacuum-map-card.ts` tap handling and `render()` side effects,
+  `src/card/selection.ts` room building, `src/model/room-color-detector.ts`, `src/utils.ts`): one
+  module per pull request, state changes moved to `willUpdate`.
+- **Test gaps**: a four-point calibration, a cropped map, zoom on a rotated map, WebKit gestures,
+  keyboard use of a control, a resize between a point tap and Start, and the always-skipped
+  `test/smoke.test.ts`.
+- **Browser suites** (`test/visual/*.spec.ts`, `test/e2e/specs/*.spec.ts`, both Playwright
+  configs): replace `waitForTimeout` with conditions and run every spec in WebKit unless excluded.
 
 ## Postponed, with unblock conditions
 
