@@ -53,8 +53,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   Numeric strings (`x: "25500"`) map one way only (vacuum to map concatenates strings), and an
   `attribute` holding the points as a JSON string is rejected. Decide what to accept and how a
   rejected value shows. *Needs council* (accepted values).
-- **Zoom anchor on a rotated map** (`src/pinch-zoom/pinch-zoom.ts` `scaleTo`, wheel, pinch): take
-  the origin from the content's centre so 90°/270° zoom stays under the pointer.
 - **Run button double-tap delay** (`src/card/render.ts`, `src/card/run.ts`): bind the debug double
   tap only with `debug: true` and show its output on the card. *Needs council* (gesture change).
 - **Idle state updates** (`src/xiaomi-vacuum-map-card.ts` `hass` setter, `src/card/active-run.ts`,
@@ -83,7 +81,7 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Module split** (`src/xiaomi-vacuum-map-card.ts` tap handling and `render()` side effects,
   `src/card/selection.ts` room building, `src/model/room-color-detector.ts`, `src/utils.ts`): one
   module per pull request, state changes moved to `willUpdate`.
-- **Test gaps**: a cropped map, zoom on a rotated map, WebKit gestures,
+- **Test gaps**: a cropped map, WebKit gestures,
   keyboard use of a control, a resize between a point tap and Start, and the always-skipped
   `test/smoke.test.ts`.
 - **Browser suites** (`test/visual/*.spec.ts`, `test/e2e/specs/*.spec.ts`, both Playwright

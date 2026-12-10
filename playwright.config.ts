@@ -85,6 +85,7 @@ export default defineConfig({
                 "control-styling.spec.ts",
                 "runtime-calibration.spec.ts",
                 "theme-colours.spec.ts",
+                "zoom-anchor.spec.ts",
             ],
         },
     ],

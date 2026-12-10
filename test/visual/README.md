@@ -159,6 +159,12 @@ plan, real clicks place a `MANUAL_POINT` and a three-point `MANUAL_PATH`; the ca
 of the map image, and it is painted there (hiding it changes its pixels). At rotation 0 and 90, with
 and without `coordinates_rounding` (with it, the marker sits on the rounded point that is sent).
 
+`zoom-anchor.spec.ts` runs in Chromium and WebKit on the apartment plan, with no baselines. At
+rotation 0, 90, 180, 270 and 30 a probe element laid out inside the map content must stay under the
+pointer through two mouse-wheel steps and under the fingers through a pinch (real touch input in
+Chromium, dispatched pointer events in WebKit), and the zoom buttons must scale it about the middle
+of the map. `setZoom` in the harness sets the transform directly, so it cannot see these paths.
+
 `map-view-robustness.spec.ts` asserts geometry only — no screenshots — so it also runs on a
 developer machine. It reads the map point in the middle of the viewport from the rendered
 transform, and the living room's outline against the room's place in the rendered image:

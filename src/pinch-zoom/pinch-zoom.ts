@@ -324,9 +324,9 @@ export default class PinchZoom extends HTMLElement {
             originX += this.x;
             originY += this.y;
         } else {
-            const currentRect = this._positioningEl.getBoundingClientRect();
-            originX -= currentRect.left;
-            originY -= currentRect.top;
+            const contentOrigin = this._contentOrigin();
+            originX -= contentOrigin.x;
+            originY -= contentOrigin.y;
         }
 
         this._applyChange({
@@ -449,7 +449,7 @@ export default class PinchZoom extends HTMLElement {
         if (!this._positioningEl || this.locked) return;
         event.preventDefault();
 
-        const currentRect = this._positioningEl.getBoundingClientRect();
+        const contentOrigin = this._contentOrigin();
         let { deltaY } = event;
         const { ctrlKey, deltaMode } = event;
 
@@ -465,8 +465,8 @@ export default class PinchZoom extends HTMLElement {
 
         this._applyChange({
             scaleDiff,
-            originX: event.clientX - currentRect.left,
-            originY: event.clientY - currentRect.top,
+            originX: event.clientX - contentOrigin.x,
+            originY: event.clientY - contentOrigin.y,
             allowChangeEvent: true,
         });
     }
@@ -475,15 +475,15 @@ export default class PinchZoom extends HTMLElement {
         if (!this._positioningEl) return;
 
         // Combine next points with previous points
-        const currentRect = this._positioningEl.getBoundingClientRect();
+        const contentOrigin = this._contentOrigin();
 
         // For calculating panning movement
         const prevMidpoint = getMidpoint(previousPointers[0], previousPointers[1]);
         const newMidpoint = getMidpoint(currentPointers[0], currentPointers[1]);
 
         // Midpoint within the element
-        const originX = prevMidpoint.clientX - currentRect.left;
-        const originY = prevMidpoint.clientY - currentRect.top;
+        const originX = prevMidpoint.clientX - contentOrigin.x;
+        const originY = prevMidpoint.clientY - contentOrigin.y;
 
         // Calculate the desired change in scale
         const prevDistance = getDistance(previousPointers[0], previousPointers[1]);
@@ -529,6 +529,25 @@ export default class PinchZoom extends HTMLElement {
         if (!this._rotating) return;
         this._rotating = false;
         this.dispatchEvent(new Event(ROTATE_END_EVENT, { bubbles: true }));
+    }
+
+    /**
+     * Where the content's translation starts, in client pixels: the top-left corner of its scaled,
+     * unrotated box, which is what `_applyChange` measures origins from.
+     *
+     * The content's own transform may rotate it about its middle (the card's `map_rotation`), and
+     * the bounding box of a rotated non-square box does not start there. Its middle does not move
+     * with the rotation, so the corner is taken from the middle and the scaled layout size. With no
+     * rotation (or a half turn) this is the bounding box's corner.
+     */
+    private _contentOrigin(): { x: number; y: number } {
+        const el = this._positioningEl as HTMLElement;
+        const rect = el.getBoundingClientRect();
+        if (!(el instanceof HTMLElement)) return { x: rect.left, y: rect.top };
+        return {
+            x: rect.left + rect.width / 2 - (el.offsetWidth * this.scale) / 2,
+            y: rect.top + rect.height / 2 - (el.offsetHeight * this.scale) / 2,
+        };
     }
 
     /** Transform the view & fire a change event */
