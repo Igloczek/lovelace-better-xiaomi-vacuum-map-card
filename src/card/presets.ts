@@ -1,11 +1,15 @@
 import { forwardHaptic } from "custom-card-helpers";
-import type { ReplacedKey } from "../types/types";
+import type { IconActionConfig, ReplacedKey, TileConfig } from "../types/types";
 import { CalibrationPoint, CardPresetConfig, VariablesStorage } from "../types/types";
 import { EMPTY_MAP_MODE } from "../const";
 import { cardLanguage } from "../localize/localize";
 import { areConditionsMet, getWatchedEntities } from "../utils";
 import { MapMode } from "../model/map_mode/map-mode";
 import { PlatformGenerator } from "../model/generators/platform-generator";
+import { GeneratorWrapper } from "../model/generators/generator-wrapper";
+import { TilesGenerator } from "../model/generators/tiles-generator";
+import { IconListGenerator } from "../model/generators/icon-list-generator";
+import { sortByOrder } from "../model/generators/override-list";
 import { CoordinatesConverter } from "../model/map_objects/coordinates-converter";
 import { ServiceCallSchema } from "../model/map_mode/service-call-schema";
 import { isCameraRoomsKnown } from "../model/source-availability";
@@ -390,4 +394,39 @@ export function setInternalVariable(card: XiaomiVacuumMapCard, variable: string,
     newValues[variable] = value;
     card.internalVariables = newValues;
     card.requestUpdate();
+}
+
+/** Builds the preset's icons and tiles: the platform's generated ones merged with the configured ones. */
+export function generateIconsAndTiles(
+    card: XiaomiVacuumMapCard,
+    config: CardPresetConfig,
+    internalVariables: VariablesStorage,
+): Promise<[IconActionConfig[], TileConfig[]]> {
+    const vacuumPlatform = PlatformGenerator.getPlatformName(config.vacuum_platform);
+    const language = cardLanguage(card.hass, card.config);
+    const iconsPromise = GeneratorWrapper.generate(
+        card.hass,
+        config.icons,
+        config.entity,
+        vacuumPlatform,
+        internalVariables,
+        language,
+        config.append_icons ?? false,
+        (t: IconActionConfig) => t.icon_id,
+        sortByOrder,
+        IconListGenerator.generate,
+    );
+    const tilesPromise = GeneratorWrapper.generate(
+        card.hass,
+        config.tiles,
+        config.entity,
+        vacuumPlatform,
+        internalVariables,
+        language,
+        config.append_tiles ?? false,
+        (t: TileConfig) => t.tile_id,
+        sortByOrder,
+        TilesGenerator.generate,
+    );
+    return Promise.all([iconsPromise, tilesPromise]);
 }
