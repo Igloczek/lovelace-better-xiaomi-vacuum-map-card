@@ -57,8 +57,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   the origin from the content's centre so 90°/270° zoom stays under the pointer.
 - **Run button double-tap delay** (`src/card/render.ts`, `src/card/run.ts`): bind the debug double
   tap only with `debug: true` and show its output on the card. *Needs council* (gesture change).
-- **Release a zone dragged off the map** (`src/model/map_objects/manual-rectangle.ts`): end the drag
-  on a `mousemove` with no button pressed (or pointer capture).
 - **Idle state updates** (`src/xiaomi-vacuum-map-card.ts` `hass` setter, `src/card/active-run.ts`,
   `src/card/live-path.ts`): skip storage reads when the vacuum and position states did not change,
   and replace the per-update 100 ms view-restore timer with a direct restore.
