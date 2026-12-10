@@ -37,13 +37,14 @@ async function mountSettledCard(options: { inEditorPreview?: boolean } = {}): Pr
 }
 
 /**
- * `updated` calls `_updateElements`, which queues a 100 ms map-view restore. Calling it directly
+ * `updated` calls `_updateElements`, which restores the map view at once and, while the view cannot
+ * be restored yet (happy-dom has no layout box), queues one 100 ms retry. Calling it directly
  * queues that same work without rendering again, so the assertion is about the delayed callback
- * and not about anything a fresh render would start.
+ * and not about anything a fresh render would start; the spy starts after the immediate attempt.
  */
 function queueDelayedRestore(delayed: CardWithDelayedWork): { restoreMapView: ReturnType<typeof vi.spyOn> } {
-    const restoreMapView = vi.spyOn(delayed, "_restoreMapView");
     delayed._updateElements();
+    const restoreMapView = vi.spyOn(delayed, "_restoreMapView");
     return { restoreMapView };
 }
 

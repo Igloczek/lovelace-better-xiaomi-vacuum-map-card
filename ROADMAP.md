@@ -55,9 +55,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   rejected value shows. *Needs council* (accepted values).
 - **Run button double-tap delay** (`src/card/render.ts`, `src/card/run.ts`): bind the debug double
   tap only with `debug: true` and show its output on the card. *Needs council* (gesture change).
-- **Idle state updates** (`src/xiaomi-vacuum-map-card.ts` `hass` setter, `src/card/active-run.ts`,
-  `src/card/live-path.ts`): skip storage reads when the vacuum and position states did not change,
-  and replace the per-update 100 ms view-restore timer with a direct restore.
 - **Keyboard and screen-reader access** (`src/card/render.ts`, `src/components/*`): `role`,
   `tabindex`, a localized name and Enter/Space on every control; a keyboard path for map
   selections decided separately.
