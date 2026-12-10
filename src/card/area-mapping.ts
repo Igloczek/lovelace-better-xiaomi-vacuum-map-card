@@ -16,6 +16,7 @@ import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { callsCleanArea, getAreas, modeTargetsAreas } from "./rooms";
 import type { HomeAssistantFixed } from "../types/fixes";
 import { rebuildSelection, getUsableSelectedRooms } from "./selection";
+import { signedPolygonArea } from "../model/geometry";
 
 /**
  * The vacuum's area mapping as the card last read it from Home Assistant's entity registry
@@ -270,7 +271,9 @@ export function buildAreaRooms(card: XiaomiVacuumMapCard, mode: MapMode): AreaRo
         if (parts.length === 0) return { config: own ?? { id: areaId }, segments: [] };
 
         const main = parts.reduce((largest, part) =>
-            polygonArea(part.room.outline) > polygonArea(largest.room.outline) ? part : largest,
+            Math.abs(signedPolygonArea(part.room.outline)) > Math.abs(signedPolygonArea(largest.room.outline))
+                ? part
+                : largest,
         );
         const [x, y] = roomCentre(card, main.room, main.region?.center);
         const name = (areas?.[areaId] as { name?: string } | undefined)?.name;
@@ -312,15 +315,6 @@ function roomCentre(
     const average = (axis: 0 | 1): number =>
         room.outline.reduce((sum, point) => sum + point[axis], 0) / room.outline.length;
     return [room.x ?? detected?.[0] ?? average(0), room.y ?? detected?.[1] ?? average(1)];
-}
-
-function polygonArea(outline: ReadonlyArray<readonly [number, number]>): number {
-    let area = 0;
-    outline.forEach((point, index) => {
-        const next = outline[(index + 1) % outline.length];
-        area += point[0] * next[1] - next[0] * point[1];
-    });
-    return Math.abs(area / 2);
 }
 
 /**

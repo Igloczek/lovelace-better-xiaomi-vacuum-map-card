@@ -277,7 +277,7 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
             card,
             {
                 place: PRESET_PLACE,
-                title: card._localize(["feedback.activation_failed", "{0}", name] as [string, string, string]),
+                title: card._localize(["feedback.activation_failed", "{0}", name]),
             },
             failure,
         );

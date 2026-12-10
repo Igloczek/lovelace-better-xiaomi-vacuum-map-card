@@ -45,7 +45,7 @@ function actionFailureReport(
         place,
         name,
         title: name
-            ? node._localize(["feedback.action_failed", "{0}", name] as [string, string, string])
+            ? node._localize(["feedback.action_failed", "{0}", name])
             : node._localize("feedback.action_failed_unnamed"),
     };
 }

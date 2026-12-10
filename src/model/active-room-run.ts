@@ -1,4 +1,5 @@
 import { ACTIVE_ROOM_RUN_STORE_KEY } from "../const";
+import { hashString } from "./map-view-store";
 
 /**
  * The room run the card started last, so the cleaning order stays on the map while the vacuum
@@ -172,10 +173,7 @@ export function expectedVacuumState(
 
 /** A short stable key for the ROOM mode a run belongs to, from what decides the meaning of its ids. */
 export function roomRunModeKey(parts: unknown): string {
-    const text = JSON.stringify(parts) ?? "";
-    let hash = 5381;
-    for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
-    return (hash >>> 0).toString(36);
+    return hashString(JSON.stringify(parts) ?? "");
 }
 
 /**

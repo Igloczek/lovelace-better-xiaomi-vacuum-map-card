@@ -187,10 +187,6 @@ export function getRoomsConfig(card: XiaomiVacuumMapCard, requestId?: string): R
     return undefined;
 }
 
-export function adjustRoomId(roomId: string | number, config: MapMode): string | number {
-    return config.toServiceRoomId(roomId);
-}
-
 /** How long a complete room detection is reused for newer snapshots of the same room geometry. */
 const ROOM_DETECTION_REUSE_MS = 10 * 60 * 1000;
 

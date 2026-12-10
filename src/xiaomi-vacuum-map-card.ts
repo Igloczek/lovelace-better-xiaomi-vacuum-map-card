@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
     createMapRefreshFeedback,
     mapRefreshButtonChanged,
@@ -7,7 +6,7 @@ import {
     renderMapRefreshButton,
 } from "./card/map-refresh-button";
 import { CSSResultGroup, html, LitElement, nothing, PropertyValues, TemplateResult } from "lit";
-import { customElement, property, query, queryAll, state } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import { forwardHaptic, LovelaceCardEditor } from "custom-card-helpers";
 import "./editor";
 import type { SelectionSnapshot } from "./model/selection-rebuild";
@@ -59,8 +58,9 @@ import { MapMode } from "./model/map_mode/map-mode";
 import { SelectionType } from "./model/map_mode/selection-type";
 import { GeneratorWrapper } from "./model/generators/generator-wrapper";
 import { PlatformGenerator } from "./model/generators/platform-generator";
-import { sortTiles, TilesGenerator } from "./model/generators/tiles-generator";
-import { IconListGenerator, sortIcons } from "./model/generators/icon-list-generator";
+import { TilesGenerator } from "./model/generators/tiles-generator";
+import { IconListGenerator } from "./model/generators/icon-list-generator";
+import { sortByOrder } from "./model/generators/override-list";
 import { createActionWithConfigHandler } from "./card/actions";
 import { CoordinatesConverter } from "./model/map_objects/coordinates-converter";
 import { MousePosition } from "./model/map_objects/mouse-position";
@@ -87,7 +87,7 @@ import {
     handleRotateGesture,
     handleRotateGestureEnd,
     isRotationGestureEnabled,
-    renderMapImage,
+    applyLoadedMapImage,
     resetMapView,
     restoreMapView,
     rotateMap,
@@ -122,7 +122,6 @@ import {
     showGenerationFailedWarning,
 } from "./card/render";
 import {
-    detectRoomColors,
     getStaleRoomIds,
     staleWarningNamesAreas,
     getUnsendableRoomIds,
@@ -216,8 +215,6 @@ export class XiaomiVacuumMapCard extends LitElement {
     @state() configErrors: string[] = [];
     @state() connected = false;
     @state() public internalVariables = {};
-    @query(".modes-dropdown-menu") _modesDropdownMenu?: HTMLElement;
-    @queryAll(".icon-dropdown-menu") _iconDropdownMenus?: NodeListOf<HTMLElement>;
     currentPreset!: CardPresetConfig;
     watchedEntities: string[] = [];
     /** A map refresh press waiting for its map (`map_source.refresh_button`). */
@@ -226,7 +223,7 @@ export class XiaomiVacuumMapCard extends LitElement {
     mapRefreshResult?: MapRefreshResult;
     /** The refresh control's result on screen and its way back to rest. */
     readonly mapRefreshFeedback = createMapRefreshFeedback(this);
-    /** The entity the drawn map refresh control presses or sets up; its state changes render. */
+    /** The entity the drawn map refresh control presses; its state changes render. */
     mapRefreshButtonEntity?: string;
     selectedManualRectangles: ManualRectangle[] = [];
     /** A fresh zone selection still waits for its default zone (see `placeDefaultRectangle`). */
@@ -579,7 +576,7 @@ export class XiaomiVacuumMapCard extends LitElement {
 
     /**
      * Replays the load work that arrived while the card was detached. The image element is
-     * `display: none`; the visible map is the canvas `_renderMapImage` draws, so dropping the load
+     * `display: none`; the visible map is the canvas `renderMapImage` draws, so dropping the load
      * would leave a static-image map at the canvas default size and blank. A static `image` source
      * keeps its src, so no second `load` follows the re-attach to do this work.
      *
@@ -596,9 +593,7 @@ export class XiaomiVacuumMapCard extends LitElement {
             return;
         }
         this.mapImageLoadedWhileDetached = false;
-        renderMapImage(this, this._getCurrentPreset()?.map_source.transparent_background ?? false);
-        calculateBasicScale(this);
-        detectRoomColors(this);
+        applyLoadedMapImage(this);
         this._restoreMapView();
     }
 
@@ -696,9 +691,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                             return;
                         }
                         this.mapImageLoadedWhileDetached = false;
-                        renderMapImage(this, preset.map_source.transparent_background ?? false);
-                        calculateBasicScale(this);
-                        detectRoomColors(this);
+                        applyLoadedMapImage(this, preset);
                         this._restoreMapView();
                         placeDefaultRectangle(this);
                     }}"
@@ -881,15 +874,12 @@ export class XiaomiVacuumMapCard extends LitElement {
         `;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     protected override updated(changedProperties: PropertyValues): void {
         if (changedProperties.has("config")) {
             this._scheduleDelayedCallback(() => {
                 const mapImage = this._getMapImage();
                 if (!mapImage?.complete || !mapImage.naturalWidth) return;
-                renderMapImage(this, this._getCurrentPreset()?.map_source.transparent_background ?? false);
-                calculateBasicScale(this);
-                detectRoomColors(this);
+                applyLoadedMapImage(this);
                 this.requestUpdate();
             }, 0);
         }
@@ -946,7 +936,7 @@ export class XiaomiVacuumMapCard extends LitElement {
             this.config.language,
             config.append_icons ?? false,
             (t: IconActionConfig) => t.icon_id,
-            sortIcons,
+            sortByOrder,
             IconListGenerator.generate,
         );
         const tilesPromise = GeneratorWrapper.generate(
@@ -958,7 +948,7 @@ export class XiaomiVacuumMapCard extends LitElement {
             this.config.language,
             config.append_tiles ?? false,
             (t: TileConfig) => t.tile_id,
-            sortTiles,
+            sortByOrder,
             TilesGenerator.generate,
         );
         return Promise.all([iconsPromise, tilesPromise]);
@@ -1001,10 +991,6 @@ export class XiaomiVacuumMapCard extends LitElement {
     readonly _lovelaceDomEventListener = (e: Event): void => void this._handleLovelaceDomEvent(e);
 
     _updateElements(somethingChanged = false): void {
-        const s = this._modesDropdownMenu?.shadowRoot?.querySelector(".dropdown-content") as HTMLElement;
-        if (s) {
-            s.style.borderRadius = this._getCssProperty("--map-card-internal-big-radius");
-        }
         this._scheduleDelayedCallback(() => {
             calculateBasicScale(this);
             this._restoreMapView();
@@ -1023,7 +1009,6 @@ export class XiaomiVacuumMapCard extends LitElement {
     }
 
     _mouseMove(event: MouseEvent | TouchEvent): void {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
         if ((<Element>event.target).classList.contains("draggable")) {
             return;
         }

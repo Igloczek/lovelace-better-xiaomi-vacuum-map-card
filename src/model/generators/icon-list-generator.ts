@@ -14,43 +14,7 @@ import { localize } from "../../localize/localize";
 import { HomeAssistantFixed } from "../../types/fixes";
 import { getAllEntitiesFromTheSameDevice } from "../../utils";
 import { PlatformGenerator } from "./platform-generator";
-
-class IconsGeneratorContext {
-    private readonly _icons: IconActionConfig[];
-    private readonly _userDefinedIcons: IconActionConfig[];
-
-    constructor(userDefinedIcons: IconActionConfig[]) {
-        this._userDefinedIcons = userDefinedIcons;
-        this._icons = [];
-    }
-
-    public addIcons(icons: IconActionConfig[]): void {
-        icons.forEach(t => this.addIcon(t));
-    }
-
-    public addIcon(icon: IconActionConfig): void {
-        if (icon.icon_id && this._icons.map(i => i.icon_id).includes(icon.icon_id)) {
-            return;
-        }
-        if (icon.icon_id && this._userDefinedIcons.some(i => i.icon_id === icon.icon_id)) {
-            this._userDefinedIcons
-                .filter(i => i.icon_id === icon.icon_id)
-                .forEach(i => {
-                    if (i.replace_config) {
-                        this._icons.push({ ...icon, ...i });
-                    } else {
-                        this._icons.push(i);
-                    }
-                });
-            return;
-        }
-        this._icons.push(icon);
-    }
-
-    public get icons(): IconActionConfig[] {
-        return this._icons;
-    }
-}
+import { OverrideList } from "./override-list";
 
 export class IconListGenerator {
     private static _ICON_MAPPING = {
@@ -74,10 +38,10 @@ export class IconListGenerator {
         _variables: VariablesStorage,
     ): Promise<IconActionConfig[]> {
         if (!hass) return [];
-        const context = new IconsGeneratorContext(iconsToOverride);
-        context.addIcons(IconListGenerator.getCommonIcons(hass, vacuumEntity, language));
-        context.addIcons(await IconListGenerator.getIconsFromEntities(hass, vacuumEntity, platform));
-        return context.icons;
+        const context = new OverrideList<IconActionConfig>(iconsToOverride, i => i.icon_id);
+        context.addAll(IconListGenerator.getCommonIcons(hass, vacuumEntity, language));
+        context.addAll(await IconListGenerator.getIconsFromEntities(hass, vacuumEntity, platform));
+        return context.items;
     }
 
     private static getCommonIcons(
@@ -367,11 +331,4 @@ export class IconListGenerator {
     private static isFeatureSupported(state: HassEntity, features: number) {
         return state && state.attributes && ((state.attributes["supported_features"] ?? 0) & features) === features;
     }
-}
-
-export function sortIcons(i1: IconActionConfig, i2: IconActionConfig): number {
-    if (i1.order === undefined && i2.order === undefined) return 0;
-    if (i1.order === undefined) return 1;
-    if (i2.order === undefined) return -1;
-    return i1.order - i2.order;
 }

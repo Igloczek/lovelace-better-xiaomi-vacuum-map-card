@@ -1,6 +1,7 @@
 import { MapExtractorRoom, PointType } from "../types/types";
 import { CoordinatesConverter } from "./map_objects/coordinates-converter";
 import { CameraRoom, readCameraRooms } from "./camera-rooms";
+import { polygonContains, signedPolygonArea } from "./geometry";
 
 interface PixelBounds {
     readonly left: number;
@@ -712,8 +713,8 @@ export class RoomColorDetector {
         let union = 0;
         for (let y = top; y < bottom; y++) {
             for (let x = left; x < right; x++) {
-                const inFirst = this._contains(hulls[0], x + 0.5, y + 0.5);
-                const inSecond = this._contains(hulls[1], x + 0.5, y + 0.5);
+                const inFirst = polygonContains(hulls[0], x + 0.5, y + 0.5);
+                const inSecond = polygonContains(hulls[1], x + 0.5, y + 0.5);
                 if (inFirst || inSecond) union++;
                 if (inFirst && inSecond) intersection++;
             }
@@ -1576,21 +1577,11 @@ export class RoomColorDetector {
             const { bounds, polygon } = entry;
             for (let y = bounds.top; y <= bounds.bottom; y++) {
                 for (let x = bounds.left; x <= bounds.right; x++) {
-                    if (this._contains(polygon, x + 0.5, y + 0.5)) reserved[y * width + x] = 1;
+                    if (polygonContains(polygon, x + 0.5, y + 0.5)) reserved[y * width + x] = 1;
                 }
             }
         });
         return reserved;
-    }
-
-    private static _contains(polygon: PointType[], x: number, y: number): boolean {
-        let inside = false;
-        for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index++) {
-            const [xi, yi] = polygon[index];
-            const [xj, yj] = polygon[previous];
-            if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-        }
-        return inside;
     }
 
     /**
@@ -2390,7 +2381,7 @@ export class RoomColorDetector {
                 current = nextEdges[0];
             }
             if (!closed || loop.length < 4) continue;
-            const area = Math.abs(this._polygonArea(loop));
+            const area = Math.abs(signedPolygonArea(loop));
             if (area > largestArea) {
                 largestArea = area;
                 largestLoop = loop;
@@ -2398,15 +2389,6 @@ export class RoomColorDetector {
         }
 
         return this._simplifyClosed(largestLoop, 2.5).map(point => [point[0] + offsetX, point[1] + offsetY]);
-    }
-
-    private static _polygonArea(points: PointType[]): number {
-        let area = 0;
-        points.forEach((point, index) => {
-            const next = points[(index + 1) % points.length];
-            area += point[0] * next[1] - next[0] * point[1];
-        });
-        return area / 2;
     }
 
     private static _simplifyClosed(points: PointType[], tolerance: number): PointType[] {

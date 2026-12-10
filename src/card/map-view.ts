@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { forwardHaptic } from "custom-card-helpers";
 import type { XiaomiVacuumMapCardConfig } from "../types/types";
 import { CalibrationPoint, CardPresetConfig } from "../types/types";
@@ -21,6 +20,7 @@ import { RotateEventDetail } from "../pinch-zoom/pinch-zoom";
 import { calculateRealScale } from "../model/map-scale";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { getAllPresets } from "./presets";
+import { detectRoomColors } from "./rooms";
 
 export function toggleLock(card: XiaomiVacuumMapCard): void {
     card.mapLocked = !card.mapLocked;
@@ -161,6 +161,20 @@ export function centreConfiguredView(card: XiaomiVacuumMapCard, view: MapView): 
         x: bounds.width / 2 - (view.scale * content.offsetWidth) / 2 + view.x,
         y: bounds.height / 2 - (view.scale * content.offsetHeight) / 2 + view.y,
     };
+}
+
+/**
+ * What a loaded map image needs before it is shown: the canvas drawn, the base scale, the room
+ * detection. The image's `load`, its replay after a re-attach and a config change all run it; each
+ * adds its own last step.
+ */
+export function applyLoadedMapImage(
+    card: XiaomiVacuumMapCard,
+    preset: CardPresetConfig | undefined = card._getCurrentPreset(),
+): void {
+    renderMapImage(card, preset?.map_source.transparent_background ?? false);
+    calculateBasicScale(card);
+    detectRoomColors(card);
 }
 
 export function renderMapImage(card: XiaomiVacuumMapCard, transparentBackground: boolean): void {

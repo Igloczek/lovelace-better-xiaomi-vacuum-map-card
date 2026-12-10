@@ -6,9 +6,9 @@ import {
     LovelaceCardEditor,
 } from "custom-card-helpers";
 import { ACTION_HANDLER_CUSTOM_ELEMENT_NAME, CARD_CUSTOM_ELEMENT_NAME, EDITOR_CUSTOM_ELEMENT_NAME } from "../const";
-import { XiaomiVacuumMapCardActionHandler } from "../action-handler-directive";
-import { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
-import { Tile } from "../components/tile";
+import type { XiaomiVacuumMapCardActionHandler } from "../action-handler-directive";
+import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
+import type { Tile } from "../components/tile";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -155,9 +155,8 @@ export interface MapSourceConfig {
     readonly room_outlines?: RoomOutlinesMode;
     /**
      * The map refresh control on the map. `true` (default) shows it when the camera is a map
-     * extractor's with a "Force map update" button on its device (or, for an admin, a set-up control
-     * while that button is disabled); `false` never shows it; `{entity}` shows it and presses that
-     * `button` or `input_button` entity.
+     * extractor's with a "Force map update" button on its device and that button has a state;
+     * `false` never shows it; `{entity}` shows it and presses that `button` or `input_button` entity.
      */
     readonly refresh_button?: boolean | MapRefreshButtonConfig;
 }

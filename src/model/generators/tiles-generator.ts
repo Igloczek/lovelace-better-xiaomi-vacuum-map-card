@@ -13,6 +13,7 @@ import { localize } from "../../localize/localize";
 import { computeEntityName } from "../../entity-name";
 import { getAllEntitiesFromTheSameDevice, getFilledTemplate } from "../../utils";
 import { PlatformGenerator } from "./platform-generator";
+import { OverrideList } from "./override-list";
 import { TemplatableItemValue } from "../map_mode/templatable-value";
 import { HomeAssistantFixed } from "../../types/fixes";
 import { computeAttributeNameDisplay } from "../../localize/hass/compute_attribute_display";
@@ -56,43 +57,6 @@ export function resolveTileMultiplier(tileTemplate: TileTemplate, sourceUnit: st
     return tileTemplate.multiplier ? tileTemplate.multiplier : undefined;
 }
 
-class TilesGeneratorContext {
-    private readonly _tiles: TileConfig[];
-    private readonly _userDefinedTiles: TileConfig[];
-
-    constructor(userDefinedTiles: TileConfig[]) {
-        this._userDefinedTiles = userDefinedTiles;
-        this._tiles = [];
-    }
-
-    public addTiles(tiles: TileConfig[]): void {
-        tiles.forEach(t => this.addTile(t));
-    }
-
-    public addTile(tile: TileConfig): void {
-        if (tile.tile_id && this._tiles.map(t => t.tile_id).includes(tile.tile_id)) {
-            return;
-        }
-        if (tile.tile_id && this._userDefinedTiles.some(t => t.tile_id === tile.tile_id)) {
-            this._userDefinedTiles
-                .filter(t => t.tile_id === tile.tile_id)
-                .forEach(t => {
-                    if (t.replace_config) {
-                        this._tiles.push({ ...tile, ...t });
-                    } else {
-                        this._tiles.push(t);
-                    }
-                });
-            return;
-        }
-        this._tiles.push(tile);
-    }
-
-    public get tiles(): TileConfig[] {
-        return this._tiles;
-    }
-}
-
 export class TilesGenerator {
     public static async generate(
         hass: HomeAssistantFixed,
@@ -108,13 +72,11 @@ export class TilesGenerator {
         if (!state) {
             return tiles;
         }
-        const context = new TilesGeneratorContext(tilesToOverride);
-        context.addTiles(TilesGenerator.getCommonTiles(state, vacuumEntity, language));
-        context.addTiles(await TilesGenerator.getTilesFromEntities(hass, vacuumEntity, platform, language, variables));
-        context.addTiles(
-            TilesGenerator.getTilesFromAttributes(hass, state, vacuumEntity, platform, language, variables),
-        );
-        return context.tiles;
+        const context = new OverrideList<TileConfig>(tilesToOverride, i => i.tile_id);
+        context.addAll(TilesGenerator.getCommonTiles(state, vacuumEntity, language));
+        context.addAll(await TilesGenerator.getTilesFromEntities(hass, vacuumEntity, platform, language, variables));
+        context.addAll(TilesGenerator.getTilesFromAttributes(hass, state, vacuumEntity, platform, language, variables));
+        return context.items;
     }
 
     private static getCommonTiles(state: HassEntity, vacuumEntity: string, language: Language): TileConfig[] {
@@ -357,11 +319,4 @@ export class TilesGenerator {
         defaultVariables[TemplatableItemValue.ATTRIBUTE] = attribute ?? "";
         return defaultVariables;
     }
-}
-
-export function sortTiles(t1: TileConfig, t2: TileConfig): number {
-    if (t1.order === undefined && t2.order === undefined) return 0;
-    if (t1.order === undefined) return 1;
-    if (t2.order === undefined) return -1;
-    return t1.order - t2.order;
 }

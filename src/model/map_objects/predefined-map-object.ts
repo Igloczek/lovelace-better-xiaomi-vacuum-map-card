@@ -59,8 +59,4 @@ export abstract class PredefinedMapObject extends MapObject {
     public selectionSize(): number {
         return 1;
     }
-
-    public isDynamic(): boolean {
-        return this._common_config.state_entity !== undefined;
-    }
 }

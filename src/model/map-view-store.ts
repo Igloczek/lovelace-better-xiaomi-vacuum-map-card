@@ -28,6 +28,7 @@ interface StoredMapView {
 
 type MapViewStorage = Record<string, StoredMapView>;
 
+/** A short stable djb2 hash, for storage keys. */
 export function hashString(value: string): string {
     let hash = 5381;
     for (let i = 0; i < value.length; i++) {

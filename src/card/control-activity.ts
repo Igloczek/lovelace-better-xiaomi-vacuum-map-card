@@ -251,9 +251,7 @@ function holdOver(card: XiaomiVacuumMapCard, activity: Activity): void {
         showActionFeedback(
             card,
             activity.place,
-            neutralMessage(
-                card._localize(["feedback.still_reports", "{0}", result.current] as [string, string, string]),
-            ),
+            neutralMessage(card._localize(["feedback.still_reports", "{0}", result.current])),
         );
     }
     publish(card);
@@ -266,9 +264,7 @@ function neutralMessage(title: string): FeedbackMessage {
 /** "Start: done", or "Done" for a control without a name. */
 function named(card: XiaomiVacuumMapCard, name: string | undefined, what: string | undefined): string {
     if (!what) return "";
-    return name
-        ? card._localize([`feedback.${what}_named`, "{0}", name] as [string, string, string])
-        : card._localize(`feedback.${what}`);
+    return name ? card._localize([`feedback.${what}_named`, "{0}", name]) : card._localize(`feedback.${what}`);
 }
 
 /**
@@ -364,7 +360,7 @@ export function unavailableTitle(card: XiaomiVacuumMapCard, entityId: string): s
     }
     // Named as the card's tiles name an entity (Home Assistant's own entity name where it has one).
     const name = computeEntityName(card.hass, state) || entityId;
-    return card._localize(["feedback.unavailable_unchanged", "{0}", name] as [string, string, string]);
+    return card._localize(["feedback.unavailable_unchanged", "{0}", name]);
 }
 
 /**

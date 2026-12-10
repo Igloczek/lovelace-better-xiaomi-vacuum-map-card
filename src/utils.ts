@@ -277,10 +277,6 @@ function getScratchPoint(): SVGPoint {
 // and device entity set. Re-exported here so existing `./utils` imports keep working.
 export { getAllEntitiesFromTheSameDevice } from "./entity-registry";
 
-export async function delay(ms: number): Promise<void> {
-    await new Promise<void>(resolve => setTimeout(() => resolve(), ms));
-}
-
 /**
  * Copies text for the editor's copy buttons and resolves to whether the browser took it, so the
  * editor never says "Copied!" for a copy that did not happen. The textarea and `execCommand` copy

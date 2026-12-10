@@ -242,13 +242,7 @@ export class PlatformGenerator {
     }
 
     private static getPlatformTemplate(platform: string): PlatformTemplate {
-        return (
-            this.TEMPLATES.get(platform) ??
-            this.TEMPLATES.get(this.XIAOMI_MIIO_PLATFORM) ??
-            ({
-                templates: [],
-                default_templates: {},
-            } as unknown as PlatformTemplate)
-        );
+        // The bundled Xiaomi Miio template is always there.
+        return this.TEMPLATES.get(platform) ?? (this.TEMPLATES.get(this.XIAOMI_MIIO_PLATFORM) as PlatformTemplate);
     }
 }
