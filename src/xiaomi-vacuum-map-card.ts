@@ -4,6 +4,7 @@ import {
     MapRefreshBusy,
     MapRefreshResult,
     renderMapRefreshButton,
+    updateMapRefreshButton,
 } from "./card/map-refresh-button";
 import { CSSResultGroup, html, LitElement, nothing, PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -651,6 +652,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         if (!preset) return;
         updateCalibration(this, preset);
         this.mapSrc = getMapSrc(this, preset);
+        updateMapRefreshButton(this);
         updateRoomPillPalette(this);
     }
 

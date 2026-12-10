@@ -480,6 +480,22 @@ function followCamera(card: XiaomiVacuumMapCard): void {
     card.mapRefreshFeedback.update(message);
 }
 
+/**
+ * Settles the control for this update, before it renders (the card's `willUpdate`, after the map
+ * refresh decision): finds the button, ends a press whose outcome is known (`isMapRefreshBusy`),
+ * and lets a shown result follow a camera that brought a new map. `renderMapRefreshButton` only
+ * draws what this left.
+ */
+export function updateMapRefreshButton(card: XiaomiVacuumMapCard): void {
+    card.mapRefreshButtonEntity = mapRefreshButtonEntity(card);
+    if (!resolveMapRefreshButton(card, card.mapRefreshButtonEntity)) {
+        card.mapRefreshBusy = undefined;
+        card.mapRefreshFeedback.reset();
+        return;
+    }
+    if (!isMapRefreshBusy(card)) followCamera(card);
+}
+
 /** A tap or key press: refreshes at rest; on a result, opens its reason or dismisses it. */
 function activate(card: XiaomiVacuumMapCard): void {
     if (card.mapRefreshFeedback.activate()) return;
@@ -498,19 +514,13 @@ function activate(card: XiaomiVacuumMapCard): void {
  * (`control-feedback.ts`).
  */
 export function renderMapRefreshButton(card: XiaomiVacuumMapCard): TemplateResult | typeof nothing {
-    card.mapRefreshButtonEntity = mapRefreshButtonEntity(card);
     const button = resolveMapRefreshButton(card, card.mapRefreshButtonEntity);
     const feedback = card.mapRefreshFeedback;
-    if (!button) {
-        card.mapRefreshBusy = undefined;
-        feedback.reset();
-        return nothing;
-    }
+    if (!button) return nothing;
     // A failed update makes the button unavailable together with the camera (both are entities of
     // the extractor's coordinator): the press that is running, and how it ended, still show. Only
     // the control at rest is greyed, as it cannot be pressed until the extractor is back.
-    const busy = isMapRefreshBusy(card);
-    if (!busy) followCamera(card);
+    const busy = card.mapRefreshBusy !== undefined;
     const message: FeedbackMessage | undefined = busy
         ? { tone: "busy", icon: "mdi:loading", title: card._localize("map_refresh.refreshing") }
         : feedback.message;

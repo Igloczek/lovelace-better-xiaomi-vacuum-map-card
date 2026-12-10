@@ -71,9 +71,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Template defects** (`BenjaminPaap_myneato.json` menu `type`, `romedtino_simple-wyze-vac.json`
   `max_selection`, `Tasshack_dreame-vacuum.json` `cleaning_count` unit) and a test that rejects
   unknown template keys. *Needs council* (generated defaults).
-- **Module split** (`src/xiaomi-vacuum-map-card.ts` tap handling and `render()` side effects,
-  `src/card/selection.ts` room building, `src/model/room-color-detector.ts`, `src/utils.ts`): one
-  module per pull request, state changes moved to `willUpdate`.
 
 ## Postponed, with unblock conditions
 
