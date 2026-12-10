@@ -490,7 +490,8 @@ colour and from a light or dark dashboard. The same colours apply to every label
 
 Whatever these are set to, the card keeps the text readable: when a name or a badge glyph would
 contrast less than 4.5:1 with what is behind it (WCAG AA), it is drawn in black or white instead,
-whichever reads better. The pill is always drawn opaque; a colour's transparency is ignored.
+whichever reads better. The pill is always drawn opaque; a colour's transparency is ignored. Any CSS
+colour works, in the theme or in these variables: hex, `rgb()`, `hsl()`, a named colour, `color-mix()` and so on.
 
 After **Start** the rooms stay highlighted exactly as they were selected, with their pills. The
 selection stays on the map until Home Assistant answers the call; once the call is accepted the

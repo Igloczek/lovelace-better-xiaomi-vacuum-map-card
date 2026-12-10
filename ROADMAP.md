@@ -80,8 +80,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Room detection cost** (`src/model/room-color-detector.ts`, `src/card/rooms.ts`): keep only the
   image size instead of the RGBA buffer, then measure on a phone whether the trace needs a worker
   or chunking.
-- **Any CSS colour in the theme** (`src/model/room-pill-palette.ts` `parseCssColor`): normalise
-  `hsl()`, names and `color-mix()` through the browser before parsing.
 - **Nullable early state** (`src/xiaomi-vacuum-map-card.ts` `!` fields, `_getCurrentPreset`, DOM
   getters): type them as possibly missing and fix what the compiler lists, one area at a time.
 - **Module split** (`src/xiaomi-vacuum-map-card.ts` tap handling and `render()` side effects,

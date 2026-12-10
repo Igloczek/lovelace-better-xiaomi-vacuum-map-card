@@ -84,6 +84,7 @@ export default defineConfig({
                 "card-feedback.spec.ts",
                 "control-styling.spec.ts",
                 "runtime-calibration.spec.ts",
+                "theme-colours.spec.ts",
             ],
         },
     ],

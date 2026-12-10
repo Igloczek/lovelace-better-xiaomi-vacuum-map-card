@@ -38,7 +38,9 @@ describe("parseCssColor", () => {
         expect(parseCssColor("black")).toEqual([0, 0, 0]);
     });
 
-    it("returns undefined for what it cannot read", () => {
+    it("returns undefined for what it cannot read without a browser", () => {
+        // happy-dom has no canvas; in a browser `hsl()` and `transparent` are resolved by it
+        // (test/css-colour-browser.test.ts).
         for (const value of ["", "var(--x)", "hsl(1, 2%, 3%)", "#12", "transparent", "not-a-colour"]) {
             expect(parseCssColor(value), value).toBeUndefined();
         }
