@@ -52,6 +52,7 @@ import { areAllEntitiesDefined, isOldConfig, validateConfig } from "./config-val
 import { normalizeConfig } from "./config-normalization";
 import { MapMode } from "./model/map_mode/map-mode";
 import { createActionWithConfigHandler } from "./card/actions";
+import type { CalibrationProblem } from "./model/map_objects/calibration";
 import { CoordinatesConverter } from "./model/map_objects/coordinates-converter";
 import { MousePosition } from "./model/map_objects/mouse-position";
 import { HomeAssistantFixed } from "./types/fixes";
@@ -298,6 +299,8 @@ export class XiaomiVacuumMapCard extends LitElement {
     unavailableRooms: Room[] = [];
     selectablePredefinedPoints: PredefinedPoint[] = [];
     coordinatesConverter?: CoordinatesConverter;
+    /** Why the current preset has no calibration, shown under the invalid-calibration warning. */
+    calibrationProblem?: CalibrationProblem;
     entitiesToManuallyUpdate: string[] = [];
     /** The live camera room ids the current ROOM objects were built from (see `updateSelectables`). */
     builtRoomIdsKey?: string;

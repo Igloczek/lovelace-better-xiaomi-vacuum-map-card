@@ -9,6 +9,7 @@ import { RepeatsType } from "../model/map_mode/repeats-type";
 import { feedbackAt, RUN_PLACE } from "./action-feedback";
 import { busyGlyph, ControlFeedback } from "./control-feedback";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
+import type { CalibrationProblem } from "../model/map_objects/calibration";
 import { addRectangle } from "./zones";
 import { handleRunAction } from "./run";
 import { selectionChanged } from "./selection";
@@ -189,8 +190,41 @@ export function showInvalidEntities(card: XiaomiVacuumMapCard, entities: string[
     `;
 }
 
+/**
+ * The card has no usable calibration. The second line says why (`calibrationProblem`): a source with
+ * no value yet calls for waiting, a broken one for fixing it. It wraps like the stale-room warning,
+ * so a long entity id stays readable at phone width.
+ */
 export function showInvalidCalibrationWarning(card: XiaomiVacuumMapCard): TemplateResult {
-    return html` <hui-warning>${card._localize("validation.invalid_calibration")}</hui-warning> `;
+    const reason = card.calibrationProblem ? describeCalibrationProblem(card, card.calibrationProblem) : undefined;
+    return html`
+        <hui-warning class="calibration-warning">
+            <span class="calibration-warning-text">${card._localize("validation.invalid_calibration")}</span>
+            ${reason ? html`<span class="calibration-warning-text calibration-warning-reason">${reason}</span>` : null}
+        </hui-warning>
+    `;
+}
+
+function describeCalibrationProblem(card: XiaomiVacuumMapCard, problem: CalibrationProblem): string {
+    const text = (key: string, first: string | number = "", second: string | number = ""): string =>
+        card._localize([`validation.calibration.${key}`, "{0}", `${first}`]).replace("{1}", `${second}`);
+    switch (problem.reason) {
+        case "no_value":
+            if (problem.missing) return text("not_found", problem.entity);
+            if (problem.state) return text("no_state", problem.entity, problem.state);
+            return text("no_attribute", problem.entity, problem.attribute ?? "");
+        case "not_json":
+            return text("not_json", problem.source);
+        case "not_list":
+            return text("not_list", problem.source);
+        case "count":
+            return text("count", problem.count);
+        case "point":
+            return problem.missing
+                ? text("point_missing", problem.index, problem.field)
+                : text("point_not_number", problem.index, problem.field);
+    }
+    return problem.side ? text(`collinear_${problem.side}`) : text("degenerate");
 }
 
 /**

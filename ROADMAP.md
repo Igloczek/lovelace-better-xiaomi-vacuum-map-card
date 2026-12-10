@@ -47,12 +47,6 @@ reviewed before release. See [CONTRIBUTING.md](CONTRIBUTING.md) for the local wo
 
 Each needs a test that fails first. Items marked *needs council* touch the API (see AGENTS.md).
 
-- **Which runtime calibrations to accept** (`src/card/presets.ts` `updateCalibration`): a value
-  that throws already shows the invalid-calibration warning. Still accepted with a broken mapping:
-  `[]`, two or five points (identity or garbage), three collinear points or a flat quad (`NaN`).
-  Numeric strings (`x: "25500"`) map one way only (vacuum to map concatenates strings), and an
-  `attribute` holding the points as a JSON string is rejected. Decide what to accept and how a
-  rejected value shows. *Needs council* (accepted values).
 - **Run button double-tap delay** (`src/card/render.ts`, `src/card/run.ts`): bind the debug double
   tap only with `debug: true` and show its output on the card. *Needs council* (gesture change).
 - **Keyboard path for map selections** (`src/model/map_objects/*`, `src/card/selection.ts`): rooms,

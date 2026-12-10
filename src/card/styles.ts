@@ -680,6 +680,17 @@ export const cardStyles = css`
         }
 
         /*
+         * The invalid-calibration warning's second line names the source and what is wrong with
+         * it; an entity id has no spaces, so it may break anywhere rather than widen the card.
+         */
+        .calibration-warning .calibration-warning-text {
+            display: block;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            white-space: normal;
+        }
+
+        /*
          * The clamped controls column needs its own tweaks: it wraps its action buttons, and a long
          * mode name must ellipsize instead of widening (and clipping) the column.
          *
