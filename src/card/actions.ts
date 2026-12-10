@@ -142,8 +142,9 @@ export function handleActionWithConfig(
  */
 function menuReported(node: XiaomiVacuumMapCard, key: string): { reported: boolean; current?: string } {
     const preset = node._getCurrentPreset();
-    if (!preset) return { reported: false };
-    const icons = IconsWrapper.preprocessIcons(preset.icons, node.internalVariables, getIconHass(node, preset));
+    const hass = node.hass;
+    if (!preset || !hass) return { reported: false };
+    const icons = IconsWrapper.preprocessIcons(preset.icons, node.internalVariables, getIconHass(node, preset, hass));
     for (const icon of icons) {
         if (!Array.isArray(icon) || !icon.some(entry => feedbackKey(entry) === key)) continue;
         const chosen = icon.find(entry => feedbackKey(entry) === key);

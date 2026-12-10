@@ -1,5 +1,6 @@
 import { ActionHandlerEvent, forwardHaptic } from "custom-card-helpers";
 import { ActionHandlerFunction, CardPresetConfig, VariablesStorage } from "../types/types";
+import type { HomeAssistantFixed } from "../types/fixes";
 import type { MapMode } from "../model/map_mode/map-mode";
 import { EVENT_SERVICE_CALL, EVENT_SERVICE_CALL_GET } from "../const";
 import { dispatchEditorEvent, isRequestFor, readEditorEvent } from "./editor-protocol";
@@ -100,13 +101,15 @@ export async function handleServiceCallGet(card: XiaomiVacuumMapCard, e?: Event)
         return;
     }
     const { selection, variables } = card._getSelection(currentMode);
-    if (selection.length === 0 || !currentMode || !currentPreset) {
+    // Modes are built from a preset once hass is there; without them there is nothing selected.
+    const hass = card.hass;
+    if (selection.length === 0 || !currentMode || !currentPreset || !hass) {
         answer({ error: card._localize("feedback.select_first") });
         return;
     }
     let serviceCalls: ServiceCall[];
     try {
-        serviceCalls = await currentMode.getServiceCalls(card.hass, currentPreset.entity, selection, card.repeats, {
+        serviceCalls = await currentMode.getServiceCalls(hass, currentPreset.entity, selection, card.repeats, {
             ...card.internalVariables,
             ...variables,
         });
@@ -132,8 +135,10 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         return;
     }
     const { selection, variables } = card._getSelection(currentMode);
-    // Modes come from the preset, so a mode without one cannot happen; the check narrows both.
-    const nothingSelected = selection.length === 0 || !currentMode || !currentPreset;
+    // Modes are built from a preset once hass is there, so a mode without either cannot happen;
+    // the check narrows them.
+    const hass = card.hass;
+    const nothingSelected = selection.length === 0 || !currentMode || !currentPreset || !hass;
     if (nothingSelected) {
         // Said after the reset below, which gives a zone mode its default zone back: the hint is
         // about the selection the user now sees.
@@ -153,7 +158,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         }
         let sent = false;
         try {
-            sent = await sendSelection(card, currentPreset, currentMode, selection, variables, showOnly);
+            sent = await sendSelection(card, hass, currentPreset, currentMode, selection, variables, showOnly);
         } finally {
             if (!showOnly) card.serviceCallInFlight = false;
         }
@@ -187,6 +192,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
  */
 async function sendSelection(
     card: XiaomiVacuumMapCard,
+    hass: HomeAssistantFixed,
     preset: CardPresetConfig,
     currentMode: MapMode,
     selection: unknown[],
@@ -209,7 +215,7 @@ async function sendSelection(
             : [];
     let serviceCalls: ServiceCall[];
     try {
-        serviceCalls = await currentMode.getServiceCalls(card.hass, entity, selection, card.repeats, {
+        serviceCalls = await currentMode.getServiceCalls(hass, entity, selection, card.repeats, {
             ...card.internalVariables,
             ...variables,
         });
@@ -289,7 +295,9 @@ export async function callServiceForReason(
     target?: Record<string, unknown>,
 ): Promise<string | undefined> {
     try {
-        await (card.hass.callService as CallServiceWithNotify)(domain, service, serviceData, target, false);
+        const callService = card.hass?.callService as CallServiceWithNotify | undefined;
+        if (!callService) throw new Error("Home Assistant is not connected");
+        await callService(domain, service, serviceData, target, false);
         return undefined;
     } catch (e) {
         console.error(`Service call ${domain}.${service} failed`, serviceData, e);

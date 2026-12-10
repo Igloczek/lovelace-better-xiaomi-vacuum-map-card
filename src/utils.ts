@@ -126,7 +126,7 @@ export function getWatchedEntities(config: XiaomiVacuumMapCardConfig): string[] 
 export function isConditionMet(
     condition: ConditionConfig,
     internalVariables: VariablesStorage,
-    hass: HomeAssistantFixed,
+    hass: HomeAssistantFixed | undefined,
 ): boolean {
     // No source, or a source without a value: undefined, which no `value` (not even `false` or `0`)
     // and no numeric comparison matches.
@@ -134,9 +134,9 @@ export function isConditionMet(
     if (condition.internal_variable && condition.internal_variable in internalVariables) {
         currentValue = internalVariables[condition.internal_variable];
     } else if (condition.entity) {
-        // A removed or not-yet-loaded entity has no state: its value is unknown, so a `value`
-        // condition is not met and a `value_not` condition is.
-        const entity = hass.states[condition.entity];
+        // A removed or not-yet-loaded entity (or no hass yet) has no state: its value is unknown, so
+        // a `value` condition is not met and a `value_not` condition is.
+        const entity = hass?.states[condition.entity];
         currentValue = condition.attribute ? entity?.attributes?.[condition.attribute] : entity?.state;
     }
     const { value, value_not, above, below } = condition;
@@ -169,7 +169,7 @@ function numericValue(value: unknown): number | undefined {
 export function areConditionsMet(
     config: ConditionalObjectConfig,
     internalVariables: VariablesStorage,
-    hass: HomeAssistantFixed,
+    hass: HomeAssistantFixed | undefined,
 ): boolean {
     return (config.conditions ?? []).every(condition => isConditionMet(condition, internalVariables, hass));
 }
@@ -446,8 +446,8 @@ export function getFilledTemplate(
     return target;
 }
 
-export function getDynamicPredefinedSelectionItems(hass: HomeAssistantFixed, source: string[]): unknown[] {
-    const entity = hass.states[source[0]];
+export function getDynamicPredefinedSelectionItems(hass: HomeAssistantFixed | undefined, source: string[]): unknown[] {
+    const entity = hass?.states[source[0]];
     if (!entity) {
         return [];
     }

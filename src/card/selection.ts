@@ -60,7 +60,7 @@ export function createContext(card: XiaomiVacuumMapCard): Context {
         () => runImmediately(card),
         string => card._localize(string),
         // A missing entity reads as unavailable instead of throwing: its toggle is refused.
-        entity => card._hass.states[entity]?.state ?? "unavailable",
+        entity => card._hass?.states[entity]?.state ?? "unavailable",
         entity => toggleStateEntity(card, entity),
         () => getActiveRoomOrder(card),
         () => isActiveRoomRunShownLocked(card),

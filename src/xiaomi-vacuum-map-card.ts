@@ -360,7 +360,7 @@ export class XiaomiVacuumMapCard extends LitElement {
     mapResizeObserver?: ResizeObserver;
     observedMapCanvas?: HTMLCanvasElement;
 
-    @property({ attribute: false }) public _hass!: HomeAssistantFixed;
+    @property({ attribute: false }) public _hass?: HomeAssistantFixed;
 
     /**
      * Set by Home Assistant's `hui-card` wrapper (`layout = "grid"` in a sections view). Reflected
@@ -369,7 +369,7 @@ export class XiaomiVacuumMapCard extends LitElement {
      */
     @property({ reflect: true }) public layout?: string;
 
-    public get hass(): HomeAssistantFixed {
+    public get hass(): HomeAssistantFixed | undefined {
         return this._hass;
     }
 
@@ -657,7 +657,10 @@ export class XiaomiVacuumMapCard extends LitElement {
         if (this.configErrors.length > 0) {
             return showConfigErrors(this, this.configErrors);
         }
-        const invalidEntities = areAllEntitiesDefined(this.watchedEntities, this.hass);
+        // Home Assistant can attach the card before its first hass; the map renders once it arrives.
+        const hass = this.hass;
+        if (!hass) return;
+        const invalidEntities = areAllEntitiesDefined(this.watchedEntities, hass);
         if (invalidEntities.length > 0) {
             return showInvalidEntities(this, invalidEntities);
         }
@@ -676,8 +679,12 @@ export class XiaomiVacuumMapCard extends LitElement {
         if (!preset) return;
         updateCalibration(this, preset);
 
-        const tiles = preset.tiles?.filter(tile => areConditionsMet(tile, this.internalVariables, this.hass));
-        const icons = IconsWrapper.preprocessIcons(preset.icons, this.internalVariables, getIconHass(this, preset));
+        const tiles = preset.tiles?.filter(tile => areConditionsMet(tile, this.internalVariables, hass));
+        const icons = IconsWrapper.preprocessIcons(
+            preset.icons,
+            this.internalVariables,
+            getIconHass(this, preset, hass),
+        );
         const modes = this.modes;
 
         const mapSrc = getMapSrc(this, preset);

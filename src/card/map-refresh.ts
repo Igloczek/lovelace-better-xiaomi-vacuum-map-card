@@ -10,7 +10,8 @@ import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 
 export function getMapSrc(card: XiaomiVacuumMapCard, config: CardPresetConfig): string {
     if (config.map_source.camera) {
-        if (isHassFresh(card)) {
+        const hass = card.hass;
+        if (hass && isHassFresh(card)) {
             // A detached card can still render (a hass update during a Lovelace re-layout).
             // Detached is not disconnected from Home Assistant: keep the snapshot already on
             // screen, without a new decision, so nothing is requested and the placeholder's load
@@ -23,7 +24,7 @@ export function getMapSrc(card: XiaomiVacuumMapCard, config: CardPresetConfig): 
                   ? frozen
                   : undefined;
             if (state) {
-                return `${card.hass.hassUrl(state.entityPicture)}&v=${state.version}`;
+                return `${hass.hassUrl(state.entityPicture)}&v=${state.version}`;
             }
         }
         return DISCONNECTED_IMAGE;
@@ -52,7 +53,7 @@ export function isHassFresh(card: XiaomiVacuumMapCard): boolean {
  * or an icon update recomputes the same URL and Lit leaves the image alone.
  */
 export function decideCardMapRefresh(card: XiaomiVacuumMapCard, camera: string): MapRefreshState {
-    const entity = card.hass.states[camera];
+    const entity = card.hass?.states[camera];
     const now = Date.now();
     const hidden = document.hidden === true;
     const decision = decideMapRefresh({

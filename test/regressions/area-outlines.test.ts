@@ -293,7 +293,7 @@ describe("areas drawn from Home Assistant's area mapping (#120)", () => {
 
         const call = subscribeEvents.mock.calls.find(args => (args as unknown[])[1] === "entity_registry_updated");
         expect(call, "the card subscribes to registry updates").toBeDefined();
-        const entities = card.element.hass.entities;
+        const entities = card.element.hass?.entities;
         card.hass.setWSHandler("config/entity_registry/get", () =>
             vacuumEntry("roborock", { flur: ["1_2"], esszimmer: ["1_1"], arbeitszimmer: ["1_0"] }),
         );
@@ -307,7 +307,7 @@ describe("areas drawn from Home Assistant's area mapping (#120)", () => {
             data: { action: "update", entity_id: VACUUM, changes: { options: {} } },
         });
         await settle(card.element);
-        expect(card.element.hass.entities).toBe(entities);
+        expect(card.element.hass?.entities).toBe(entities);
         expect(polygons(card, "flur")).toEqual([BOX["2"]]);
 
         await card.cleanup();

@@ -3,7 +3,7 @@ import { HomeAssistantFixed } from "../../types/fixes";
 
 export class GeneratorWrapper {
     public static generate<T extends TileConfig | IconActionConfig>(
-        hass: HomeAssistantFixed,
+        hass: HomeAssistantFixed | undefined,
         itemsConfigs: T[] | undefined,
         vacuumEntity: string,
         vacuumPlatform: string,
@@ -13,7 +13,7 @@ export class GeneratorWrapper {
         idExtractor: (_: T) => string | undefined,
         sortFunction: (_1: T, _2: T) => number,
         generateFunction: (
-            hass: HomeAssistantFixed,
+            hass: HomeAssistantFixed | undefined,
             vacuumEntity: string,
             platform: string,
             language: Language,

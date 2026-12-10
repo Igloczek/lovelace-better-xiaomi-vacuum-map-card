@@ -136,7 +136,8 @@ export function getUnsendableRoomIds(card: XiaomiVacuumMapCard, mode: MapMode | 
 
 export function getRoomsConfig(card: XiaomiVacuumMapCard, requestId?: string): RoomConfigEventData | undefined {
     const config = card._getCurrentPreset();
-    if (!config) return undefined;
+    // Home Assistant may attach the card (and the editor ask it) before its first hass.
+    if (!config || !card.hass) return undefined;
     const rawRooms = card.hass.states[config.map_source?.camera ?? ""]?.attributes["rooms"];
     const roomsConfig = new Array<RoomConfig>();
     if (rawRooms) {
@@ -201,7 +202,7 @@ const INCOMPLETE_ROOM_DETECTION_REUSE_MS = 60 * 1000;
 export function detectRoomColors(card: XiaomiVacuumMapCard): void {
     const preset = card._getCurrentPreset();
     const camera = preset?.map_source?.camera;
-    const entity = camera ? card.hass.states[camera] : undefined;
+    const entity = camera ? card.hass?.states[camera] : undefined;
     const rooms = getLiveRooms(card);
     const image = card._getMapCanvas();
     if (!camera || !entity || !rooms || !image?.width || !image.height) {
