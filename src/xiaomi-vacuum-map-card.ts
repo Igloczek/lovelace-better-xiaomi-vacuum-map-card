@@ -11,7 +11,13 @@ import { customElement, property, query, queryAll, state } from "lit/decorators.
 import { forwardHaptic, LovelaceCardEditor } from "custom-card-helpers";
 import "./editor";
 import type { SelectionSnapshot } from "./model/selection-rebuild";
-import type { ActionableObjectConfig, IconActionConfig, TileConfig, XiaomiVacuumMapCardConfig } from "./types/types";
+import type {
+    ActionableObjectConfig,
+    ActionHandlerFunction,
+    IconActionConfig,
+    TileConfig,
+    XiaomiVacuumMapCardConfig,
+} from "./types/types";
 import { CardGridOptions, CardLayout, CardPresetConfig, TranslatableString, VariablesStorage } from "./types/types";
 import {
     CARD_CUSTOM_ELEMENT_NAME,
@@ -188,9 +194,7 @@ windowWithCards.customCards.push({
         }
         const config = XiaomiVacuumMapCard.generateConfig(hass, entityId);
         if (config === undefined) return null;
-        return {
-            config: XiaomiVacuumMapCard.generateConfig(hass, entityId),
-        };
+        return { config };
     },
 });
 
@@ -238,6 +242,17 @@ export class XiaomiVacuumMapCard extends LitElement {
      * room outlines, icons or the colour-map hit test see it.
      */
     readonly mapTapGuard = createTapGuard();
+    // Callbacks handed to child elements, created once so a render of the card does not re-render
+    // every control only because it got a new function.
+    private readonly _selectMode = (selected: number): void => setCurrentMode(this, selected);
+    private readonly _onControlAction = (c: ActionableObjectConfig, action?: string): ActionHandlerFunction =>
+        createActionWithConfigHandler(this, c, action);
+    private readonly _openPreviousPreset = (): void => openPreviousPreset(this);
+    private readonly _openNextPreset = (): void => openNextPreset(this);
+    private readonly _activatePreset = (): void => {
+        // A tap on a name that says why its activation failed opens the reason.
+        if (!activateFeedbackAt(this, PRESET_PLACE)) executePresetsActivation(this);
+    };
     /** The room run started from this card, shown on the map until the vacuum finishes it. */
     activeRoomRun?: ActiveRoomRun;
     /** The path the vacuum drove on its current or last run (`live_path`), in vacuum coordinates. */
@@ -787,7 +802,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                                         <better-xvmc-dropdown-menu
                                             .values=${modes}
                                             .currentIndex=${this.selectedMode}
-                                            .setValue=${(selected: number) => setCurrentMode(this, selected)}
+                                            .setValue=${this._selectMode}
                                             .renderNameCollapsed=${true}>
                                         </better-xvmc-dropdown-menu>
                                         `,
@@ -806,7 +821,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                         .activities=${this.activityStates}
                         .icons=${icons}
                         .isInEditor=${this.isInEditor}
-                        .onAction=${(c: ActionableObjectConfig, action?: string) => createActionWithConfigHandler(this, c, action)}>
+                        .onAction=${this._onControlAction}>
                     </better-xvmc-icons-wrapper>
                     ${renderInlineFeedback(this, icons?.flat())}
                     <better-xvmc-tiles-wrapper
@@ -816,7 +831,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                         .hass=${this.hass}
                         .tiles=${tiles}
                         .isInEditor=${this.isInEditor}
-                        .onAction=${(c: ActionableObjectConfig, action?: string) => createActionWithConfigHandler(this, c, action)}
+                        .onAction=${this._onControlAction}
                         .internalVariables=${this.internalVariables}>
                     </better-xvmc-tiles-wrapper>
                     ${renderInlineFeedback(this, tiles)}
@@ -853,15 +868,12 @@ export class XiaomiVacuumMapCard extends LitElement {
                     .activity=${activityAt(this, PRESET_PLACE)}
                     .availablePresets=${availablePresets}
                     .availablePresetIndex=${availablePresetIndex}
-                    .openPreviousPreset=${(): void => openPreviousPreset(this)}
+                    .openPreviousPreset=${this._openPreviousPreset}
                     .previousPresetIndex=${getPreviousPresetIndex(this)}
                     .presetActivable=${preset.activate !== undefined}
                     .presetName=${preset.preset_name}
-                    .executePresetsActivation=${(): void => {
-                        // A tap on a name that says why its activation failed opens the reason.
-                        if (!activateFeedbackAt(this, PRESET_PLACE)) executePresetsActivation(this);
-                    }}
-                    .openNextPreset=${(): void => openNextPreset(this)}
+                    .executePresetsActivation=${this._activatePreset}
+                    .openNextPreset=${this._openNextPreset}
                     .nextPresetIndex=${getNextPresetIndex(this)}>
                 </better-xvmc-preset-selector>
                 ${content} ${renderFloatingFeedback(this)} ${renderActionFeedbackStatus(this)}

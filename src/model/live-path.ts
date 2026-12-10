@@ -137,9 +137,16 @@ function isTrack(value: unknown): value is LivePathTrack {
 
 /** The stored track for a vacuum and position source, kept per browser so a reload keeps the path. */
 export function loadLivePath(key: string): LivePathTrack | undefined {
-    const track = read()[key];
-    return isTrack(track) ? track : undefined;
+    const track: unknown = read()[key];
+    if (!track || typeof track !== "object") return undefined;
+    // The parsed storage is kept while its string is unchanged, and it is read on every state
+    // update, so each stored track (up to 2,000 points) is validated once.
+    let valid = checkedTracks.get(track);
+    if (valid === undefined) checkedTracks.set(track, (valid = isTrack(track)));
+    return valid ? (track as LivePathTrack) : undefined;
 }
+
+const checkedTracks = new WeakMap<object, boolean>();
 
 /** Stores or, with `undefined`, removes a track. Storage failures only lose the path across a reload. */
 export function saveLivePath(key: string, track: LivePathTrack | undefined): void {

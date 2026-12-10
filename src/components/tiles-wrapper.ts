@@ -42,20 +42,21 @@ export class TilesWrapper extends RootlessLitElement {
         }
         return html`
                 <div class="tiles-wrapper">
-                    ${this.tiles?.map(
-                        tile => html`
+                    ${this.tiles?.map(tile => {
+                        const key = feedbackKey(tile);
+                        return html`
                         <better-xvmc-tile
                             .hass=${this.hass}
                             .config=${tile}
                             .isInEditor=${this.isInEditor}
                             .onAction=${this.onAction}
                             .internalVariables=${this.internalVariables}
-                            .failed=${this.failedKey !== undefined && feedbackKey(tile) === this.failedKey}
-                            .anchored=${this.anchorKey !== undefined && feedbackKey(tile) === this.anchorKey}
-                            .activity=${this.activities?.[feedbackKey(tile)]}
+                            .failed=${this.failedKey !== undefined && key === this.failedKey}
+                            .anchored=${this.anchorKey !== undefined && key === this.anchorKey}
+                            .activity=${this.activities?.[key]}
                         ></better-xvmc-tile>
-                    `,
-                    )}
+                    `;
+                    })}
         `;
     }
 

@@ -561,10 +561,10 @@ function dropKeptUnavailableRooms(card: XiaomiVacuumMapCard): void {
 export function selectionChanged(card: XiaomiVacuumMapCard): void {
     dropKeptUnavailableRooms(card);
     selectionChangedFeedback(card);
-    const currentMode = card._getCurrentMode();
-    const { selection } = card._getSelection(currentMode);
 
+    // Only the editor shows the selection; the card computes it when a run starts.
     if (card.isInEditor) {
+        const { selection } = card._getSelection(card._getCurrentMode());
         const event = new Event(EVENT_SELECTION_CHANGED);
         (event as any).selection = selection ?? "[]";
         window.dispatchEvent(event);

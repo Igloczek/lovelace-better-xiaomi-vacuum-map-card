@@ -95,7 +95,19 @@ export function createMapControls(card: XiaomiVacuumMapCard): TemplateResult[] {
     return controls;
 }
 
+/** The errors each card last showed and how; `setConfig` replaces the list when it validates again. */
+const shownConfigErrors = new WeakMap<XiaomiVacuumMapCard, { errors: string[]; result: TemplateResult }>();
+
+/** The error card for the config's errors, logged and built once per validated config, not per render. */
 export function showConfigErrors(card: XiaomiVacuumMapCard, errors: string[]): TemplateResult {
+    const shown = shownConfigErrors.get(card);
+    if (shown?.errors === errors) return shown.result;
+    const result = buildConfigErrors(card, errors);
+    shownConfigErrors.set(card, { errors, result });
+    return result;
+}
+
+function buildConfigErrors(card: XiaomiVacuumMapCard, errors: string[]): TemplateResult {
     errors.forEach(e => console.error(e));
     const errorCard = document.createElement("hui-error-card");
     try {

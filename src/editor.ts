@@ -103,6 +103,8 @@ export class XiaomiVacuumMapCardEditor extends LitElement implements Omit<Lovela
     @property({ attribute: false }) public hass?: HomeAssistantFixed;
     @state() private _config?: XiaomiVacuumMapCardConfig;
     @state() private _helpers?: any;
+    /** The helper set whose `importMoreInfoControl` already ran. */
+    private _formElementsImportedBy?: unknown;
     @state() private _lastSelection?: any;
     private _initialized = false;
     private _pendingRoomConfigRequestId?: string;
@@ -232,7 +234,11 @@ export class XiaomiVacuumMapCardEditor extends LitElement implements Omit<Lovela
             return html``;
         }
 
-        this._helpers.importMoreInfoControl?.("climate");
+        // Preloads Home Assistant's form elements; once is enough, not on every state update.
+        if (this._helpers !== this._formElementsImportedBy) {
+            this._formElementsImportedBy = this._helpers;
+            this._helpers.importMoreInfoControl?.("climate");
+        }
 
         const entityIds = Object.keys(this.hass.states);
         const cameras = entityIds.filter(e => ["camera", "image"].includes(e.substr(0, e.indexOf("."))));

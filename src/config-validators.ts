@@ -640,6 +640,5 @@ export function isOldConfig(config: XiaomiVacuumMapCardConfig): boolean {
 }
 
 export function areAllEntitiesDefined(usedEntities: string[], hass: HomeAssistantFixed): string[] {
-    const availableEntities = Object.keys(hass.states);
-    return usedEntities.filter(e => !availableEntities.includes(e));
+    return usedEntities.filter(e => !Object.prototype.hasOwnProperty.call(hass.states, e));
 }
