@@ -172,7 +172,7 @@ When the user later points you at the issue ("the maintainer asked something"), 
 its comments, collect again if needed, show the drafted comment or updated report and wait for a
 yes, then post it. If the workflow commented that the report is incomplete, fix the fields it lists,
 show the updated report for confirmation, and edit the issue body with
-`gh issue edit <number> --body-file issue.md`.
+`gh issue edit <number> --repo Igloczek/lovelace-better-xiaomi-vacuum-map-card --body-file issue.md`.
 
 ## Browser snapshot
 

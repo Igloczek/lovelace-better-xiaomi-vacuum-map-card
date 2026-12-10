@@ -7,7 +7,11 @@ Its procedure applies; this file adds what is specific to Better Xiaomi Vacuum M
 - **Docs:** `README.md`, `docs/configuration.md`, `docs/platforms.md` and `docs/templates/`,
   `docs/report-a-problem.md`; released changes in `CHANGELOG.md`, fork-only behaviour in `FORK.md`.
 - **Roadmap:** `ROADMAP.md`
-- **Releases:** `gh release list` (a version a user names may not exist).
+- **Releases:** `gh release list -R Igloczek/lovelace-better-xiaomi-vacuum-map-card` (a version a user
+  names may not exist).
+- **Upstream is read-only:** never push, open pull requests or issues, comment, or trigger workflows on
+  `PiotrMachowski/lovelace-xiaomi-vacuum-map-card`. A bare `gh` here can resolve to that parent, so
+  every `gh pr|run|issue|release` command passes `-R Igloczek/lovelace-better-xiaomi-vacuum-map-card`.
 
 ## Reproducing
 

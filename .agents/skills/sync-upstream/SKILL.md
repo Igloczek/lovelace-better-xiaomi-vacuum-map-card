@@ -163,7 +163,16 @@ In the same pull request as the sync:
 
 ## 6. Open the pull request
 
-Open the sync branch against `master`, never against `upstream`. Include:
+Open the sync branch against `master`, never against `upstream`. Upstream is read-only and not
+maintained: never push, open pull requests or issues, comment, or trigger workflows there. A bare
+`gh` in this fork can resolve to the upstream parent, so pass the repository explicitly to every
+`gh pr|run|issue|release` command:
+
+```sh
+gh pr create -R Igloczek/lovelace-better-xiaomi-vacuum-map-card --base master --head "$(git branch --show-current)"
+```
+
+Include:
 
 - the imported upstream range and merge commit;
 - affected fork areas and the proof for each;
