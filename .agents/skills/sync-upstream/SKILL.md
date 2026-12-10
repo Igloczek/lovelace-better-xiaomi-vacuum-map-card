@@ -107,7 +107,7 @@ Shared files are the normal case, not the exception. Reapply fork changes to:
   guards, default view, layout and disconnect cleanup all live there.
 - `src/editor.ts` — room-config scoping and idempotency, `ha-input` fallback, editor teardown.
 - `src/model/` — `map-view-store.ts`, `map-refresh-policy.ts`, `room-config.ts`,
-  `room-color-detector.ts`, `map-scale.ts`, room map objects.
+  `room-color-detector.ts` with its stages in `room-detection/`, `map-scale.ts`, room map objects.
 - `src/entity-registry.ts`, `src/config-validators.ts`, `src/components/tile.ts`,
   `src/model/generators/`, platform templates.
 - `.github/workflows/`, `package.json`, `hacs.json`, `README.md`, `docs/`, `FORK.md`.
