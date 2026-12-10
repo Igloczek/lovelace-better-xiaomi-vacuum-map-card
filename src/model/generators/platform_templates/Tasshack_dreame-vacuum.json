@@ -96,7 +96,6 @@
                 "coordinates_rounding": true,
                 "coordinates_to_meters_divider": 1000,
                 "repeats_type": "NONE",
-                "max_repeats": 0,
                 "max_selections": 1,
                 "service_call_schema": {
                     "service": "dreame_vacuum.vacuum_goto",
@@ -114,7 +113,6 @@
                 "coordinates_rounding": true,
                 "coordinates_to_meters_divider": 1000,
                 "repeats_type": "NONE",
-                "max_repeats": 0,
                 "max_selections": 1,
                 "service_call_schema": {
                     "service": "dreame_vacuum.vacuum_goto",
@@ -132,7 +130,6 @@
                 "coordinates_rounding": true,
                 "coordinates_to_meters_divider": 1000,
                 "repeats_type": "NONE",
-                "max_repeats": 0,
                 "max_selections": 20,
                 "service_call_schema": {
                     "service": "dreame_vacuum.vacuum_follow_path",
@@ -176,8 +173,7 @@
                 "tile_id": "cleaning_count",
                 "attribute": "cleaning_count",
                 "label": "tile.cleaning_count.label",
-                "icon": "mdi:counter",
-                "unit": "x"
+                "icon": "mdi:counter"
             },
             {
                 "tile_id": "total_cleaned_area",

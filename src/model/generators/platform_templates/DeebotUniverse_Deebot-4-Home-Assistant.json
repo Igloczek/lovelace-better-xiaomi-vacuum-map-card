@@ -112,7 +112,7 @@
             {
                 "tile_id": "water_amount",
                 "unique_id_regex": "_water_amount",
-                "label": "tile.water_amount.label",
+                "label": "tile.water_volume.label",
                 "icon": "mdi:water"
             },
             {

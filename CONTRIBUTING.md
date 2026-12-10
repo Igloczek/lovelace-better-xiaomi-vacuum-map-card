@@ -25,6 +25,10 @@ To add a new platform follow these steps:
    the card picks it from the running Home Assistant version. Check the payloads with
    `test/contract/service-contracts.ts`.
 1. Import your file in [`src/model/generators/platform-generator.ts`](/src/model/generators/platform-generator.ts)
+1. Run `npx vitest run test/regressions/platform-template-schema.test.ts`. It checks every template
+   file: unknown or misspelt keys (with a suggestion), values of the wrong type, units and labels
+   that are not in `en.json`, `single`/`menu` icons without `unique_id_regex`, icons without
+   `icon_id`, and that the file is registered. Each problem names the file and the path to fix.
 1. Add a new entry in [supported platforms list](/docs/platforms.md#supported-vacuum-platforms)
 1. Create a pull request
 

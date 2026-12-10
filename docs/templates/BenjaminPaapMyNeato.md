@@ -4,6 +4,28 @@
 
 This platform can be used to control vacuums connected to Home Assistant using MyNeato integration created by [@BenjaminPaap](https://github.com/BenjaminPaap).
 
+## Cleaning mode menu
+
+The card adds a menu with the integration's cleaning modes: Eco (the default), Turbo and Max. The
+chosen mode is the `mode` internal variable, which the `vacuum_clean_segment` template sends as the
+`mode` of `myneato.custom_cleaning`, so it only matters once that mode is configured.
+
+To hide the menu, remove its three entries and keep the other generated icons:
+
+```yaml
+append_icons: true
+icons:
+  - icon_id: mode_selector_eco
+    replace_config: true
+    remove: true
+  - icon_id: mode_selector_turbo
+    replace_config: true
+    remove: true
+  - icon_id: mode_selector_max
+    replace_config: true
+    remove: true
+```
+
 ## Available templates
 
 * ### Room cleaning (`vacuum_clean_segment`)

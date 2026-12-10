@@ -7,7 +7,6 @@
                 "icon": "mdi:floor-plan",
                 "selection_type": "ROOM",
                 "repeats_type": "NONE",
-                "max_selection": "20",
                 "service_call_schema": {
                     "service": "vacuum.send_command",
                     "service_data": {

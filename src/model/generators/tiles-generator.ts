@@ -19,7 +19,7 @@ import { TemplatableItemValue } from "../map_mode/templatable-value";
 import { HomeAssistantFixed } from "../../types/fixes";
 import { computeAttributeNameDisplay } from "../../localize/hass/compute_attribute_display";
 
-const DURATION_UNITS_IN_SECONDS: Record<string, number> = {
+export const DURATION_UNITS_IN_SECONDS: Record<string, number> = {
     ms: 0.001,
     s: 1,
     min: 60,

@@ -46,6 +46,13 @@ interface PlatformTemplateJson {
     icons?: { unique_id_regex?: string; available_values_attribute?: string; icon_mapping?: Record<string, string> }[];
 }
 
+/** Entities on the same device that no template binds (their unique ids match no template regex). */
+const UNRELATED_ENTITIES: [string, string][] = [
+    ["sensor.robot_wifi_signal", "zq9zq9_wifi_rssi_unbound"],
+    ["switch.robot_child_lock", "zq9zq9_child_lock_unbound"],
+    ["button.robot_locate", "zq9zq9_locate_unbound"],
+];
+
 function state(entityId: string, value: string, attributes: Record<string, unknown> = {}): HassEntity {
     return {
         entity_id: entityId,
@@ -117,6 +124,12 @@ function platformWorld(
         }),
     };
     const entries: MockEntityRegistryEntry[] = [registry(VACUUM, "a1b2c3"), registry(CAMERA, "a1b2c3_map")];
+    // A real device has more entities than any template binds: a template icon or tile that matches
+    // "any entity" is then dropped, as on a user's device, instead of passing on a tidy one.
+    for (const [entityId, uniqueId] of UNRELATED_ENTITIES) {
+        states[entityId] = state(entityId, "on");
+        entries.push(registry(entityId, uniqueId));
+    }
     (template.tiles?.from_sensors ?? []).forEach((tile, index) => {
         const entityId = `sensor.robot_${tile.tile_id}_${index}`;
         const [value, attributes] = sensorState(index);
@@ -173,6 +186,86 @@ describe("platform templates", () => {
 
     it.each(PLATFORMS)("%s: the minimal config validates", platform => {
         expect(validateConfig(platformWorld(platform, () => ["5", {}]).config)).toEqual([]);
+    });
+});
+
+describe("the shared device fixture", () => {
+    it("its unrelated entities match no template's entity pattern", () => {
+        for (const platform of PLATFORMS) {
+            const template = templateJson(platform);
+            const regexes = [
+                ...(template.tiles?.from_sensors ?? []).map(t => t.unique_id_regex),
+                ...(template.icons ?? []).flatMap(i => (i.unique_id_regex ? [i.unique_id_regex] : [])),
+            ];
+            for (const [, uniqueId] of UNRELATED_ENTITIES)
+                for (const regex of regexes) expect(uniqueId.match(regex), `${platform}: ${regex}`).toBeNull();
+        }
+    });
+});
+
+describe("MyNeato cleaning mode menu", () => {
+    const PLATFORM = "BenjaminPaap/home-assistant-myneato";
+    const MODE_MENU = '.dropdown-menu-button-button[data-menu-id="mode_selector"]';
+
+    it("offers Eco, Turbo and Max on a device with several entities, and the choice reaches the call", async () => {
+        const { hass, config } = platformWorld(PLATFORM, () => ["5", {}]);
+        const card = await mountCard(
+            {
+                ...config,
+                map_modes: [
+                    {
+                        template: "vacuum_clean_segment",
+                        predefined_selections: [
+                            {
+                                id: "Kitchen",
+                                outline: [
+                                    [0, 0],
+                                    [1, 0],
+                                    [1, 1],
+                                ],
+                            },
+                        ],
+                    },
+                ] as never,
+            },
+            hass,
+        );
+        await settle(card.element, 200);
+        expect(card.shadowRoot.querySelector(MODE_MENU)).not.toBeNull();
+        const menu = card.shadowRoot.querySelector(MODE_MENU)?.closest("better-xvmc-dropdown-menu") as unknown as {
+            setValue: (i: number) => void;
+        };
+        const entries = [...(menu as unknown as Element).querySelectorAll(".dropdown-list-item")].map(e =>
+            e.textContent?.trim(),
+        );
+        expect(entries).toEqual(["Eco", "Turbo", "Max"]);
+        expect((card.element.internalVariables as Record<string, unknown>).mode).toBe("eco");
+
+        menu.setValue(1);
+        await settle(card.element, 200);
+        expect((card.element.internalVariables as Record<string, unknown>).mode).toBe("turbo");
+        const mode = card.element.modes[0];
+        const call = mode.serviceCallSchema.apply(VACUUM, ["Kitchen"], 1, {
+            ...mode.variables,
+            ...card.element.internalVariables,
+        });
+        expect(`${call.domain}.${call.service}`).toBe("myneato.custom_cleaning");
+        expect(call.serviceData).toMatchObject({ mode: "turbo", zone: "Kitchen", entity_id: VACUUM });
+        await card.cleanup();
+    });
+
+    it("hides with the documented icon_ids and keeps the other generated icons", async () => {
+        const { hass, config } = platformWorld(PLATFORM, () => ["5", {}]);
+        const remove = ["eco", "turbo", "max"].map(m => ({
+            icon_id: `mode_selector_${m}`,
+            replace_config: true,
+            remove: true,
+        }));
+        const card = await mountCard({ ...config, append_icons: true, icons: remove as never }, hass);
+        await settle(card.element, 200);
+        expect(card.shadowRoot.querySelector(MODE_MENU)).toBeNull();
+        expect(card.shadowRoot.querySelector('.dropdown-menu-button-button[data-menu-id="fan_speed"]')).not.toBeNull();
+        await card.cleanup();
     });
 });
 
