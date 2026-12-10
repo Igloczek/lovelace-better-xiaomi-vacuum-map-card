@@ -661,6 +661,7 @@ export function addRectangle(card: XiaomiVacuumMapCard): void {
 /** A new zone a third of the visible map in size, a third of the way in from its top left. */
 function pushRectangle(card: XiaomiVacuumMapCard, currentMode: MapMode): void {
     const preset = card._getCurrentPreset();
+    if (!preset) return;
     const marginTop = preset.map_source.crop?.top ?? 0;
     const marginBottom = preset.map_source.crop?.bottom ?? 0;
     const marginLeft = preset.map_source.crop?.left ?? 0;

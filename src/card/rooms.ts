@@ -136,6 +136,7 @@ export function getUnsendableRoomIds(card: XiaomiVacuumMapCard, mode: MapMode | 
 
 export function getRoomsConfig(card: XiaomiVacuumMapCard, requestId?: string): RoomConfigEventData | undefined {
     const config = card._getCurrentPreset();
+    if (!config) return undefined;
     const rawRooms = card.hass.states[config.map_source?.camera ?? ""]?.attributes["rooms"];
     const roomsConfig = new Array<RoomConfig>();
     if (rawRooms) {

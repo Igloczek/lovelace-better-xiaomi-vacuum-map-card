@@ -1,5 +1,5 @@
 import { ActionHandlerEvent, forwardHaptic } from "custom-card-helpers";
-import { ActionHandlerFunction, VariablesStorage } from "../types/types";
+import { ActionHandlerFunction, CardPresetConfig, VariablesStorage } from "../types/types";
 import type { MapMode } from "../model/map_mode/map-mode";
 import { EVENT_SERVICE_CALL, EVENT_SERVICE_CALL_GET } from "../const";
 import { dispatchEditorEvent, isRequestFor, readEditorEvent } from "./editor-protocol";
@@ -65,8 +65,8 @@ function sendFailure(card: XiaomiVacuumMapCard): FailureReport {
  * Returns true when the run was refused.
  */
 function refuseUnavailableVacuum(card: XiaomiVacuumMapCard): boolean {
-    const entity = card._getCurrentPreset().entity;
-    const state = card.hass?.states?.[entity];
+    const entity = card._getCurrentPreset()?.entity;
+    const state = entity === undefined ? undefined : card.hass?.states?.[entity];
     if (state && state.state !== "unavailable") return false;
     refuse(card, "vacuum_unavailable");
     return true;
@@ -100,7 +100,7 @@ export async function handleServiceCallGet(card: XiaomiVacuumMapCard, e?: Event)
         return;
     }
     const { selection, variables } = card._getSelection(currentMode);
-    if (selection.length === 0 || !currentMode) {
+    if (selection.length === 0 || !currentMode || !currentPreset) {
         answer({ error: card._localize("feedback.select_first") });
         return;
     }
@@ -132,7 +132,8 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         return;
     }
     const { selection, variables } = card._getSelection(currentMode);
-    const nothingSelected = selection.length === 0 || !currentMode;
+    // Modes come from the preset, so a mode without one cannot happen; the check narrows both.
+    const nothingSelected = selection.length === 0 || !currentMode || !currentPreset;
     if (nothingSelected) {
         // Said after the reset below, which gives a zone mode its default zone back: the hint is
         // about the selection the user now sees.
@@ -152,7 +153,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         }
         let sent = false;
         try {
-            sent = await sendSelection(card, currentMode, selection, variables, showOnly);
+            sent = await sendSelection(card, currentPreset, currentMode, selection, variables, showOnly);
         } finally {
             if (!showOnly) card.serviceCallInFlight = false;
         }
@@ -172,7 +173,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
             });
         }
     }
-    if (currentPreset.clean_selection_on_start ?? true) {
+    if (currentPreset?.clean_selection_on_start ?? true) {
         setCurrentMode(card, card.selectedMode);
     }
     selectionChanged(card);
@@ -186,12 +187,13 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
  */
 async function sendSelection(
     card: XiaomiVacuumMapCard,
+    preset: CardPresetConfig,
     currentMode: MapMode,
     selection: unknown[],
     variables: VariablesStorage,
     showOnly: boolean,
 ): Promise<boolean> {
-    const entity = card._getCurrentPreset().entity;
+    const entity = preset.entity;
     // `runSelection` refuses a ROOM selection that would send nothing before it gets here, and an
     // empty `selection` takes the `no_selection` path, so a ROOM run always carries a room id.
     const runRoomIds =
@@ -202,7 +204,7 @@ async function sendSelection(
     // zones, not a new editable one; taken before the template render awaits, as the room ids are.
     // A selection that stays (`clean_selection_on_start: false`) is the run's area already.
     const runZones =
-        currentMode.isManualRectangleSelection() && (card._getCurrentPreset().clean_selection_on_start ?? true)
+        currentMode.isManualRectangleSelection() && (preset.clean_selection_on_start ?? true)
             ? card.selectedManualRectangles.map(r => ({ zone: r.vacuumZone, angle: r.angle }))
             : [];
     let serviceCalls: ServiceCall[];

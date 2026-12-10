@@ -302,10 +302,11 @@ export function refreshDefaultModes(card: XiaomiVacuumMapCard): void {
  * the name (#148). A tap while the activation is still out is ignored.
  */
 export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
-    if (!card.currentPreset.activate || isActivityRunning(card, PRESET_PLACE, "tap")) return;
-    const schema = new ServiceCallSchema(card.currentPreset.activate);
-    const serviceCall = schema.apply(card.currentPreset.entity, [], 0, {});
-    const name = card.currentPreset.preset_name ?? "";
+    const preset = card.currentPreset;
+    if (!preset?.activate || isActivityRunning(card, PRESET_PLACE, "tap")) return;
+    const schema = new ServiceCallSchema(preset.activate);
+    const serviceCall = schema.apply(preset.entity, [], 0, {});
+    const name = preset.preset_name ?? "";
     const unchanged = unchangedTitle(card, serviceCall.domain, serviceCall.serviceData, serviceCall.target);
     const activity = beginActivity(card, PRESET_PLACE, {
         variant: "control",

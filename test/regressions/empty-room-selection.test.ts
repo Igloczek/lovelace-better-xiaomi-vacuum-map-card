@@ -447,7 +447,7 @@ describe("a preset switch and the rooms of the preset it leaves", () => {
         // The render in the gap: the new preset's camera is shown, the old preset's rooms are gone
         // until the rebuild. Nothing may be evaluated across the two cameras.
         await card.element.updateComplete;
-        expect(card.element._getCurrentPreset().map_source.camera).toBe(SECOND_CAMERA);
+        expect(card.element._getCurrentPreset()?.map_source.camera).toBe(SECOND_CAMERA);
         expect(card.shadowRoot.querySelectorAll(".room-stale")).toHaveLength(0);
         expect(emptySelectionWarning(card)).toBeUndefined();
 

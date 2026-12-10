@@ -225,7 +225,7 @@ export class XiaomiVacuumMapCard extends LitElement {
     @state() configErrors: string[] = [];
     @state() connected = false;
     @state() public internalVariables = {};
-    currentPreset!: CardPresetConfig;
+    currentPreset?: CardPresetConfig;
     watchedEntities: string[] = [];
     /** A map refresh press waiting for its map (`map_source.refresh_button`). */
     mapRefreshBusy?: MapRefreshBusy;
@@ -672,6 +672,8 @@ export class XiaomiVacuumMapCard extends LitElement {
             availablePresets = getAllAvailablePresets(this);
             availablePresetIndex = availablePresets.indexOf(allPresets[this.presetIndex]);
         }
+        // A valid config always has a preset (`setConfig` sets it); this only narrows the type.
+        if (!preset) return;
         updateCalibration(this, preset);
 
         const tiles = preset.tiles?.filter(tile => areConditionsMet(tile, this.internalVariables, this.hass));
@@ -941,7 +943,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         scheduleFloatingFeedback(this);
     }
 
-    public _getCurrentPreset(): CardPresetConfig {
+    public _getCurrentPreset(): CardPresetConfig | undefined {
         return this.currentPreset;
     }
 
