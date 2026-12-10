@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Vantar einindi: calibration_source",
                 "ambiguous": "Aðeins ein kvörðunar stilling leyfð",
-                "none_provided": "Engin kvörðunarstilling er skilgreind",
                 "calibration_points": {
                     "invalid_number": ":Þú verður að skilagreina nákvæmlega 3 eða 4 kvörðunar punkta",
                     "missing_map": "Hver punktur verður að vera hnit á kortinu",
@@ -206,11 +205,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "mín"
-    },
-    "popups": {
-        "success": "Virkaði!",
-        "no_selection": "Ekkert val",
-        "failed": "Villa við þjónustukall"
     },
     "feedback": {
         "select_first": "Veldu fyrst eitthvað á kortinu",

@@ -97,10 +97,8 @@ export class PredefinedPoint extends PredefinedMapObject {
 
     public static override get styles(): CSSResultGroup {
         return css`
-            .predefined-point-wrapper {
-            }
-
             .predefined-point-icon-wrapper {
+                /* Not dead: WebKit paints this foreignObject HTML at its x/y (test/visual/paint.spec.ts). */
                 x: var(--x-icon);
                 y: var(--y-icon);
                 height: var(--map-card-internal-predefined-point-icon-wrapper-size);

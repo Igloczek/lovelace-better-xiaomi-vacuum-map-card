@@ -52,7 +52,6 @@
             "calibration_source": {
                 "missing": "Missing property: calibration_source",
                 "ambiguous": "Only one calibration source allowed",
-                "none_provided": "No calibration source provided",
                 "calibration_points": {
                     "invalid_number": "Exactly 3 or 4 calibration points required",
                     "missing_map": "Each calibration point must contain map coordinates",
@@ -319,10 +318,7 @@
         "minute_shortcut": "min"
     },
     "popups": {
-        "success": "Success!",
-        "no_selection": "No selection provided",
-        "generation_failed": "Could not load the generated tiles and icons; they will return on the next update",
-        "failed": "Failed to call service"
+        "generation_failed": "Could not load the generated tiles and icons; they will return on the next update"
     },
     "feedback": {
         "select_first": "Select something on the map first",

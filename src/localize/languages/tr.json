@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Eksik özellik: kalibrasyon_kaynak (calibration_source)",
                 "ambiguous": "Yalnızca bir kalibrasyon kaynağına izin verilir",
-                "none_provided": "Kalibrasyon kaynağı sağlanmadı",
                 "calibration_points": {
                     "invalid_number": "Tam olarak 3 veya 4 kalibrasyon noktası gerekli",
                     "missing_map": "Her kalibrasyon noktası harita koordinatlarını içermelidir",
@@ -206,11 +205,6 @@
         "meter_shortcut": "D",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "Sn"
-    },
-    "popups": {
-        "success": "Başarı!",
-        "no_selection": "Seçim sağlanmadı",
-        "failed": "Servis aranamadı"
     },
     "feedback": {
         "select_first": "Önce haritada bir şey seçin",

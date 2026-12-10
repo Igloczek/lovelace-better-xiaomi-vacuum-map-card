@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Trūkst īpašības: calibration_source",
                 "ambiguous": "Atļauts tikai viens kalibrēšanas avots",
-                "none_provided": "Nav nodrošināts kalibrēšanas avots",
                 "calibration_points": {
                     "invalid_number": "Nepieciešami tieši 3 vai 4 kalibrēšanas punkti",
                     "missing_map": "Katram kalibrēšanas punktam jāietver kartes koordinātas",
@@ -232,11 +231,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "min"
-    },
-    "popups": {
-        "success": "Veiksmīgi!",
-        "no_selection": "Nav izvēlēts",
-        "failed": "Neizdevās izsaukt pakalpojumu"
     },
     "feedback": {
         "select_first": "Vispirms kartē kaut ko atlasiet",

@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Chýbajúca položka \"calibration_source\"",
                 "ambiguous": "Povolený iba jeden zdroj kalibrácie",
-                "none_provided": "Chýbajúci zdroj kalibrácie",
                 "calibration_points": {
                     "invalid_number": "Požadované 3 alebo 4 kalibračné body",
                     "missing_map": "Každý kalibračný bod musí obsahovať súradnice mapy",
@@ -206,11 +205,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "min"
-    },
-    "popups": {
-        "success": "Volanie služby bolo úspešné",
-        "no_selection": "Nebol vykonaný žiadny výber",
-        "failed": "Volanie služby zlyhalo"
     },
     "feedback": {
         "select_first": "Najprv vyberte niečo na mape",

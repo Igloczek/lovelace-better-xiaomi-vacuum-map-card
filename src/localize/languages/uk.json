@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Відсутній параметр: calibration_source",
                 "ambiguous": "Дозволено тільки одне джерело калібрування",
-                "none_provided": "Не вказано джерело калібрування",
                 "calibration_points": {
                     "invalid_number": "Потрібні 3 або 4 точки калібрування",
                     "missing_map": "Кожна точка калібрування повинна мати координати на мапі",
@@ -232,11 +231,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "min"
-    },
-    "popups": {
-        "success": "Успіх!",
-        "no_selection": "Виділення не зроблено",
-        "failed": "Не вдалося викликати службу"
     },
     "feedback": {
         "select_first": "Спершу виберіть щось на карті",

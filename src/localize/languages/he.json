@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "חסר מאפיין: calibration_source",
                 "ambiguous": "מותר מקור כיול אחד בלבד",
-                "none_provided": "לא סופק מקור כיול",
                 "calibration_points": {
                     "invalid_number": "דרושות בדיוק 3 או 4 נקודות כיול",
                     "missing_map": "כל נקודת כיול חייבת להכיל קואורדינטות מפה",
@@ -232,11 +231,6 @@
         "meter_shortcut": "מ",
         "meter_squared_shortcut": "מ\"ר",
         "minute_shortcut": "דק"
-    },
-    "popups": {
-        "success": "הצליח!",
-        "no_selection": "לא סופקה בחירה",
-        "failed": "התקשרות לשירות נכשלה"
     },
     "feedback": {
         "select_first": "בחרו קודם משהו במפה",

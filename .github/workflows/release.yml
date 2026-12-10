@@ -20,9 +20,12 @@ jobs:
           cache: npm
 
       - name: Build the file
+        # The tag name goes through the environment, never into the script text.
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           npm ci
-          npm version --git-tag-version=false --commit-hooks=false --allow-same-version "${{ github.event.release.tag_name }}"
+          npm version --git-tag-version=false --commit-hooks=false --allow-same-version "$RELEASE_TAG"
           npm run build
 
       - name: Upload build result to release

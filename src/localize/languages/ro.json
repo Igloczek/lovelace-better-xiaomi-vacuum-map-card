@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Missing property: calibration_source",
                 "ambiguous": "Only one calibration source allowed",
-                "none_provided": "No calibration source provided",
                 "calibration_points": {
                     "invalid_number": "Exactly 3 or 4 calibration points required",
                     "missing_map": "Each calibration point must contain map coordinates",
@@ -220,11 +219,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "min"
-    },
-    "popups": {
-        "success": "Succes!",
-        "no_selection": "Nu este oferită nicio selecție",
-        "failed": "Nu s-a putut apela serviciul"
     },
     "feedback": {
         "select_first": "Selectați mai întâi ceva pe hartă",

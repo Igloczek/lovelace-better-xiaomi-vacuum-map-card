@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Puuttuva ominaisuus: calibration_source",
                 "ambiguous": "Vain yksi kalibrointilähde on sallittu",
-                "none_provided": "Kalibrointilähde puuttuu",
                 "calibration_points": {
                     "invalid_number": "Tarvitaan täsmälleen 3 tai 4 kalibrointipistettä",
                     "missing_map": "Jokaisen kalibrointipisteen tulee sisältää karttakoordinaatit",
@@ -232,11 +231,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "min"
-    },
-    "popups": {
-        "success": "Onnistui!",
-        "no_selection": "Valintoja ei annettu",
-        "failed": "Virhe kutsuessa palvelua"
     },
     "feedback": {
         "select_first": "Valitse ensin jotain kartalta",
