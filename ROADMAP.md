@@ -60,8 +60,8 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   paths are drawn only with a pointer. Decide how a keyboard picks them (for example a list of the
   selectable rooms and points beside the map, or focusable map objects) before building it.
 - **Malformed input reported, not thrown** (`src/components/icons-wrapper.ts`, `src/card/actions.ts`,
-  `src/components/tile.ts`, `src/card/events.ts`, `render()` before `hass`): coerce menu values,
-  report a bad `jsonify` value, return nothing without `hass`. *Needs council* for the `precision`
+  `src/components/tile.ts`, `src/card/events.ts`): coerce menu values and report a bad `jsonify`
+  value. *Needs council* for the `precision`
   range and the out-of-range `map_mode.set` index.
 - **Rotation pivot on an uneven crop** (`src/card/map-view.ts`, the content transform in
   `src/card/styles.ts`): with `map_source.crop` uneven (left ≠ right or top ≠ bottom), `map_rotation`
@@ -74,8 +74,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Template defects** (`BenjaminPaap_myneato.json` menu `type`, `romedtino_simple-wyze-vac.json`
   `max_selection`, `Tasshack_dreame-vacuum.json` `cleaning_count` unit) and a test that rejects
   unknown template keys. *Needs council* (generated defaults).
-- **Nullable early state** (`src/xiaomi-vacuum-map-card.ts` `!` fields, `_getCurrentPreset`, DOM
-  getters): type them as possibly missing and fix what the compiler lists, one area at a time.
 - **Module split** (`src/xiaomi-vacuum-map-card.ts` tap handling and `render()` side effects,
   `src/card/selection.ts` room building, `src/model/room-color-detector.ts`, `src/utils.ts`): one
   module per pull request, state changes moved to `willUpdate`.

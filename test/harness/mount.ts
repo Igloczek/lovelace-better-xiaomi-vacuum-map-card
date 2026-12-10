@@ -105,7 +105,17 @@ export interface MountCardOptions {
     container?: HTMLElement;
     /** Wraps the card in a harness-owned `<hui-card-preview>` so it considers itself in the card editor. */
     inEditorPreview?: boolean;
+    /**
+     * The order of the mount steps; a step left out is not done (`["config", "attach"]` mounts a card
+     * that has not had hass yet). Home Assistant's own order is the default, but a card can be
+     * attached before its first hass, or a stack can hand it hass before its config.
+     */
+    order?: MountStep[];
 }
+
+export type MountStep = "config" | "hass" | "attach";
+
+const HOME_ASSISTANT_ORDER: MountStep[] = ["config", "hass", "attach"];
 
 interface ResolvedContainer {
     container: HTMLElement;
@@ -146,10 +156,14 @@ export async function mountCard(
     if (!options.container) trackMountedElement(element);
 
     // Home Assistant sets config and hass before attaching the element to the DOM. The card's
-    // shouldUpdate/render return early without a config, so order is config, hass, append.
-    element.setConfig(config);
-    element.hass = hass;
-    container.appendChild(element);
+    // shouldUpdate/render return early without a config, so the default order is config, hass, append.
+    const order = options.order ?? HOME_ASSISTANT_ORDER;
+    if (!order.includes("attach")) throw new Error("mountCard needs the attach step");
+    for (const step of order) {
+        if (step === "config") element.setConfig(config);
+        else if (step === "hass") element.hass = hass;
+        else container.appendChild(element);
+    }
     const shadowRoot = await waitFor(() => element.shadowRoot, { label: "card shadow root" });
     await settle(element);
 
