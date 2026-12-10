@@ -55,6 +55,7 @@ Agents post on GitHub through the maintainer's account, so readers must be able 
 
 - This repository is Igloczek's fork of `PiotrMachowski/lovelace-xiaomi-vacuum-map-card`; upstream remains the base for general development.
 - **Upstream is read-only.** It is not maintained: never push, open pull requests or issues, comment, edit, react, label, or trigger workflows on `PiotrMachowski/lovelace-xiaomi-vacuum-map-card`; reading (`git fetch upstream`, viewing issues) is fine. There are no exceptions: the upstream owner removes comments that point to this fork. A bare `gh` in this fork can resolve to the upstream parent, so every `gh pr ...`, `gh run ...`, `gh issue ...` and `gh release ...` command passes `-R Igloczek/lovelace-better-xiaomi-vacuum-map-card` explicitly, and `gh api` calls name `repos/Igloczek/lovelace-better-xiaomi-vacuum-map-card/...`.
+- **Upstream reporters hear about fork fixes only through the tracking issue.** The pinned issue [Upstream issues fixed in this fork](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/170) is the only channel: its table lists each upstream issue or PR (full URL, which leaves a backlink upstream), the problem, the stable release that fixed it and `@author`. Only stable releases count. An edited body notifies nobody, so when a stable release fixes another upstream issue or PR, the Friday release adds its row to the table and posts one short comment on the tracking issue that @-mentions the new authors.
 - Keep the current differences from upstream and the upstream-sync instructions in [`FORK.md`](FORK.md). Read it before changing fork-specific behavior or syncing upstream. Every row under **Active differences** is a preservation criterion for an upstream import.
 - Add every intentional fork-only feature or fix to `FORK.md`, including what it changes and why. When upstream absorbs it, prove equivalence with the tests and move the row to **Superseded differences** with the upstream commit.
 - `FORK.md`, `ROADMAP.md`, `CHANGELOG.md` and `docs/` record what changed and why, never how it was decided (no reviewer models, council runs or rounds): that belongs in the pull request hand-off.
@@ -196,7 +197,8 @@ The scheduled task `Weekly release (Friday)` ships the week's stable release. Ea
 8. **Writes the `CHANGELOG.md` entry and the release notes.**
 9. **Confirms** the uploaded `xiaomi-vacuum-map-card.js` asset and that `Validate HACS` and the rest of `master` CI pass.
 10. **Closes the shipped issues** by editing their status comment ("Close shipped issues").
-11. **Deletes stale pre-releases** ("Delete stale pre-releases"), keeping betas of open PRs still waiting for a tester.
-12. **Reports to `Chief of staff`:** the version and link, what shipped, the refactoring, dependency and security results, anything postponed, and the betas kept.
+11. **Updates the upstream tracking issue** ([#170](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/170)) when the release fixes an upstream issue or PR: adds its row to the table and posts one short comment there that @-mentions the new authors ("Upstream reporters hear about fork fixes only through the tracking issue").
+12. **Deletes stale pre-releases** ("Delete stale pre-releases"), keeping betas of open PRs still waiting for a tester.
+13. **Reports to `Chief of staff`:** the version and link, what shipped, the refactoring, dependency and security results, anything postponed, and the betas kept.
 
 When nothing has merged since the last release, it skips the release and reports that.
