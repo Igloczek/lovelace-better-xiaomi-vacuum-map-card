@@ -254,7 +254,11 @@
         "still_running_named": "{0}: käynnissä yhä Home Assistantissa",
         "unavailable_unchanged": "{0} ei käytettävissä, mikään ei muuttunut",
         "not_found_unchanged": "{0} ei löytynyt, mikään ei muuttunut",
-        "still_reports": "Home Assistant ilmoittaa yhä {0}"
+        "still_reports": "Home Assistant ilmoittaa yhä {0}",
+        "call_copied": "Palvelukutsu kopioitu",
+        "call_not_copied": "Palvelukutsua ei voitu kopioida",
+        "preset_copied": "Esiasetuksen määritys kopioitu",
+        "preset_not_copied": "Esiasetuksen määritystä ei voitu kopioida"
     },
     "editor": {
         "description": {

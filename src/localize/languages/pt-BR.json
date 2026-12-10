@@ -192,7 +192,11 @@
         "still_running_named": "{0}: ainda em execução no Home Assistant",
         "unavailable_unchanged": "{0} indisponível, nada mudou",
         "not_found_unchanged": "{0} não encontrado, nada mudou",
-        "still_reports": "O Home Assistant ainda informa {0}"
+        "still_reports": "O Home Assistant ainda informa {0}",
+        "call_copied": "Chamada de serviço copiada",
+        "call_not_copied": "Não foi possível copiar a chamada de serviço",
+        "preset_copied": "Configuração do preset copiada",
+        "preset_not_copied": "Não foi possível copiar a configuração do preset"
     },
     "editor": {
         "description": {

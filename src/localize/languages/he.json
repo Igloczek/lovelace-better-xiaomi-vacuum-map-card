@@ -254,7 +254,11 @@
         "still_running_named": "{0}: עדיין פועל ב-Home Assistant",
         "unavailable_unchanged": "{0} לא זמין, דבר לא השתנה",
         "not_found_unchanged": "{0} לא נמצא, דבר לא השתנה",
-        "still_reports": "Home Assistant עדיין מדווח {0}"
+        "still_reports": "Home Assistant עדיין מדווח {0}",
+        "call_copied": "קריאת השירות הועתקה",
+        "call_not_copied": "לא ניתן להעתיק את קריאת השירות",
+        "preset_copied": "הגדרות הקביעה המוקדמת הועתקו",
+        "preset_not_copied": "לא ניתן להעתיק את הגדרות הקביעה המוקדמת"
     },
     "editor": {
         "description": {

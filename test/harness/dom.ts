@@ -280,8 +280,8 @@ export function teardownHarnessDom(): void {
 /** Sets up a clean harness for one test. */
 /**
  * happy-dom has no browser dialogs, and Vitest 5 no longer fills them in, so a card path that calls
- * `window.alert` (the debug run) would throw. A silent stand-in keeps `vi.spyOn(window, "alert")`
- * working in tests that check it.
+ * `window.alert` would throw. A silent stand-in keeps `vi.spyOn(window, "alert")` working in tests
+ * that check the card never calls it.
  */
 function stubBrowserDialogs(): void {
     const dialogs: Record<string, () => unknown> = {

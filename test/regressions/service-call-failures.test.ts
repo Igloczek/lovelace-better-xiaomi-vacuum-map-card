@@ -376,16 +376,24 @@ describe("one run at a time", () => {
 
     it("does not block a debug run, which sends nothing", async () => {
         const { card, hass } = await mount();
-        const alert = vi.spyOn(window, "alert").mockImplementation(() => undefined);
+        const alert = vi.spyOn(window, "alert");
+        const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
         await clickRoom(card, "1");
 
         await Promise.all([
             run(card.element as unknown as XiaomiVacuumMapCard, true),
             run(card.element as unknown as XiaomiVacuumMapCard, true),
         ]);
+        await settle(card.element);
 
-        expect(alert).toHaveBeenCalledTimes(2);
+        // Both show the call: on the run button (the console keeps it for developers), never in a
+        // blocking browser dialog.
+        const shown = log.mock.calls.filter(([text]) => String(text).includes("app_segment_clean"));
+        expect(shown).toHaveLength(2);
+        expect(cardMessage(card)).toMatchObject({ place: "run", tone: "neutral", code: shown[1][0] });
+        expect(alert).not.toHaveBeenCalled();
         expect(hass.callService).not.toHaveBeenCalled();
+        log.mockRestore();
     });
 });
 

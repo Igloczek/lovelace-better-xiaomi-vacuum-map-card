@@ -254,7 +254,11 @@
         "still_running_named": "{0}: loopt nog in Home Assistant",
         "unavailable_unchanged": "{0} niet beschikbaar, niets veranderd",
         "not_found_unchanged": "{0} niet gevonden, niets veranderd",
-        "still_reports": "Home Assistant meldt nog steeds {0}"
+        "still_reports": "Home Assistant meldt nog steeds {0}",
+        "call_copied": "Serviceaanroep gekopieerd",
+        "call_not_copied": "Kon de serviceaanroep niet kopiëren",
+        "preset_copied": "Presetconfiguratie gekopieerd",
+        "preset_not_copied": "Kon de presetconfiguratie niet kopiëren"
     },
     "editor": {
         "description": {

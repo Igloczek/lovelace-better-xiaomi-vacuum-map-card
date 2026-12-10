@@ -228,7 +228,11 @@
         "still_running_named": "{0}: Home Assistant'ta hâlâ çalışıyor",
         "unavailable_unchanged": "{0} kullanılamıyor, hiçbir şey değişmedi",
         "not_found_unchanged": "{0} bulunamadı, hiçbir şey değişmedi",
-        "still_reports": "Home Assistant hâlâ {0} bildiriyor"
+        "still_reports": "Home Assistant hâlâ {0} bildiriyor",
+        "call_copied": "Servis çağrısı kopyalandı",
+        "call_not_copied": "Servis çağrısı kopyalanamadı",
+        "preset_copied": "Ön ayar yapılandırması kopyalandı",
+        "preset_not_copied": "Ön ayar yapılandırması kopyalanamadı"
     },
     "editor": {
         "description": {

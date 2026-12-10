@@ -303,7 +303,11 @@
         "still_running_named": "{0}: εκτελείται ακόμα στο Home Assistant",
         "unavailable_unchanged": "{0} μη διαθέσιμο, δεν άλλαξε τίποτα",
         "not_found_unchanged": "{0} δεν βρέθηκε, δεν άλλαξε τίποτα",
-        "still_reports": "Το Home Assistant αναφέρει ακόμη {0}"
+        "still_reports": "Το Home Assistant αναφέρει ακόμη {0}",
+        "call_copied": "Η κλήση υπηρεσίας αντιγράφηκε",
+        "call_not_copied": "Δεν ήταν δυνατή η αντιγραφή της κλήσης υπηρεσίας",
+        "preset_copied": "Οι ρυθμίσεις της προεπιλογής αντιγράφηκαν",
+        "preset_not_copied": "Δεν ήταν δυνατή η αντιγραφή των ρυθμίσεων της προεπιλογής"
     },
     "editor": {
         "description": {

@@ -277,7 +277,11 @@
         "still_running_named": "{0}: läuft noch in Home Assistant",
         "unavailable_unchanged": "{0} nicht verfügbar, nichts geändert",
         "not_found_unchanged": "{0} nicht gefunden, nichts geändert",
-        "still_reports": "Home Assistant meldet weiterhin {0}"
+        "still_reports": "Home Assistant meldet weiterhin {0}",
+        "call_copied": "Dienstaufruf kopiert",
+        "call_not_copied": "Dienstaufruf konnte nicht kopiert werden",
+        "preset_copied": "Preset-Konfiguration kopiert",
+        "preset_not_copied": "Preset-Konfiguration konnte nicht kopiert werden"
     },
     "editor": {
         "description": {

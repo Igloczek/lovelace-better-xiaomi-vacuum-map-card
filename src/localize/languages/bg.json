@@ -254,7 +254,11 @@
         "still_running_named": "{0}: все още се изпълнява в Home Assistant",
         "unavailable_unchanged": "{0} е недостъпен, нищо не се промени",
         "not_found_unchanged": "{0} не е намерен, нищо не се промени",
-        "still_reports": "Home Assistant все още отчита {0}"
+        "still_reports": "Home Assistant все още отчита {0}",
+        "call_copied": "Извикването на услуга е копирано",
+        "call_not_copied": "Извикването на услуга не можа да бъде копирано",
+        "preset_copied": "Конфигурацията на пресета е копирана",
+        "preset_not_copied": "Конфигурацията на пресета не можа да бъде копирана"
     },
     "editor": {
         "description": {

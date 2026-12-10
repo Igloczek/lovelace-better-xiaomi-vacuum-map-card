@@ -254,7 +254,11 @@
         "still_running_named": "{0}: joprojām darbojas Home Assistant",
         "unavailable_unchanged": "{0} nav pieejams, nekas nemainījās",
         "not_found_unchanged": "{0} nav atrasts, nekas nemainījās",
-        "still_reports": "Home Assistant joprojām rāda {0}"
+        "still_reports": "Home Assistant joprojām rāda {0}",
+        "call_copied": "Pakalpojuma izsaukums nokopēts",
+        "call_not_copied": "Neizdevās nokopēt pakalpojuma izsaukumu",
+        "preset_copied": "Priekšiestatījuma konfigurācija nokopēta",
+        "preset_not_copied": "Neizdevās nokopēt priekšiestatījuma konfigurāciju"
     },
     "editor": {
         "description": {

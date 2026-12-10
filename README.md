@@ -103,8 +103,8 @@ Its own card type, upstream-compatible YAML: [switching takes a minute](#coming-
   without `card-mod`.
 - **A visual editor** for the basics, with full YAML for everything else.
 - **Works with a keyboard and a screen reader.** Tab reaches every button, menu and tile, each is
-  named, and Enter or Space does what a tap does, including hold and double tap. Choosing rooms and
-  drawing zones on the map still needs a pointer.
+  named, and Enter or Space does what a tap does, including hold and double tap where a control has
+  one. Choosing rooms and drawing zones on the map still needs a pointer.
 - **Mistakes don't break the card.** An incomplete room or zone shows a clear message instead of a
   blank card.
 - **Rooms stay correct after a re-map.** Rooms that no longer exist are marked and left out of

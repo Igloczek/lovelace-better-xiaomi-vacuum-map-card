@@ -254,7 +254,11 @@
         "still_running_named": "{0}: még fut a Home Assistantban",
         "unavailable_unchanged": "{0} nem érhető el, semmi sem változott",
         "not_found_unchanged": "{0} nem található, semmi sem változott",
-        "still_reports": "A Home Assistant még mindig ezt jelzi: {0}"
+        "still_reports": "A Home Assistant még mindig ezt jelzi: {0}",
+        "call_copied": "Szolgáltatáshívás másolva",
+        "call_not_copied": "Nem sikerült másolni a szolgáltatáshívást",
+        "preset_copied": "Előbeállítás konfigurációja másolva",
+        "preset_not_copied": "Nem sikerült másolni az előbeállítás konfigurációját"
     },
     "editor": {
         "description": {

@@ -261,6 +261,11 @@ export class XiaomiVacuumMapCard extends LitElement {
      */
     @state() serviceCallInFlight = false;
     /**
+     * When the run button last sent a run (`Date.now()`), so the second tap of a double tap is not a
+     * second run (`RUN_REPEAT_GUARD_MS`).
+     */
+    lastRunSentAt?: number;
+    /**
      * What came of the card's last action, on the control that started it (`action-feedback.ts`):
      * the run button's result, the map's pill, or an icon's, tile's or the preset name's failure.
      */

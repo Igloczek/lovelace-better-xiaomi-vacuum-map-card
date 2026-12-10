@@ -254,7 +254,11 @@
         "still_running_named": "{0}: усе ще виконується в Home Assistant",
         "unavailable_unchanged": "{0} недоступний, нічого не змінилося",
         "not_found_unchanged": "{0} не знайдено, нічого не змінилося",
-        "still_reports": "Home Assistant досі повідомляє {0}"
+        "still_reports": "Home Assistant досі повідомляє {0}",
+        "call_copied": "Виклик служби скопійовано",
+        "call_not_copied": "Не вдалося скопіювати виклик служби",
+        "preset_copied": "Конфігурацію пресету скопійовано",
+        "preset_not_copied": "Не вдалося скопіювати конфігурацію пресету"
     },
     "editor": {
         "description": {

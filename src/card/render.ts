@@ -91,7 +91,9 @@ export function createMapControls(card: XiaomiVacuumMapCard): TemplateResult[] {
                 @action="${handleRunAction(card)}"
                 .actionHandler="${actionHandler({
                     hasHold: true,
-                    hasDoubleClick: true,
+                    // The debug double tap (the preset's config) is bound only with `debug: true`,
+                    // where a tap sends nothing: a double tap holds every tap back 250 ms.
+                    hasDoubleClick: card.config?.debug === true,
                 })}">
                 <ha-icon class="run-icon" icon="${runIcon}"></ha-icon>
                 ${

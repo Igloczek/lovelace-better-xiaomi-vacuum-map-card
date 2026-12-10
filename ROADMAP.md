@@ -47,8 +47,6 @@ reviewed before release. See [CONTRIBUTING.md](CONTRIBUTING.md) for the local wo
 
 Each needs a test that fails first. Items marked *needs council* touch the API (see AGENTS.md).
 
-- **Run button double-tap delay** (`src/card/render.ts`, `src/card/run.ts`): bind the debug double
-  tap only with `debug: true` and show its output on the card. *Needs council* (gesture change).
 - **Keyboard path for map selections** (`src/model/map_objects/*`, `src/card/selection.ts`): rooms,
   predefined zones and points are chosen only by a tap on the map, and manual zones, points and
   paths are drawn only with a pointer. Decide how a keyboard picks them (for example a list of the

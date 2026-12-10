@@ -361,7 +361,11 @@
         "still_running_named": "{0}: still running in Home Assistant",
         "unavailable_unchanged": "{0} unavailable, nothing changed",
         "not_found_unchanged": "{0} not found, nothing changed",
-        "still_reports": "Home Assistant still reports {0}"
+        "still_reports": "Home Assistant still reports {0}",
+        "call_copied": "Service call copied",
+        "call_not_copied": "Couldn't copy the service call",
+        "preset_copied": "Preset config copied",
+        "preset_not_copied": "Couldn't copy the preset config"
     },
     "editor": {
         "description": {

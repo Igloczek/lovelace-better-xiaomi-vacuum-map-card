@@ -1334,6 +1334,17 @@ selected items and their order, which is the cleaning order.
   selection is never carried to a different camera.
 - Setting the configuration again keeps the current preset and mode when they still exist.
 
+### Run button
+
+- A tap (or Enter or Space) on the run button sends the mode's service call at once. A second tap
+  within half a second of a run, such as the second half of a double tap, is ignored, so a run is
+  never sent twice by accident; a later tap runs again.
+- Holding the button (or holding Enter or Space) builds the service call for the current selection
+  and copies it as JSON instead of sending it. The button says "Service call copied", and a tap on
+  that message shows the JSON. Nothing is sent and the selection stays, so a tap afterwards runs
+  what was shown. When the browser does not allow the copy (some Safari and Home Assistant app
+  versions), the button says so and shows the JSON at once, ready to select.
+
 ### Icon options
 
 | Key    | Type   | Required | Default | Description                                                       |

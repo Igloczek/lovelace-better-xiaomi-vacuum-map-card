@@ -29,6 +29,12 @@ export interface FeedbackMessage {
     /** Why it failed: one tap away on the control, and part of its accessible name from the start. */
     reason?: string;
     /**
+     * Preformatted text to read or select (the JSON of a call the run button shows instead of
+     * sending), one tap away in place of a reason: a message carries one or the other, never both.
+     * Never spoken: a screen reader hears the words, and the code is one tap away.
+     */
+    code?: string;
+    /**
      * Shown in the card's flow, as a line under its control's row, instead of floating over the
      * rows around it: for a message that may stay while Home Assistant keeps the call, which must
      * cover no other control (`control-activity.ts`, "still waiting").
@@ -87,10 +93,13 @@ export class ControlFeedback {
         return this.shown?.expanded ?? false;
     }
 
-    /** Puts a result on the control, replacing any other. */
-    show(message: FeedbackMessage): void {
+    /**
+     * Puts a result on the control, replacing any other; `open` shows what is behind its chevron at
+     * once (code that could not be copied, to select by hand).
+     */
+    show(message: FeedbackMessage, open = false): void {
         this.clearTimer();
-        this.shown = { message, expanded: false, remaining: this.durationOf(message) };
+        this.shown = { message, expanded: open && hasMore(message), remaining: this.durationOf(message) };
         this.count();
         this.host.requestUpdate();
     }
@@ -102,7 +111,7 @@ export class ControlFeedback {
         this.shown.message = message;
         // An opened reason stays open only if the new message has one: otherwise nothing would show
         // why it stays, and it would never go.
-        this.shown.expanded = this.shown.expanded && !!message.reason;
+        this.shown.expanded = this.shown.expanded && hasMore(message);
         this.shown.remaining = this.durationOf(message);
         this.count();
         this.host.requestUpdate();
@@ -124,7 +133,7 @@ export class ControlFeedback {
     activate(): boolean {
         const shown = this.shown;
         if (!shown) return false;
-        if (shown.message.reason && !shown.expanded) {
+        if (hasMore(shown.message) && !shown.expanded) {
             this.hold();
             shown.expanded = true;
             this.host.requestUpdate();
@@ -213,6 +222,19 @@ export class ControlFeedback {
     }
 }
 
+/** Whether a message keeps something behind its chevron. */
+export function hasMore(message: FeedbackMessage | undefined): boolean {
+    return !!message?.reason || !!message?.code;
+}
+
+/**
+ * Whether an event happened inside a message's opened code: a tap or a long-press there selects
+ * text and must not fold or dismiss the message.
+ */
+export function insideFeedbackCode(event: Event): boolean {
+    return event.composedPath().some(node => node instanceof Element && node.classList.contains("feedback-code"));
+}
+
 /**
  * The control's insides: its icon, its words (and an opened reason below them), and the small
  * trailing chevron of a result with a reason (down: there is more; up: fold it away). The words
@@ -231,9 +253,13 @@ export function renderFeedbackContent(
         ><span class="feedback-text" dir="auto" aria-hidden="true"
             ><span class="feedback-title">${message.title}</span>${
                 message.reason && expanded ? html`<span class="feedback-reason">${message.reason}</span>` : nothing
+            }${
+                message.code && !message.reason && expanded
+                    ? html`<pre class="feedback-code" dir="ltr">${message.code}</pre>`
+                    : nothing
             }</span
         >${
-            message.reason
+            hasMore(message)
                 ? html`<ha-icon
                       class="feedback-trailing"
                       icon="${expanded ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon>`
@@ -253,8 +279,8 @@ export function feedbackClasses(message: FeedbackMessage | undefined, expanded: 
         "feedback-control",
         `feedback-tone-${tone}`,
         tone !== "rest" && message?.title ? "feedback-expanded" : "",
-        message?.reason ? "feedback-has-trailing" : "",
-        message?.reason && expanded ? "feedback-open" : "",
+        hasMore(message) ? "feedback-has-trailing" : "",
+        hasMore(message) && expanded ? "feedback-open" : "",
     ]
         .filter(Boolean)
         .join(" ");
@@ -416,6 +442,31 @@ export const controlFeedbackStyles = css`
         max-height: 102px;
         overflow-y: auto;
         overscroll-behavior: contain;
+    }
+
+    /* Code (the JSON a hold on the run button shows) sits under the words like a reason, in a
+       monospace block that scrolls both ways after six lines and can be selected by hand. */
+    .feedback-code {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+        max-height: 108px;
+        margin: 4px 0 0;
+        padding: 6px 8px;
+        overflow: auto;
+        overscroll-behavior: contain;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.18);
+        font-family: var(--code-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 16px;
+        text-align: start;
+        white-space: pre;
+        cursor: text;
+        user-select: text;
+        -webkit-user-select: text;
+        -webkit-touch-callout: default;
     }
 
     @keyframes feedback-reveal {

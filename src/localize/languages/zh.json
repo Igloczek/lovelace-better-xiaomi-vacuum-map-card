@@ -230,7 +230,11 @@
         "still_running_named": "{0}：仍在 Home Assistant 中运行",
         "unavailable_unchanged": "{0} 不可用，未作任何更改",
         "not_found_unchanged": "未找到 {0}，未作任何更改",
-        "still_reports": "Home Assistant 仍报告 {0}"
+        "still_reports": "Home Assistant 仍报告 {0}",
+        "call_copied": "已复制服务调用",
+        "call_not_copied": "无法复制服务调用",
+        "preset_copied": "已复制预设配置",
+        "preset_not_copied": "无法复制预设配置"
     },
     "editor": {
         "description": {
