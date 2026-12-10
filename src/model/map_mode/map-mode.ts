@@ -48,6 +48,26 @@ export class MapMode {
     /** ROOM modes: the configured `room_names`, a number as its text and `false` for a hidden name. */
     public roomNames: { [roomId: string]: string | false };
     public variables: VariablesStorage;
+    private readonly vacuumPlatform: string;
+
+    /** The configured `name`, else the template's name in `language`. */
+    private static _name(vacuumPlatform: string, config: MapModeConfig, language: Language): string {
+        const templateName =
+            !config.name && config.template && PlatformGenerator.isValidModeTemplate(vacuumPlatform, config.template)
+                ? PlatformGenerator.getModeTemplate(vacuumPlatform, config.template).name
+                : undefined;
+        if (templateName) return localize(templateName, language);
+        return config.name ?? localize("map_mode.invalid", language);
+    }
+
+    /**
+     * Translates a generated name into another language (the user switched Home Assistant's
+     * language); a configured `name` stays as written. Only the name depends on the language, so the
+     * mode keeps everything else, and with it the current selection.
+     */
+    public setLanguage(language: Language): void {
+        this.name = MapMode._name(this.vacuumPlatform, this.config, language);
+    }
 
     /** `room_names` with a number as its text; an entry that is not text, a number or `false` is left out. */
     private static _roomNames(names: MapModeConfig["room_names"]): { [roomId: string]: string | false } {
@@ -80,7 +100,8 @@ export class MapMode {
         public readonly config: MapModeConfig,
         language: Language,
     ) {
-        this.name = config.name ?? localize("map_mode.invalid", language);
+        this.vacuumPlatform = vacuumPlatform;
+        this.name = MapMode._name(vacuumPlatform, config, language);
         this.icon = config.icon ?? "mdi:help";
         this.idType = config.id_type;
         this.selectionType = config.selection_type
@@ -102,7 +123,7 @@ export class MapMode {
         this.roomLabelOffsets = config.room_label_offsets ?? {};
         this.roomNames = MapMode._roomNames(config.room_names);
         this.variables = config.variables ?? {};
-        this._applyTemplateIfPossible(vacuumPlatform, config, language);
+        this._applyTemplateIfPossible(vacuumPlatform, config);
         if (!MapMode.PREDEFINED_SELECTION_TYPES.includes(this.selectionType)) {
             this.runImmediately = false;
         }
@@ -243,10 +264,9 @@ export class MapMode {
         };
     }
 
-    private _applyTemplateIfPossible(vacuumPlatform: string, config: MapModeConfig, language: Language): void {
+    private _applyTemplateIfPossible(vacuumPlatform: string, config: MapModeConfig): void {
         if (!config.template || !PlatformGenerator.isValidModeTemplate(vacuumPlatform, config.template)) return;
         const templateValue = PlatformGenerator.getModeTemplate(vacuumPlatform, config.template);
-        if (!config.name && templateValue.name) this.name = localize(templateValue.name, language);
         if (!config.icon && templateValue.icon) this.icon = templateValue.icon;
         if (!config.selection_type && templateValue.selection_type)
             this.selectionType = SelectionType[templateValue.selection_type as unknown as keyof typeof SelectionType];

@@ -93,7 +93,7 @@ Features include:
     <td>string</td>
     <td>no</td>
     <td><i>autodetected</i></td>
-    <td>Overrides autodetected language (<a href="#translations">supported languages</a>)</td>
+    <td>Overrides autodetected language (<a href="#translations">supported languages</a>). Applies to every text of the card, generated mode names, tile labels and icon tooltips included; without it they all follow the user's Home Assistant language</td>
   </tr>
   <tr>
     <td><code>action_handler_id</code></td>

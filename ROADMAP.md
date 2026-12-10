@@ -63,8 +63,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Keyboard and screen-reader access** (`src/card/render.ts`, `src/components/*`): `role`,
   `tabindex`, a localized name and Enter/Space on every control; a keyboard path for map
   selections decided separately.
-- **One language per card** (`src/card/presets.ts`, `src/xiaomi-vacuum-map-card.ts`): pass
-  `config.language ?? hass.locale.language` to the mode and icon/tile generators.
 - **Malformed input reported, not thrown** (`src/components/icons-wrapper.ts`, `src/card/actions.ts`,
   `src/components/tile.ts`, `src/card/events.ts`, `render()` before `hass`): coerce menu values,
   report a bad `jsonify` value, return nothing without `hass`. *Needs council* for the `precision`

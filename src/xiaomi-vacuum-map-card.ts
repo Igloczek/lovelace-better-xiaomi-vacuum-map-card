@@ -31,7 +31,7 @@ import { installLegacyCardAlias } from "./card-element-names";
 import { MapView } from "./model/map-view-store";
 import { MapRefreshState } from "./model/map-refresh-policy";
 import { RotateEventDetail } from "./pinch-zoom/pinch-zoom";
-import { localize, localizeWithHass } from "./localize/localize";
+import { cardLanguage, localize, localizeWithHass } from "./localize/localize";
 import PinchZoom from "./pinch-zoom";
 import "./pinch-zoom";
 import { ManualRectangle } from "./model/map_objects/manual-rectangle";
@@ -137,6 +137,7 @@ import {
     type CardAreaMapping,
 } from "./card/area-mapping";
 import { entityNamesChanged, refreshGeneratedIconsAndTiles, rememberRegistrySnapshot } from "./card/registry";
+import { cardLanguageChanged, followCardLanguage } from "./card/language";
 import { handleServiceCallGet } from "./card/run";
 import { activityAt, activityStyle, resetActivities, type Activity, type ActivityState } from "./card/control-activity";
 import {
@@ -359,6 +360,7 @@ export class XiaomiVacuumMapCard extends LitElement {
 
     public set hass(hass: HomeAssistantFixed) {
         const firstHass = !this._hass && hass;
+        const oldHass = this._hass;
         this._hass = hass;
         this.lastHassUpdate = new Date();
         if (firstHass) {
@@ -367,6 +369,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         if (this.config) advanceCardActiveRun(this);
         if (this.config) advanceCardLivePath(this);
         if (this.config && !firstHass) refreshDefaultModes(this);
+        if (cardLanguageChanged(this, oldHass)) followCardLanguage(this);
     }
 
     public static async getConfigElement(): Promise<LovelaceCardEditor> {
@@ -610,6 +613,10 @@ export class XiaomiVacuumMapCard extends LitElement {
         // formatter, changes no entity state; without this the tiles keep the old label and icon.
         const oldHass = changedProps.get("_hass") as HomeAssistantFixed | undefined;
         if (entityNamesChanged(oldHass, this.hass)) {
+            return true;
+        }
+        // The user switched Home Assistant's language: every text of the card follows it.
+        if (cardLanguageChanged(this, oldHass)) {
             return true;
         }
         // The floor an area mode is drawn for (Roborock's current-map select, #120).
@@ -927,13 +934,14 @@ export class XiaomiVacuumMapCard extends LitElement {
         internalVariables: VariablesStorage,
     ): Promise<[IconActionConfig[], TileConfig[]]> {
         const vacuumPlatform = PlatformGenerator.getPlatformName(config.vacuum_platform);
+        const language = cardLanguage(this.hass, this.config);
         const iconsPromise = GeneratorWrapper.generate(
             this.hass,
             config.icons,
             config.entity,
             vacuumPlatform,
             internalVariables,
-            this.config.language,
+            language,
             config.append_icons ?? false,
             (t: IconActionConfig) => t.icon_id,
             sortByOrder,
@@ -945,7 +953,7 @@ export class XiaomiVacuumMapCard extends LitElement {
             config.entity,
             vacuumPlatform,
             internalVariables,
-            this.config.language,
+            language,
             config.append_tiles ?? false,
             (t: TileConfig) => t.tile_id,
             sortByOrder,

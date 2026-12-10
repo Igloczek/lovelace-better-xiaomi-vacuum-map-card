@@ -1,7 +1,8 @@
 import type { HomeAssistantFixed } from "../types/fixes";
-import type { CardPresetConfig, EntityRegistryEntry } from "../types/types";
+import type { CardPresetConfig, EntityRegistryEntry, Language } from "../types/types";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { lookupEntityRegistry } from "../entity-registry";
+import { cardLanguage } from "../localize/localize";
 import { getWatchedEntities } from "../utils";
 import { getAllPresets, setPreset } from "./presets";
 
@@ -43,6 +44,8 @@ interface RegistrySnapshot {
     config: CardPresetConfig;
     formatEntityName: HomeAssistantFixed["formatEntityName"];
     signature: string;
+    /** The language the generated labels and tooltips are written in. */
+    language: Language;
 }
 
 /** The registry state the current preset's generated tiles and icons were built from. */
@@ -118,9 +121,11 @@ function snapshotMatches(
     index: number,
     config: CardPresetConfig,
     signature: string,
+    language: Language,
 ): boolean {
     return (
         snapshot !== undefined &&
+        snapshot.language === language &&
         snapshot.index === index &&
         snapshot.config === config &&
         snapshot.formatEntityName === hass.formatEntityName &&
@@ -150,6 +155,7 @@ export function rememberRegistrySnapshot(card: XiaomiVacuumMapCard): void {
                 config,
                 formatEntityName: hass.formatEntityName,
                 signature: registrySignature(hass, config, lookup.entries),
+                language: cardLanguage(hass, card.config),
             });
         })
         .catch(() => undefined);
@@ -186,7 +192,8 @@ export function refreshGeneratedIconsAndTiles(card: XiaomiVacuumMapCard): void {
             // retries because the failed lookup was not cached.
             if (lookup.failed) return;
             const signature = registrySignature(hass, config, lookup.entries);
-            if (snapshotMatches(registrySnapshots.get(card), hass, index, config, signature)) return;
+            const language = cardLanguage(hass, card.config);
+            if (snapshotMatches(registrySnapshots.get(card), hass, index, config, signature, language)) return;
 
             const [icons, tiles] = await card._getIconsAndTiles(config, variables);
             // A newer registry snapshot or preset switch won while the generators ran: its answer
@@ -205,6 +212,7 @@ export function refreshGeneratedIconsAndTiles(card: XiaomiVacuumMapCard): void {
                 config,
                 formatEntityName: hass.formatEntityName,
                 signature,
+                language,
             });
             card.requestUpdate();
         })
