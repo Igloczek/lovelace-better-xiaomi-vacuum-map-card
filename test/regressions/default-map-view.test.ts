@@ -523,6 +523,63 @@ describe("configured default map view in the card", () => {
     });
 });
 
+/**
+ * A cropped map (`map_source.crop`): the content's box starts `left`/`top` before the viewport's
+ * corner and is `left + right` wider, so the centred view and the rotation pivot are measured from
+ * the crop's window, not from the uncropped image. `test/visual/cropped-map-view.spec.ts` proves the
+ * same in Chromium and WebKit by the painted map.
+ */
+describe("configured default map view on a cropped map", () => {
+    const CROPPED_LAYOUT: MapLayout = {
+        viewportWidth: 400,
+        viewportHeight: 300,
+        // crop left 50 + right 50, top 20 + bottom 0
+        contentWidth: 500,
+        contentHeight: 320,
+    };
+
+    async function mountCropped(mapView: XiaomiVacuumMapCardConfig["map_view"]): Promise<MapFixture> {
+        const clock = useHarnessClock();
+        const fixture = loadSyntheticFixture();
+        const base = fixtureConfig(fixture);
+        const config = defaultViewConfig({
+            map_view: mapView,
+            map_rotation: 0,
+            map_source: { ...base.map_source, crop: { left: 50, right: 50, top: 20, bottom: 0 } },
+        });
+        const hass = fixtureHass(fixture);
+        const card = await mountCard(config, hass);
+        giveMapLayout(card, CROPPED_LAYOUT);
+        await card.fireMapLoad();
+        return { card, clock, hass, config };
+    }
+
+    it("opens map_view {scale: 1} at the neutral view instead of shifting by the crop", async () => {
+        const { card } = await mountCropped({ scale: 1 });
+
+        expect(viewState(card)).toEqual({ mapScale: 1, mapX: 0, mapY: 0, mapRotation: 0 });
+    });
+
+    it("zooms a configured scale about the middle of the crop's window", async () => {
+        const { card } = await mountCropped({ scale: 2, x: 10, y: -5 });
+
+        // the viewport's middle is content point (200 + 50, 150 + 20); it stays there, then moves
+        expect(viewState(card)).toEqual({ mapScale: 2, mapX: -250 + 10, mapY: -170 - 5, mapRotation: 0 });
+    });
+
+    it("turns a rotation step about the middle of the crop's window", async () => {
+        const { card, clock } = await mountCropped({ scale: 2 });
+
+        (card.element as unknown as { _rotateMap: () => void })._rotateMap();
+        await settle(card.element);
+        await clock.advance(400);
+
+        // Content point (250, 170) is 10 px below the content centre (250, 160); turned 90° it is
+        // 10 px left of it, and it still sits in the viewport's middle: -50 + x + 2 * 240 = 200.
+        expect(viewState(card)).toEqual({ mapScale: 2, mapX: -230, mapY: -150, mapRotation: 90 });
+    });
+});
+
 describe("storage key compatibility", () => {
     const keyOf = (card: CardHandle): string =>
         (card.element as unknown as { _getMapViewKey: () => string })._getMapViewKey();

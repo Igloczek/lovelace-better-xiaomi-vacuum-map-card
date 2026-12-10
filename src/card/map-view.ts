@@ -134,14 +134,37 @@ export function getNeutralMapView(card: XiaomiVacuumMapCard): MapView {
 }
 
 /**
+ * The preset's `map_source.crop`, read the way the render reads it: a value that is not a number
+ * crops nothing. A crop is rendered as negative margins on the map content, so the content's box
+ * starts `left`/`top` pixels before the viewport's corner and is `left + right` pixels wider and
+ * `top + bottom` pixels taller than the viewport; the neutral view (no transform) shows the crop's
+ * window.
+ */
+export function getMapCrop(card: XiaomiVacuumMapCard): { top: number; bottom: number; left: number; right: number } {
+    const crop = card._getCurrentPreset()?.map_source?.crop;
+    return {
+        top: Number(crop?.top) || 0,
+        bottom: Number(crop?.bottom) || 0,
+        left: Number(crop?.left) || 0,
+        right: Number(crop?.right) || 0,
+    };
+}
+
+/**
  * Converts a configured view into the pinch-zoom transform.
  *
  * A configured `x`/`y` is an offset from the centred view, so `map_view: {scale: 1.5}` opens
- * exactly where one press of the zoom-in control leaves the map, at any card width. The
- * transform, on the other hand, positions the content's top-left corner, so the centred view has
- * to be expressed in that space: put the content centre in the viewport centre, then add the
- * configured offset. Rotation needs no extra term because the CSS transform already pivots on
- * the content centre, which makes the converted offsets screen offsets at any angle.
+ * exactly where one press of the zoom-in control leaves the map, at any card width. The centred
+ * view is the neutral view zoomed and turned about the middle of the viewport: the map point the
+ * neutral view shows in the viewport's middle stays there. The transform positions the content
+ * box's top-left corner and the CSS rotation pivots on the content centre, so the content centre is
+ * put in the viewport's middle and then moved by where that map point lies from it, turned with the
+ * map, before the configured offset is added. The offsets are therefore screen offsets at any
+ * angle.
+ *
+ * Without a crop that map point is the content centre. A crop moves the content's box (see
+ * `getMapCrop`): the box starts `left`/`top` before the viewport, and the point lies
+ * `(left - right) / 2`, `(top - bottom) / 2` from the content centre.
  *
  * Stored views are deliberately not passed through here: a gesture's offsets are already
  * transform values.
@@ -156,10 +179,20 @@ export function centreConfiguredView(card: XiaomiVacuumMapCard, view: MapView): 
     if (!bounds.width || !bounds.height) {
         return view;
     }
+    const crop = getMapCrop(card);
+    const pointX = (crop.left - crop.right) / 2;
+    const pointY = (crop.top - crop.bottom) / 2;
+    const radians = ((Number(view.rotation) || 0) * Math.PI) / 180;
+    const cos = Math.cos(radians);
+    const sin = Math.sin(radians);
     return {
         ...view,
-        x: bounds.width / 2 - (view.scale * content.offsetWidth) / 2 + view.x,
-        y: bounds.height / 2 - (view.scale * content.offsetHeight) / 2 + view.y,
+        x: bounds.width / 2 + crop.left - view.scale * (content.offsetWidth / 2 + pointX * cos - pointY * sin) + view.x,
+        y:
+            bounds.height / 2 +
+            crop.top -
+            view.scale * (content.offsetHeight / 2 + pointX * sin + pointY * cos) +
+            view.y,
     };
 }
 
@@ -372,11 +405,13 @@ export function setRotation(card: XiaomiVacuumMapCard, degrees: number): void {
         const bounds = pinchZoom.getBoundingClientRect();
         const scale = pinchZoom.scale;
         if (bounds.width && bounds.height && scale) {
-            // centre of the map content and of the viewport, both in unrotated content pixels
+            // The centre of the map content, and the viewport's middle measured from the content's
+            // box, which a crop starts before the viewport's corner (see `getMapCrop`).
+            const crop = getMapCrop(card);
             const centerX = zoomerContent.offsetWidth / 2;
             const centerY = zoomerContent.offsetHeight / 2;
-            const viewX = bounds.width / 2;
-            const viewY = bounds.height / 2;
+            const viewX = bounds.width / 2 + crop.left;
+            const viewY = bounds.height / 2 + crop.top;
             const offsetX = (viewX - pinchZoom.x) / scale - centerX;
             const offsetY = (viewY - pinchZoom.y) / scale - centerY;
             const radians = ((rotation - previousRotation) * Math.PI) / 180;

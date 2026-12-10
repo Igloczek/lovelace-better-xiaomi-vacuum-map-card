@@ -65,8 +65,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   `src/components/tile.ts`, `src/card/events.ts`, `render()` before `hass`): coerce menu values,
   report a bad `jsonify` value, return nothing without `hass`. *Needs council* for the `precision`
   range and the out-of-range `map_mode.set` index.
-- **Crop in the view maths** (`src/card/map-view.ts` `centreConfiguredView`, `setRotation`): add
-  the `map_source.crop` offsets so `map_view`, reset and rotation pivot match the docs.
 - **Mode ids that are not segments** (`src/card/selection.ts`, `src/card/rooms.ts`,
   `rand256_valetudo_re.json`): let a ROOM mode say its ids are zones or spots, so camera rooms and
   the stale audit leave them alone. *Needs council*.
@@ -78,9 +76,8 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Module split** (`src/xiaomi-vacuum-map-card.ts` tap handling and `render()` side effects,
   `src/card/selection.ts` room building, `src/model/room-color-detector.ts`, `src/utils.ts`): one
   module per pull request, state changes moved to `willUpdate`.
-- **Test gaps**: a cropped map, WebKit gestures,
-  keyboard use of a control, a resize between a point tap and Start, and the always-skipped
-  `test/smoke.test.ts`.
+- **Test gaps**: WebKit gestures, keyboard use of a control, a resize between a point tap and Start,
+  and the always-skipped `test/smoke.test.ts`.
 - **Browser suites** (`test/visual/*.spec.ts`, `test/e2e/specs/*.spec.ts`, both Playwright
   configs): replace `waitForTimeout` with conditions and run every spec in WebKit unless excluded.
 

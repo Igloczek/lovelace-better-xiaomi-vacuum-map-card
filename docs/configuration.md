@@ -155,6 +155,8 @@ The scale is applied around the centre of the map area, exactly like the zoom-in
 are offsets from that centred view: `map_view: {scale: 2.5}` changes the zoom and keeps the map
 centred at any card width, while `x: 40` moves it 40 layout pixels to the right of the centred
 position. Rotation pivots on the same centre, so the offsets stay screen offsets at every angle.
+With [`crop`](#cropping-options) the centre is the middle of the cropped map, the part the card
+shows.
 
 | Key        | Type   | Required | Default        | Description                                                                                  |
 |------------|--------|----------|----------------|----------------------------------------------------------------------------------------------|

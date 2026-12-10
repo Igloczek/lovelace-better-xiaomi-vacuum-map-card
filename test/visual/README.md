@@ -165,6 +165,15 @@ pointer through two mouse-wheel steps and under the fingers through a pinch (rea
 Chromium, dispatched pointer events in WebKit), and the zoom buttons must scale it about the middle
 of the map. `setZoom` in the harness sets the transform directly, so it cannot see these paths.
 
+`cropped-map-view.spec.ts` runs in Chromium and WebKit on a cropped map, with no baselines:
+`croppedMapConfig()` in `cropped-map.ts` is the apartment plan with an uneven `map_source.crop` on
+all four sides, for any spec that needs a cropped map. A green square laid out in the map content
+marks the point the neutral view shows in the middle of the map area. Found by its pixels, and its
+layout box agreeing, it must stay in the middle for `map_view` scales 1 and 2.5, move by exactly
+`x`/`y`, stay there with `rotation` 0, 90, 180 and 270, turn about the middle of the map area with
+each 90° rotation step and with a free rotation gesture, and come back with the reset control, to
+the configured view or to the neutral one.
+
 `map-view-robustness.spec.ts` asserts geometry only — no screenshots — so it also runs on a
 developer machine. It reads the map point in the middle of the viewport from the rendered
 transform, and the living room's outline against the room's place in the rendered image:
