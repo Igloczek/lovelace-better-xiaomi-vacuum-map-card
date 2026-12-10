@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { addRectangle } from "../../src/card/selection";
+import { addRectangle } from "../../src/card/zones";
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import type { CardHandle, MockHass } from "../harness";
 import {

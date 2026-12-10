@@ -154,15 +154,9 @@ import {
     renderMapFeedback,
     scheduleFloatingFeedback,
 } from "./card/action-feedback";
-import {
-    createContext,
-    drawSelection,
-    getSelection,
-    placeDefaultRectangle,
-    setCurrentMode,
-    updateSelectables,
-} from "./card/selection";
+import { createContext, drawSelection, getSelection, setCurrentMode, updateSelectables } from "./card/selection";
 import { cardStyles } from "./card/styles";
+import { placeDefaultRectangle } from "./card/zones";
 import { pressable } from "./pressable-directive";
 import {
     advanceCardLivePathOnUpdate,

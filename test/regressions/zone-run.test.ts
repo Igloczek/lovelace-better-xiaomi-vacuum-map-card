@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ACTIVE_ROOM_RUN_STORE_KEY } from "../../src/const";
 import { loadActiveRoomRun } from "../../src/model/active-room-run";
-import { addRectangle } from "../../src/card/selection";
+import { addRectangle } from "../../src/card/zones";
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import type { CardHandle } from "../harness";
 import {

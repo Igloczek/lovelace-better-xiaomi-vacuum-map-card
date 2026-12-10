@@ -9,7 +9,7 @@ import { RepeatsType } from "../model/map_mode/repeats-type";
 import { feedbackAt, RUN_PLACE } from "./action-feedback";
 import { busyGlyph, ControlFeedback } from "./control-feedback";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
-import { addRectangle } from "./selection";
+import { addRectangle } from "./zones";
 import { handleRunAction } from "./run";
 import { selectionChanged } from "./selection";
 
