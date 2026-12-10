@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Не указано свойство: calibration_source",
                 "ambiguous": "Допустим только один источник для калибровки",
-                "none_provided": "Не предоставлен источник калибровки",
                 "calibration_points": {
                     "invalid_number": "Для калибровки требуется 3 или 4 точки",
                     "missing_map": "Каждая точка калибровки должна содержать координаты карты",
@@ -232,11 +231,6 @@
         "meter_shortcut": "м",
         "meter_squared_shortcut": "м²",
         "minute_shortcut": "мин"
-    },
-    "popups": {
-        "success": "Успех!",
-        "no_selection": "Ничего не выбрано",
-        "failed": "Не удалось вызвать службу"
     },
     "feedback": {
         "select_first": "Сначала выберите что-нибудь на карте",

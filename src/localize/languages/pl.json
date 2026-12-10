@@ -41,7 +41,6 @@
             "calibration_source": {
                 "missing": "Brakujący parametr: calibration_source",
                 "ambiguous": "Można podać tylko jedno źródło kalibracji",
-                "none_provided": "Nie podano źródła kalibracji",
                 "calibration_points": {
                     "invalid_number": "Wymagane 3 bądź 4 punkty kalibracyjne",
                     "missing_map": "Każdy punkt kalibracyjny musi posiadać współrzędne na mapie",
@@ -243,11 +242,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "min"
-    },
-    "popups": {
-        "success": "Usługa wywołana!",
-        "no_selection": "Nie wybrano zaznaczenia",
-        "failed": "Błąd wywołania usługi"
     },
     "feedback": {
         "select_first": "Najpierw zaznacz coś na mapie",

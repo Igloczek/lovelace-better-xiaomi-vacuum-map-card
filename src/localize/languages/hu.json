@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Hiányzó tulajdonság: calibration_source",
                 "ambiguous": "Csak egy kalibrálási forrás engedélyezett",
-                "none_provided": "Nincs kalibrálási forrás megadva",
                 "calibration_points": {
                     "invalid_number": "Pontosan 3 vagy 4 kalibrálási pont szükséges",
                     "missing_map": "Minden kalibrálási pontnak tartalmaznia kell térkép koordinátákat",
@@ -232,11 +231,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "p"
-    },
-    "popups": {
-        "success": "Siker!",
-        "no_selection": "Nincs kiválasztva",
-        "failed": "Nem sikerült meghívni a szolgáltatást"
     },
     "feedback": {
         "select_first": "Először válasszon ki valamit a térképen",

@@ -57,6 +57,7 @@ export class TilesWrapper extends RootlessLitElement {
                         ></better-xvmc-tile>
                     `;
                     })}
+                </div>
         `;
     }
 

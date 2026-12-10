@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Липсващо свойство: calibration_source",
                 "ambiguous": "Позволен е само един източник на калибриране",
-                "none_provided": "Не е намерен източник на калибриране",
                 "calibration_points": {
                     "invalid_number": "Необходими са точно 3 или 4 източника на калибриране",
                     "missing_map": "Всяка точка за калибриране трябва да притежава координати от картата",
@@ -232,11 +231,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "min"
-    },
-    "popups": {
-        "success": "Успех!",
-        "no_selection": "Не е предоставена селекция",
-        "failed": "Неуспех при повикване на service"
     },
     "feedback": {
         "select_first": "Първо изберете нещо на картата",

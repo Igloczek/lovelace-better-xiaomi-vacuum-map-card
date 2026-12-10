@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Propietat no trobada: calibration_source",
                 "ambiguous": "Només es permet una font de calibratge",
-                "none_provided": "No s'ha proporcionat cap font de calibratge",
                 "calibration_points": {
                     "invalid_number": "Es requereixen exactament 3 o 4 punts de calibratge",
                     "missing_map": "Cada punt de calibratge ha de contenir coordenades del mapa",
@@ -220,11 +219,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "min"
-    },
-    "popups": {
-        "success": "Fet!",
-        "no_selection": "No s'ha proporcionat cap selecció",
-        "failed": "No s'ha pogut trucar al servei"
     },
     "feedback": {
         "select_first": "Primer seleccioneu alguna cosa al mapa",

@@ -39,7 +39,6 @@
             "calibration_source": {
                 "missing": "Λείπει η ιδιότητα: calibration_source",
                 "ambiguous": "Επιτρέπεται μόνο μία πηγή βαθμονόμησης",
-                "none_provided": "Δεν ρυθμίστηκε πηγή βαθμονόμησης",
                 "calibration_points": {
                     "invalid_number": "Απαιτούνται ακριβώς 3 ή 4 σημεία βαθμονόμησης",
                     "missing_map": "Κάθε σημείο βαθμονόμησης πρέπει να περιέχει συντεταγμένες του χάρτη",
@@ -281,11 +280,6 @@
         "meter_shortcut": "μ",
         "meter_squared_shortcut": "τ.μ.",
         "minute_shortcut": "λεπ"
-    },
-    "popups": {
-        "success": "Επιτυχία!",
-        "no_selection": "Δεν δόθηκε επιλογή",
-        "failed": "Αποτυχία κλήσης υπηρεσίας"
     },
     "feedback": {
         "select_first": "Επιλέξτε πρώτα κάτι στον χάρτη",

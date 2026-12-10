@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "缺少属性：calibration_source",
                 "ambiguous": "只允许一个校准源",
-                "none_provided": "未提供校准源",
                 "calibration_points": {
                     "invalid_number": "需要3或4个校准点",
                     "missing_map": "每个校准点必须包含地图坐标",
@@ -208,11 +207,6 @@
         "meter_shortcut": "米",
         "meter_squared_shortcut": "平米",
         "minute_shortcut": "分钟"
-    },
-    "popups": {
-        "success": "指令发送成功！",
-        "no_selection": "未提供选择",
-        "failed": "调用服务失败"
     },
     "feedback": {
         "select_first": "请先在地图上选择",

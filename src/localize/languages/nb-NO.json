@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Mangler egenskap: calibration_source",
                 "ambiguous": "Kun en kalibreringskilde tillatt",
-                "none_provided": "Ingen kalibreringskilde spesifisert",
                 "calibration_points": {
                     "invalid_number": "Eksakt 3 eller 4 kalibreringspunkter kreves",
                     "missing_map": "Hvert kalibreringspunkt må inneholde koordinater for kart",
@@ -206,11 +205,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "min"
-    },
-    "popups": {
-        "success": "Suksess!",
-        "no_selection": "Ingen valg er gitt",
-        "failed": "Kunne ikke kalle tjenesten"
     },
     "feedback": {
         "select_first": "Velg noe på kartet først",

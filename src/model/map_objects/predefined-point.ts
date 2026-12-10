@@ -97,12 +97,7 @@ export class PredefinedPoint extends PredefinedMapObject {
 
     public static override get styles(): CSSResultGroup {
         return css`
-            .predefined-point-wrapper {
-            }
-
             .predefined-point-icon-wrapper {
-                x: var(--x-icon);
-                y: var(--y-icon);
                 height: var(--map-card-internal-predefined-point-icon-wrapper-size);
                 width: var(--map-card-internal-predefined-point-icon-wrapper-size);
                 border-radius: var(--map-card-internal-small-radius);

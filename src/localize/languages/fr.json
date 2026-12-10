@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Paramètre manquant : calibration_source",
                 "ambiguous": "Une seule source de calibration autorisée",
-                "none_provided": "Aucune source de calibration fournie",
                 "calibration_points": {
                     "invalid_number": "3 ou 4 points de calibration sont nécessaires",
                     "missing_map": "Chaque point de calibration doit avoir des coordonnées de carte",
@@ -253,11 +252,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "min"
-    },
-    "popups": {
-        "success": "Réussi !",
-        "no_selection": "Sélection non fournie",
-        "failed": "L'appel au service a échoué"
     },
     "feedback": {
         "select_first": "Sélectionnez d'abord quelque chose sur la carte",

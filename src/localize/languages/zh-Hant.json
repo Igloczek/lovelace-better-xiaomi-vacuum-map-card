@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "設定錯誤: calibration_source",
                 "ambiguous": "只允許一個校準源",
-                "none_provided": "未提供校準源",
                 "calibration_points": {
                     "invalid_number": "需要 3 或 4 個校準點",
                     "missing_map": "每個校準點必須包含地圖座標",
@@ -206,11 +205,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "分鐘"
-    },
-    "popups": {
-        "success": "Success!",
-        "no_selection": "未選擇目標",
-        "failed": "執行服務失敗"
     },
     "feedback": {
         "select_first": "請先在地圖上選擇",

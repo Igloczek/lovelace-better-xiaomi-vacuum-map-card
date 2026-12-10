@@ -446,9 +446,6 @@ export class Room extends PredefinedMapObject {
 
     public static override get styles(): CSSResultGroup {
         return css`
-            .room-wrapper {
-            }
-
             .room-outline {
                 stroke: var(--map-card-internal-room-outline-line-color);
                 stroke-width: calc(var(--map-card-internal-room-outline-line-width) / var(--map-scale));
@@ -461,8 +458,6 @@ export class Room extends PredefinedMapObject {
             }
 
             .room-icon-wrapper {
-                x: var(--x-icon);
-                y: var(--y-icon);
                 height: var(--map-card-internal-room-icon-wrapper-size);
                 width: var(--map-card-internal-room-icon-wrapper-size);
                 border-radius: var(--map-card-internal-small-radius);

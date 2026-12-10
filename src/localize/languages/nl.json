@@ -36,7 +36,6 @@
             "calibration_source": {
                 "missing": "Ontbrekende parameter: calibration_source",
                 "ambiguous": "Slechts één kalibratiebron toegestaan",
-                "none_provided": "Geen kalibratiebron opgegeven",
                 "calibration_points": {
                     "invalid_number": "Precies 3 of 4 kalibratiepunten vereist",
                     "missing_map": "Elk kalibratiepunt moet kaart-coördinaten bevatten",
@@ -232,11 +231,6 @@
         "meter_shortcut": "m",
         "meter_squared_shortcut": "m²",
         "minute_shortcut": "min"
-    },
-    "popups": {
-        "success": "Succes!",
-        "no_selection": "Geen selectie opgegeven",
-        "failed": "Fout bij aanroepen service"
     },
     "feedback": {
         "select_first": "Selecteer eerst iets op de kaart",

@@ -459,12 +459,6 @@ export class ManualRectangle extends MapObject {
                 cursor: grab;
             }
 
-            .manual-rectangle-wrapper {
-            }
-
-            .manual-rectangle-wrapper.selected {
-            }
-
             /* A wider stroke in the card's background colour under the zone's own outline, so the
                outline reads on white floor and on coloured rooms alike. */
             .manual-rectangle-halo {

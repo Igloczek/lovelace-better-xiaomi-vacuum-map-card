@@ -117,17 +117,7 @@ export class PredefinedMultiRectangle extends PredefinedMapObject {
 
     public static override get styles(): CSSResultGroup {
         return css`
-            .predefined-rectangle-wrapper {
-            }
-
-            .predefined-rectangle-wrapper.selected {
-            }
-
             .predefined-rectangle {
-                width: var(--width);
-                height: var(--height);
-                x: var(--x);
-                y: var(--y);
                 stroke: var(--map-card-internal-predefined-rectangle-line-color);
                 stroke-linejoin: round;
                 stroke-dasharray: calc(
@@ -141,8 +131,6 @@ export class PredefinedMultiRectangle extends PredefinedMapObject {
             }
 
             .predefined-rectangle-icon-wrapper {
-                x: var(--x-icon);
-                y: var(--y-icon);
                 height: var(--map-card-internal-predefined-rectangle-icon-wrapper-size);
                 width: var(--map-card-internal-predefined-rectangle-icon-wrapper-size);
                 border-radius: var(--map-card-internal-small-radius);

@@ -54,7 +54,7 @@ export class DropdownMenu<T extends DropdownEntry> extends RootlessLitElement {
         const currentValue = this.values[this.currentIndex];
         return html`
             <ha-dropdown distance="-50" class="dropdown-menu ${this.additionalClasses.join(" ")}" fixed="true" activatable>
-                <div class="dropdown-menu-button clickable" slot="trigger" alt="bottom align">
+                <div class="dropdown-menu-button clickable" slot="trigger">
                     <paper-button
                         class="dropdown-menu-button-button"
                         data-menu-id=${this.menuId ?? nothing}
@@ -121,10 +121,6 @@ export class DropdownMenu<T extends DropdownEntry> extends RootlessLitElement {
 
           .dropdown-menu-button {
             display: inline-flex;
-          }
-
-          .dropdown-list-item:host:host {
-            flex-grow: 1;
           }
 
           .dropdown-menu-button-button {
