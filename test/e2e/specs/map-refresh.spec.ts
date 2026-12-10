@@ -29,7 +29,10 @@ import {
  *   soon as the press's answer allows: "Already up to date" within moments of the answer, not after
  *   a fixed wait (maintainer, 2026-12-03);
  * - a deferred press (the debouncer) is told from a download by Home Assistant's own ordering: the
- *   button's state is written just before the press, so a deferred answer follows it at once.
+ *   button's state is written just before the press, so a deferred answer follows it at once;
+ * - Home Assistant's five-minute access-token rotation writes the camera's whole state, carrying the
+ *   timestamps of a download that brought the same map: it is no new map, inside a press or after
+ *   its result (the fake rotates on demand, as a full run once hit by chance).
  *
  * It runs in Chromium and WebKit; the control is proven painted in its box by its pixels.
  */
@@ -228,6 +231,16 @@ test.describe("map refresh control with Xiaomi Cloud Map Extractor's force_updat
         expect(same.ms).toBeLessThan(DOWNLOAD_MS + PROMPT_MS);
         expect(same.afterAnswer, "said within moments of the answer, no fixed wait").toBeLessThan(250);
 
+        // The token rotation lands inside the press, after a download that brought the same map and
+        // wrote no state: it carries that download's timestamps, which are no new map.
+        const rotated = await press(page, target, "same_map", { ...v12, rotateToken: true });
+        expect(rotated.title).toBe("Already up to date");
+        expect(rotated.tone).toBe("neutral");
+        // A rotation while that result is shown does not turn it into "Map updated" either.
+        await wsSend("call_service", { domain: "xiaomi_cloud_map_extractor", service: "e2e_rotate_token" });
+        await page.waitForTimeout(500);
+        expect((await controlState(target)).title, "a rotation after the result").toBe("Already up to date");
+
         // A download error the extractor keeps the old map for fails the press, with the reason.
         const error = await press(page, target, "download_error", v12);
         expect(error.label).toBe("Couldn't refresh the map: The map could not be downloaded from the cloud");
@@ -324,12 +337,16 @@ async function press(
     page: Page,
     target: CardHandle,
     result: "new_map" | "same_map" | "download_error" | "update_failed" | "hang",
-    options: { extractorVersion?: "1.0.11" | "1.0.12"; screenshotBusy?: string } = {},
+    options: { extractorVersion?: "1.0.11" | "1.0.12"; screenshotBusy?: string; rotateToken?: boolean } = {},
 ): Promise<Pressed> {
     await wsSend("call_service", {
         domain: "xiaomi_cloud_map_extractor",
         service: "e2e_next_download",
-        service_data: { result, extractor_version: options.extractorVersion ?? "1.0.11" },
+        service_data: {
+            result,
+            extractor_version: options.extractorVersion ?? "1.0.11",
+            rotate_token: options.rotateToken ?? false,
+        },
     });
     for (let taps = 0; (await controlState(target)).label !== "Refresh map"; taps++) {
         expect(taps, "the control returns to rest at a tap").toBeLessThan(3);

@@ -65,11 +65,24 @@ interface DownloadTimestamps {
     success: unknown;
 }
 
+/**
+ * The camera as the card last took it in: what a later state is compared with to tell a new map.
+ * `cameraMoved` moves it on over an access-token rotation.
+ */
+export interface CameraSeen {
+    /** The state and attributes without the token and the picture URL built from it. */
+    signature: string;
+    /** The same without the download timestamps either. */
+    content: string;
+    /** The access token. */
+    token: unknown;
+}
+
 /** A press in flight: the camera's state when it went out, and how far the press has got. */
 export interface MapRefreshBusy {
     /** The pressed entity. */
     entity: string;
-    signature: string;
+    camera: CameraSeen;
     timestamps: DownloadTimestamps;
     since: number;
     /**
@@ -94,7 +107,7 @@ export interface MapRefreshResult {
     /** The message on the control for it: the result is current only while that message is shown. */
     message: FeedbackMessage;
     /** The camera when it was shown: a new map after "up to date" turns it into "updated". */
-    signature: string;
+    camera: CameraSeen;
 }
 
 /** The control's result and its way back to rest; one per card. */
@@ -183,15 +196,37 @@ export function mapRefreshButtonChanged(card: XiaomiVacuumMapCard, oldHass: Home
 // deferred press answers before any download: that answer proves nothing, so the card keeps waiting
 // for the camera.
 
-/**
- * The camera's state without the parts Home Assistant rotates on its own: the access token (every
- * few minutes) and the picture URL built from it. Any other change after a press is the new map.
- */
-function cameraSignature(camera: HassEntity | undefined): string {
-    if (!camera) return "";
+/** The camera's state, in the parts that tell a new map (`CameraSeen`). */
+function cameraSeen(camera: HassEntity | undefined): CameraSeen {
+    if (!camera) return { signature: "", content: "", token: undefined };
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { access_token, entity_picture, ...attributes } = camera.attributes ?? {};
-    return JSON.stringify([camera.state, attributes]);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { last_update_timestamp, last_successful_update_timestamp, ...content } = attributes;
+    return {
+        signature: JSON.stringify([camera.state, attributes]),
+        content: JSON.stringify([camera.state, content]),
+        token: access_token,
+    };
+}
+
+/**
+ * Whether the camera has changed since `seen` in a way that can only be a new map (or a failure).
+ *
+ * Home Assistant rotates every camera's access token every five minutes and writes each camera's
+ * whole state to do it. The extractor's coordinator keeps the timestamps of a download that brought
+ * the same map (it writes no state for it, `always_update=False`), so that rotation carries them:
+ * download timestamps that move together with the token are no sign of a new map. A new map writes
+ * its own state, with the token it has. Over a rotation `seen` moves on to the rotated state, so
+ * only a later change counts.
+ */
+function cameraMoved(seen: CameraSeen, camera: HassEntity | undefined): boolean {
+    const now = cameraSeen(camera);
+    if (now.token !== seen.token && now.content === seen.content) {
+        Object.assign(seen, now);
+        return false;
+    }
+    return now.signature !== seen.signature;
 }
 
 function downloadTimestamps(camera: HassEntity | undefined): DownloadTimestamps {
@@ -244,7 +279,7 @@ function cameraOutcome(
     busy: MapRefreshBusy,
     camera: HassEntity | undefined,
 ): { outcome: MapRefreshOutcome; reason?: string } | undefined {
-    if (cameraSignature(camera) === busy.signature) return undefined;
+    if (!cameraMoved(busy.camera, camera)) return undefined;
     if (!camera || camera.state === "unavailable") {
         return { outcome: "failed", reason: card._localize("map_refresh.camera_unavailable") };
     }
@@ -289,7 +324,7 @@ function finishPress(card: XiaomiVacuumMapCard, busy: MapRefreshBusy, outcome: M
     if (card.mapRefreshBusy !== busy) return;
     card.mapRefreshBusy = undefined;
     const message = outcomeMessage(card, outcome, reason);
-    card.mapRefreshResult = { outcome, message, signature: cameraSignature(currentCamera(card).state) };
+    card.mapRefreshResult = { outcome, message, camera: cameraSeen(currentCamera(card).state) };
     card.mapRefreshFeedback.show(message);
     forwardHaptic(OUTCOME_HAPTICS[outcome]);
 }
@@ -352,7 +387,7 @@ export async function activateMapRefreshButton(card: XiaomiVacuumMapCard): Promi
     const camera = currentCamera(card).state;
     const busy: MapRefreshBusy = {
         entity: button.entity,
-        signature: cameraSignature(camera),
+        camera: cameraSeen(camera),
         timestamps: downloadTimestamps(camera),
         since: Date.now(),
         answersWhenDone: answersWhenDone(card, button.entity),
@@ -414,9 +449,9 @@ function followCamera(card: XiaomiVacuumMapCard): void {
     const result = currentResult(card);
     if (!result || result.outcome === "updated" || result.outcome === "failed") return;
     const camera = currentCamera(card).state;
-    if (!camera || camera.state === "unavailable" || cameraSignature(camera) === result.signature) return;
+    if (!camera || camera.state === "unavailable" || !cameraMoved(result.camera, camera)) return;
     const message = outcomeMessage(card, "updated");
-    card.mapRefreshResult = { outcome: "updated", message, signature: cameraSignature(camera) };
+    card.mapRefreshResult = { outcome: "updated", message, camera: cameraSeen(camera) };
     card.mapRefreshFeedback.update(message);
 }
 

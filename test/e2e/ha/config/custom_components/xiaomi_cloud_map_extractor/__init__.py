@@ -27,7 +27,11 @@ status is a download, parse, saving or encryption failure.
 
 The test-only service `xiaomi_cloud_map_extractor.e2e_next_download` sets what the next downloads
 bring (`result`: `new_map`, `same_map`, `download_error`, `update_failed`, or `hang`: a cloud that
-takes `HANG_SECONDS` and brings the same map) and which extractor version the press behaves as.
+takes `HANG_SECONDS` and brings the same map) and which extractor version the press behaves as. With
+`rotate_token`, the press rotates the camera's access token once its download is done and before it
+answers, as Home Assistant's five-minute rotation does when it lands inside a press: it writes the
+camera's whole state, so the timestamps of a download that wrote none go out with it.
+`xiaomi_cloud_map_extractor.e2e_rotate_token` does the same rotation at once.
 
 The README demo video (`scripts/demo-video`) mounts this same component into its instance: its
 `demo_robot` integration registers a camera factory under `CAMERA_FACTORY` before it creates the
@@ -59,6 +63,8 @@ PLATFORMS = [Platform.BUTTON, Platform.CAMERA]
 CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Any(None, dict)}, extra=vol.ALLOW_EXTRA)
 DATA_COORDINATOR = f"{DOMAIN}_coordinator"
 DATA_SETTINGS = f"{DOMAIN}_settings"
+# The cameras whose token `rotate_token` rotates.
+DATA_CAMERAS = f"{DOMAIN}_cameras"
 # `hass.data[CAMERA_FACTORY](coordinator, device_info)` returns the camera entities to add instead of
 # the apartment camera (the demo video's floor map).
 CAMERA_FACTORY = f"{DOMAIN}_camera_factory"
@@ -133,13 +139,24 @@ class FakeExtractorCoordinator(DataUpdateCoordinator[FakeExtractorData]):
             self._cache.last_update_timestamp = datetime.now()
         return dataclasses.replace(self._cache)
 
+    def rotate_tokens(self) -> None:
+        """Home Assistant's access-token rotation (`camera/__init__.py`): new token, whole state written."""
+        for camera in self.hass.data.get(DATA_CAMERAS, []):
+            camera.async_update_token()
+            camera.async_write_ha_state()
+
     async def force_update_data(self) -> None:
         self._forced = True
-        if self.hass.data.get(DATA_SETTINGS, {}).get("extractor_version", "1.0.11") == "1.0.11":
+        settings = self.hass.data.get(DATA_SETTINGS, {})
+        if settings.get("extractor_version", "1.0.11") == "1.0.11":
             await self.async_request_refresh()
+            if settings.get("rotate_token"):
+                self.rotate_tokens()
             return
         # v1.0.12: no debouncer, and a failed download fails the press.
         await self.async_refresh()
+        if settings.get("rotate_token"):
+            self.rotate_tokens()
         if not self.last_update_success:
             raise HomeAssistantError(f"Could not update the map: {self.last_exception}")
         if self.data.status != "ok":
@@ -156,8 +173,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         hass.data[DATA_SETTINGS] = {
             "result": call.data.get("result", "new_map"),
             "extractor_version": call.data.get("extractor_version", "1.0.11"),
+            "rotate_token": call.data.get("rotate_token", False),
         }
 
+    async def rotate_token(call: ServiceCall) -> None:
+        hass.data[DATA_COORDINATOR].rotate_tokens()
+
+    hass.services.async_register(DOMAIN, "e2e_rotate_token", rotate_token)
     hass.services.async_register(
         DOMAIN,
         "e2e_next_download",
@@ -166,6 +188,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             {
                 vol.Optional("result"): vol.In(RESULTS),
                 vol.Optional("extractor_version"): vol.In(("1.0.11", "1.0.12")),
+                vol.Optional("rotate_token"): bool,
             }
         ),
     )
