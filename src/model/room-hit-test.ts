@@ -1,5 +1,6 @@
 import { CoordinatesConverter } from "./map_objects/coordinates-converter";
 import { RoomColorDetection, RoomColorDetector } from "./room-color-detector";
+import { polygonContains, signedPolygonArea } from "./geometry";
 
 /** A room that has no detected region: its tap target is its configured or metadata outline. */
 export interface FallbackRoomTarget {
@@ -30,31 +31,12 @@ export function roomIdAtImagePoint(
     let best: string | undefined;
     let bestArea = Number.POSITIVE_INFINITY;
     fallbacks.forEach(target => {
-        if (target.outline.length < 3 || !contains(target.outline, vacuumX, vacuumY)) return;
-        const area = Math.abs(polygonArea(target.outline));
+        if (target.outline.length < 3 || !polygonContains(target.outline, vacuumX, vacuumY)) return;
+        const area = Math.abs(signedPolygonArea(target.outline));
         if (area < bestArea) {
             bestArea = area;
             best = target.id;
         }
     });
     return best;
-}
-
-function contains(polygon: ReadonlyArray<readonly [number, number]>, x: number, y: number): boolean {
-    let inside = false;
-    for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index++) {
-        const [xi, yi] = polygon[index];
-        const [xj, yj] = polygon[previous];
-        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-    }
-    return inside;
-}
-
-function polygonArea(polygon: ReadonlyArray<readonly [number, number]>): number {
-    let area = 0;
-    polygon.forEach((point, index) => {
-        const next = polygon[(index + 1) % polygon.length];
-        area += point[0] * next[1] - next[0] * point[1];
-    });
-    return area / 2;
 }

@@ -167,11 +167,7 @@ export function showInvalidCalibrationWarning(card: XiaomiVacuumMapCard): Templa
  * It wraps like the stale-room warning.
  */
 export function showUnmappedAreasWarning(card: XiaomiVacuumMapCard, areaIds: string[]): TemplateResult {
-    const message = card._localize(["validation.areas_not_mapped", "{0}", areaIds.join(", ")] as [
-        string,
-        string,
-        string,
-    ]);
+    const message = card._localize(["validation.areas_not_mapped", "{0}", areaIds.join(", ")]);
     return html`
         <hui-warning class="room-config-warning area-mapping-warning">
             <span class="room-config-warning-text">${message}</span>
@@ -202,7 +198,7 @@ export function showGenerationFailedWarning(card: XiaomiVacuumMapCard): Template
 export function showUnsendableRoomsWarning(card: XiaomiVacuumMapCard, roomIds: string[]): TemplateResult {
     return html`
         <hui-warning class="room-selection-warning">
-            ${card._localize(["validation.rooms_unavailable", "{0}", roomIds.join(", ")] as [string, string, string])}
+            ${card._localize(["validation.rooms_unavailable", "{0}", roomIds.join(", ")])}
         </hui-warning>
     `;
 }
@@ -225,7 +221,7 @@ export function showStaleRoomsWarning(
     // In a mode that cleans Home Assistant areas (#120), a stale id is either a deleted area or a
     // segment the camera no longer reports; the card cannot tell which, so the message names both.
     const key = targetsAreas ? "validation.stale_rooms_or_areas" : "validation.stale_rooms";
-    const message = card._localize([key, "{0}", staleRoomIds.join(", ")] as [string, string, string]);
+    const message = card._localize([key, "{0}", staleRoomIds.join(", ")]);
     return html`
         <hui-warning class="room-config-warning">
             <span class="room-config-warning-text">${message}</span>

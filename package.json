@@ -59,7 +59,7 @@
         "check:docs": "node scripts/check-docs-links.cjs",
         "check:demo-video": "node scripts/check-demo-video.cjs",
         "add-version": "node scripts/add-version.mjs",
-        "lint": "oxlint --type-aware src",
+        "lint": "oxlint --type-aware --report-unused-disable-directives src",
         "test:e2e": "playwright test -c test/e2e/playwright.config.ts",
         "test:e2e:fresh": "node test/e2e/fresh.cjs",
         "e2e:install": "node test/e2e/marketplace-install.cjs",

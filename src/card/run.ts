@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ActionHandlerEvent, forwardHaptic } from "custom-card-helpers";
 import { ActionHandlerFunction, VariablesStorage } from "../types/types";
 import type { MapMode } from "../model/map_mode/map-mode";
 import { EVENT_SERVICE_CALL } from "../const";
+import { dispatchEditorEvent } from "./editor-protocol";
 import { prepareActiveRoomRun, startActiveRoomRun } from "./active-run";
 import type { ServiceCall } from "../model/map_mode/service-call";
 import { SelectionType } from "../model/map_mode/selection-type";
@@ -90,14 +90,14 @@ export async function handleServiceCallGet(card: XiaomiVacuumMapCard): Promise<v
     const currentPreset = card._getCurrentPreset();
     const currentMode = card._getCurrentMode();
     const answer = (detail: { serviceCall?: string; error?: string }): void => {
-        window.dispatchEvent(Object.assign(new Event(EVENT_SERVICE_CALL), detail));
+        dispatchEditorEvent(EVENT_SERVICE_CALL, detail);
     };
     if (hasUnsendableRoomSelection(card, currentMode)) {
         answer({ error: card._localize("feedback.rooms_unavailable") });
         return;
     }
     const { selection, variables } = card._getSelection(currentMode);
-    if ((selection as any[]).length === 0 || !currentMode) {
+    if (selection.length === 0 || !currentMode) {
         answer({ error: card._localize("feedback.select_first") });
         return;
     }
@@ -129,7 +129,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         return;
     }
     const { selection, variables } = card._getSelection(currentMode);
-    const nothingSelected = (selection as any[]).length === 0 || !currentMode;
+    const nothingSelected = selection.length === 0 || !currentMode;
     if (nothingSelected) {
         // Said after the reset below, which gives a zone mode its default zone back: the hint is
         // about the selection the user now sees.

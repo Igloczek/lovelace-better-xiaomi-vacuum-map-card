@@ -122,7 +122,6 @@ export class ManualRectangle extends MapObject {
             .filter(p => !isNaN(p[0]) && !isNaN(p[1]))
             .map(p => p.join(", "))
             .join(" ");
-        if (points.length === 3) console.error(`Points: ${points}`);
         return points;
     }
 
@@ -274,11 +273,9 @@ export class ManualRectangle extends MapObject {
         if (window.TouchEvent && event instanceof TouchEvent && event.touches.length > 1) {
             return;
         }
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
         if (!(<Element>event.target).classList.contains("draggable")) {
             return;
         }
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
         if (!(<Element>event.target).parentElement?.classList.contains("manual-rectangle-wrapper")) {
             return;
         }

@@ -78,16 +78,8 @@ export class XiaomiVacuumMapCardActionHandler extends HTMLElement implements Xia
         element.actionHandler = true;
 
         element.addEventListener("contextmenu", (ev: Event) => {
-            const e = ev || window.event;
-            if (e.preventDefault) {
-                e.preventDefault();
-            }
-            if (e.stopPropagation) {
-                e.stopPropagation();
-            }
-            e.cancelBubble = true;
-            e.returnValue = false;
-            return false;
+            ev.preventDefault();
+            ev.stopPropagation();
         });
 
         const start = (ev: Event): void => {
@@ -205,7 +197,6 @@ export const actionHandler = directive(
             return noChange;
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-empty-function,@typescript-eslint/no-unused-vars
         render(_options?: ActionHandlerOptions): void {}
     },
 );

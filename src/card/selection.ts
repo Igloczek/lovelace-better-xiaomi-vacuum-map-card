@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { svg, SVGTemplateResult } from "lit";
 import { forwardHaptic } from "custom-card-helpers";
 import type {
@@ -10,6 +9,7 @@ import type {
 } from "../types/types";
 import { PredefinedZoneConfig, VariablesStorage } from "../types/types";
 import { EVENT_SELECTION_CHANGED } from "../const";
+import { dispatchEditorEvent } from "./editor-protocol";
 import { ManualRectangle } from "../model/map_objects/manual-rectangle";
 import { Context } from "../model/map_objects/context";
 import { PredefinedPoint } from "../model/map_objects/predefined-point";
@@ -472,7 +472,6 @@ export function getSelection(
             selection = card.selectedPredefinedRectangles
                 .map(r => r.toVacuum(repeats))
                 .reduce((a, v) => a.concat(v), [] as unknown[]);
-            variables = card.selectedPredefinedRectangles[0]?.variables ?? {};
             variables = variablesExtractor(card.selectedPredefinedRectangles);
             break;
         case SelectionType.ROOM:
@@ -487,7 +486,6 @@ export function getSelection(
             };
         case SelectionType.MANUAL_PATH:
             selection = card.selectedManualPath.toVacuum(repeats);
-            variables = card.selectedManualPath.variables ?? {};
             variables = variablesExtractor([card.selectedManualPath]);
             break;
         case SelectionType.MANUAL_POINT:
@@ -565,9 +563,7 @@ export function selectionChanged(card: XiaomiVacuumMapCard): void {
     // Only the editor shows the selection; the card computes it when a run starts.
     if (card.isInEditor) {
         const { selection } = card._getSelection(card._getCurrentMode());
-        const event = new Event(EVENT_SELECTION_CHANGED);
-        (event as any).selection = selection ?? "[]";
-        window.dispatchEvent(event);
+        dispatchEditorEvent(EVENT_SELECTION_CHANGED, { selection });
     }
 }
 
