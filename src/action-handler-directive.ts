@@ -18,6 +18,11 @@ interface XiaomiVacuumMapCardActionHandlerInterface extends HTMLElement {
 
 interface XiaomiVacuumMapCardActionHandlerElement extends HTMLElement {
     actionHandler?: boolean;
+    /**
+     * The options of the latest bind. Lit keeps an element when another control takes its slot (a
+     * control with `conditions`), so the listeners added at the first bind read these each time.
+     */
+    actionHandlerOptions?: ActionHandlerOptions;
 }
 
 declare global {
@@ -71,7 +76,8 @@ export class XiaomiVacuumMapCardActionHandler extends HTMLElement implements Xia
         this.timer = undefined;
     };
 
-    public bind(element: XiaomiVacuumMapCardActionHandlerElement, options: ActionHandlerOptions): void {
+    public bind(element: XiaomiVacuumMapCardActionHandlerElement, options: ActionHandlerOptions | undefined): void {
+        element.actionHandlerOptions = options;
         if (element.actionHandler) {
             return;
         }
@@ -111,7 +117,7 @@ export class XiaomiVacuumMapCardActionHandler extends HTMLElement implements Xia
             this.timer = undefined;
             if (this.held) {
                 fireEvent(element, "action", { action: "hold" });
-            } else if (options.hasDoubleClick) {
+            } else if (element.actionHandlerOptions?.hasDoubleClick) {
                 if ((ev.type === "click" && (ev as MouseEvent).detail < 2) || !this.dblClickTimeout) {
                     this.dblClickTimeout = window.setTimeout(() => {
                         this.dblClickTimeout = undefined;
