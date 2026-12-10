@@ -54,7 +54,13 @@ Agents post on GitHub through the maintainer's account, so readers must be able 
 ## Fork relationship
 
 - This repository is Igloczek's fork of `PiotrMachowski/lovelace-xiaomi-vacuum-map-card`; upstream remains the base for general development.
-- **Upstream is read-only.** It is not maintained: never push, open pull requests or issues, comment, or trigger workflows on `PiotrMachowski/lovelace-xiaomi-vacuum-map-card`. Only `git fetch upstream`. A bare `gh` in this fork can resolve to the upstream parent, so every `gh pr ...`, `gh run ...`, `gh issue ...` and `gh release ...` command passes `-R Igloczek/lovelace-better-xiaomi-vacuum-map-card` explicitly, and `gh api` calls name `repos/Igloczek/lovelace-better-xiaomi-vacuum-map-card/...`.
+- **Upstream is read-only.** It is not maintained: never push, open pull requests or issues, edit, react, label, or trigger workflows on `PiotrMachowski/lovelace-xiaomi-vacuum-map-card`. Only `git fetch upstream`. A bare `gh` in this fork can resolve to the upstream parent, so every `gh pr ...`, `gh run ...`, `gh issue ...` and `gh release ...` command passes `-R Igloczek/lovelace-better-xiaomi-vacuum-map-card` explicitly, and `gh api` calls name `repos/Igloczek/lovelace-better-xiaomi-vacuum-map-card/...`.
+- **One exception: "fixed in the fork" comments.** An agent may comment on an upstream issue or PR only to point out that this fork already solves it, and only when:
+  - the fix is in a **stable** release of the fork (never a beta or unreleased `master`);
+  - no such comment exists there yet: one comment per issue or PR, never a second one;
+  - the comment is short, starts with the AI-agent marker from "GitHub comments", and names the fork release that fixes it (with its link) and how to install the fork via HACS (add `https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card` as a custom repository).
+
+  Never comment on issues the fork does not fix, and no promotional chatter. Post it with `gh issue comment <n> -R PiotrMachowski/lovelace-xiaomi-vacuum-map-card` (or `gh pr comment`), naming upstream explicitly and on purpose.
 - Keep the current differences from upstream and the upstream-sync instructions in [`FORK.md`](FORK.md). Read it before changing fork-specific behavior or syncing upstream. Every row under **Active differences** is a preservation criterion for an upstream import.
 - Add every intentional fork-only feature or fix to `FORK.md`, including what it changes and why. When upstream absorbs it, prove equivalence with the tests and move the row to **Superseded differences** with the upstream commit.
 - `FORK.md`, `ROADMAP.md`, `CHANGELOG.md` and `docs/` record what changed and why, never how it was decided (no reviewer models, council runs or rounds): that belongs in the pull request hand-off.

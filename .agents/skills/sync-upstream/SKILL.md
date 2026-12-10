@@ -164,7 +164,9 @@ In the same pull request as the sync:
 ## 6. Open the pull request
 
 Open the sync branch against `master`, never against `upstream`. Upstream is read-only and not
-maintained: never push, open pull requests or issues, comment, or trigger workflows there. A bare
+maintained: never push, open pull requests or issues, edit, react, label, or trigger workflows there;
+the only allowed comment is the one-time "fixed in the fork" note on an upstream issue or PR that a
+stable fork release solves (`AGENTS.md`, "Fork relationship"). A bare
 `gh` in this fork can resolve to the upstream parent, so pass the repository explicitly to every
 `gh pr|run|issue|release` command:
 
