@@ -240,6 +240,7 @@
         "sending": "Надсилання…",
         "action_failed": "Не вдалося виконати: {0}",
         "action_failed_unnamed": "Не вдалося виконати",
+        "invalid_json": "Неприпустимий JSON: {0}",
         "activation_failed": "Не вдалося активувати: {0}",
         "toggle_failed": "Не вдалося змінити вибір",
         "working": "Виконується…",

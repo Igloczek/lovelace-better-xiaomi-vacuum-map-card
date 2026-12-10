@@ -60,3 +60,20 @@ export function getDynamicPredefinedSelectionItems(hass: HomeAssistantFixed | un
         return [];
     }
 }
+
+/**
+ * A whole number written as a number or as text (`2`, `"2"`, `" 2 "`, `"2.0"`), or undefined for
+ * anything else: `null`, `""`, a list, a boolean, `1.5` or a word, which `Number()` alone would
+ * read as 0, 2, 1 and so on.
+ */
+export function wholeNumber(value: unknown): number | undefined {
+    if (typeof value === "number") return Number.isInteger(value) ? value : undefined;
+    if (typeof value !== "string" || value.trim() === "") return undefined;
+    const number = Number(value);
+    return Number.isInteger(number) ? number : undefined;
+}
+
+/** `index` wrapped into `0..length - 1`, negatives counting back from the end (`-1` is the last). */
+export function wrapIndex(index: number, length: number): number {
+    return (((index % length) + length) % length) + 0;
+}

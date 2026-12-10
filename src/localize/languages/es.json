@@ -240,6 +240,7 @@
         "sending": "Enviando…",
         "action_failed": "No se pudo ejecutar {0}",
         "action_failed_unnamed": "No se pudo ejecutar",
+        "invalid_json": "JSON no válido: {0}",
         "activation_failed": "No se pudo activar {0}",
         "toggle_failed": "No se pudo cambiar la selección",
         "working": "En curso…",

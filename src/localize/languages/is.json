@@ -214,6 +214,7 @@
         "sending": "Sendi…",
         "action_failed": "Ekki tókst að keyra {0}",
         "action_failed_unnamed": "Ekki tókst að keyra",
+        "invalid_json": "Ógilt JSON: {0}",
         "activation_failed": "Ekki tókst að virkja {0}",
         "toggle_failed": "Ekki tókst að breyta valinu",
         "working": "Í vinnslu…",

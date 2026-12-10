@@ -263,6 +263,7 @@
         "sending": "Wird gesendet…",
         "action_failed": "{0} konnte nicht ausgeführt werden",
         "action_failed_unnamed": "Konnte nicht ausgeführt werden",
+        "invalid_json": "Kein gültiges JSON: {0}",
         "activation_failed": "{0} konnte nicht aktiviert werden",
         "toggle_failed": "Auswahl konnte nicht geändert werden",
         "working": "Wird ausgeführt…",

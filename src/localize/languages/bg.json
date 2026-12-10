@@ -240,6 +240,7 @@
         "sending": "Изпращане…",
         "action_failed": "Неуспешно изпълнение на {0}",
         "action_failed_unnamed": "Неуспешно изпълнение",
+        "invalid_json": "Невалиден JSON: {0}",
         "activation_failed": "Неуспешно активиране на {0}",
         "toggle_failed": "Неуспешна промяна на избора",
         "working": "Изпълнява се…",

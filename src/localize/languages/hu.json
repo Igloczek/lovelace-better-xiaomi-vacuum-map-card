@@ -240,6 +240,7 @@
         "sending": "Küldés…",
         "action_failed": "Nem sikerült futtatni: {0}",
         "action_failed_unnamed": "Nem sikerült futtatni",
+        "invalid_json": "Érvénytelen JSON: {0}",
         "activation_failed": "Nem sikerült aktiválni: {0}",
         "toggle_failed": "Nem sikerült módosítani a kijelölést",
         "working": "Folyamatban…",

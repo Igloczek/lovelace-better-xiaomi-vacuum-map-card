@@ -228,6 +228,7 @@
         "sending": "Se trimite…",
         "action_failed": "Nu s-a putut rula {0}",
         "action_failed_unnamed": "Nu s-a putut rula",
+        "invalid_json": "JSON nevalid: {0}",
         "activation_failed": "Nu s-a putut activa {0}",
         "toggle_failed": "Nu s-a putut schimba selecția",
         "working": "În curs…",

@@ -240,6 +240,7 @@
         "sending": "Verzenden…",
         "action_failed": "Kan {0} niet uitvoeren",
         "action_failed_unnamed": "Kan niet uitvoeren",
+        "invalid_json": "Ongeldige JSON: {0}",
         "activation_failed": "Kan {0} niet activeren",
         "toggle_failed": "Kan de selectie niet wijzigen",
         "working": "Bezig…",

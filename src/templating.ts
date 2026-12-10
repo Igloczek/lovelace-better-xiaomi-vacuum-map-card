@@ -102,9 +102,22 @@ export function replaceInStr(
         output = output.replaceAll(tv, `${replaced}`);
     });
     if (output.endsWith(Modifier.JSONIFY)) {
-        return JSON.parse(output.replace(Modifier.JSONIFY, ""));
+        const text = output.replace(Modifier.JSONIFY, "");
+        try {
+            return JSON.parse(text);
+        } catch {
+            throw new InvalidJsonError(text);
+        }
     }
     return output;
+}
+
+/** A `|[[jsonify]]` value that is not JSON once its variables are filled in. */
+export class InvalidJsonError extends Error {
+    constructor(readonly text: string) {
+        super(`Not valid JSON: ${text}`);
+        this.name = "InvalidJsonError";
+    }
 }
 
 export function getFilledTemplate(

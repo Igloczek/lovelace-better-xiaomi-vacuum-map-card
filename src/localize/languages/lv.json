@@ -240,6 +240,7 @@
         "sending": "Sūta…",
         "action_failed": "Neizdevās izpildīt {0}",
         "action_failed_unnamed": "Neizdevās izpildīt",
+        "invalid_json": "Nederīgs JSON: {0}",
         "activation_failed": "Neizdevās aktivizēt {0}",
         "toggle_failed": "Neizdevās mainīt atlasi",
         "working": "Notiek…",

@@ -646,7 +646,7 @@ styles, see [Styling individual tiles and icons](css_variables.md#styling-indivi
 | `menu_id`                    | string | yes      | -       | A menu ID                                                                     |
 | `entity`                     | string | yes      | -       | Entity that should be used to generate the menu                               |
 | `current_value_attribute`    | string | no       | -       | Changes the source of the selected value to given attribute                   |
-| `available_values_attribute` | string | yes      | -       | Configures an attribute that contains all available values for the menu       |
+| `available_values_attribute` | string | yes      | -       | Configures an attribute that contains all available values for the menu (a list; numbers are listed as text and sent as numbers, anything else gives no entries) |
 | `icon_mapping`               | object | no       | -       | A mapping of possible entity value -> icon that should be used for the value  |
 | `value_translation_keys`     | object | no       | -       | A mapping of possible entity value -> label that should be used for the value |
 | `tap_action`                 | object | no       | -       | Action that should enable a specific value                                    |
@@ -687,7 +687,7 @@ Examples:
 | `icon_source`       | string  | no       | -           | Source of an icon, e.g: `vacuum.xiaomi.attributes.battery_icon`                                                                                                          |
 | `attribute`         | string  | no       | -           | Attribute that should be shown on a tile                                                                                                                                 |
 | `multiplier`        | number  | no       | -           | Multiplier that should be used to calculate value shown on a tile<sup>1</sup>                                                                                            |
-| `precision`         | number  | no       | -           | Precision that should be used to present value on a tile                                                                                                                 |
+| `precision`         | number  | no       | -           | Decimal places shown for a numeric value, `0`–`20`. A fraction is cut to a whole number, a value below `0` counts as `0` and above `20` as `20`; a value that is not a number is ignored |
 | `unit`              | string  | no       | -           | Unit to be used                                                                                                                                                          |
 | `tap_action`        | action  | no       | _more-info_ | [Action](https://www.home-assistant.io/lovelace/actions) that will be triggered when a tile is tapped. </br>**Warning:** use `service_data` instead of `data`            |
 | `hold_action`       | action  | no       | -           | [Action](https://www.home-assistant.io/lovelace/actions) that will be triggered when a tile is held and released. </br>**Warning:** use `service_data` instead of `data` |
@@ -983,7 +983,8 @@ service_call_schema:
 It is possible to use following modifiers in `service_data` section:
 
 - `|[[jsonify]]`: if value ends with this modifier it will be decoded as a JSON and attached to service call in
-  unwrapped form
+  unwrapped form. A value that is not JSON once its placeholders are filled sends nothing; the icon or
+  tile says so and shows the value
 - `|[[jsonify_jinja]]`: behaves in the same way as `|[[jsonify]]`, but is executed after jinja templating
 
 With `evaluate_data_as_template`, the whole `service_data` is rendered by Home Assistant as one
@@ -1389,6 +1390,10 @@ This card handles following actions:
         data:
           index: 2 
   ```
+  `index` is the mode's position in the preset's `map_modes`, counting from `0`. It wraps around: an
+  index past the last mode continues from the first, and a negative index counts back from the end
+  (`-1` is the last mode). An index that is not a whole number is ignored, and the mode actions do
+  nothing in a preset without modes.
 
 - Resets the map to its default view — the configured [`map_view`](#map-view-options), or the neutral
   view (scale `1`, no offset, `map_rotation`) when none is configured
@@ -1428,6 +1433,8 @@ This card handles following actions:
         data:
           value: 2
   ```
+  The value wraps within `1`–`max_repeats`: past the maximum it continues from `1`. A value that is
+  not a whole number is ignored.
 
 - Clears current selection
   ```yaml

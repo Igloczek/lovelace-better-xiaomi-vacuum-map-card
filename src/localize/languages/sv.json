@@ -214,6 +214,7 @@
         "sending": "Skickar…",
         "action_failed": "Kunde inte köra {0}",
         "action_failed_unnamed": "Kunde inte köra",
+        "invalid_json": "Ogiltig JSON: {0}",
         "activation_failed": "Kunde inte aktivera {0}",
         "toggle_failed": "Kunde inte ändra valet",
         "working": "Arbetar…",

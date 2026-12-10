@@ -331,6 +331,7 @@
         "sending": "Sending…",
         "action_failed": "Couldn't run {0}",
         "action_failed_unnamed": "Couldn't run that",
+        "invalid_json": "Not valid JSON: {0}",
         "activation_failed": "Couldn't activate {0}",
         "toggle_failed": "Couldn't change the selection",
         "working": "Working…",

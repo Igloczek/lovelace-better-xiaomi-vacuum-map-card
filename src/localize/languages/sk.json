@@ -214,6 +214,7 @@
         "sending": "Odosiela sa…",
         "action_failed": "Nepodarilo sa spustiť {0}",
         "action_failed_unnamed": "Nepodarilo sa spustiť",
+        "invalid_json": "Neplatný JSON: {0}",
         "activation_failed": "Nepodarilo sa aktivovať {0}",
         "toggle_failed": "Nepodarilo sa zmeniť výber",
         "working": "Prebieha…",

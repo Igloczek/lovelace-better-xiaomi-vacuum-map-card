@@ -9,7 +9,7 @@ import {
     EVENT_ROOM_CONFIG_GET,
 } from "../const";
 import { dispatchEditorEvent, isRequestFor, readEditorEvent } from "./editor-protocol";
-import { errorMessage } from "../utils";
+import { errorMessage, wholeNumber, wrapIndex } from "../utils";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { getInternalVariables } from "./presets";
 import { getModes } from "./presets";
@@ -115,18 +115,25 @@ export async function handleLovelaceDomEvent(card: XiaomiVacuumMapCard, e: Event
                 // Without a variable name the old code stored the value under "undefined".
                 if (typeof data["variable"] === "string") setInternalVariable(card, data["variable"], data["value"]);
                 break;
+            // A preset without modes has none to switch to: the mode stays a number, never NaN.
             case ActionType.MAP_MODE_NEXT:
-                setCurrentMode(card, (card.selectedMode + 1) % card.modes.length, false);
+                if (card.modes.length > 0)
+                    setCurrentMode(card, wrapIndex(card.selectedMode + 1, card.modes.length), false);
                 break;
             case ActionType.MAP_MODE_PREVIOUS:
-                setCurrentMode(card, (card.selectedMode - 1 + card.modes.length) % card.modes.length, false);
+                if (card.modes.length > 0)
+                    setCurrentMode(card, wrapIndex(card.selectedMode - 1, card.modes.length), false);
                 break;
-            case ActionType.MAP_MODE_SET:
-                // A quoted YAML number ("2") keeps working; a missing index is ignored, not NaN.
-                if (Number.isInteger(Number(data["index"]))) {
-                    setCurrentMode(card, Number(data["index"]) % card.modes.length, false);
+            case ActionType.MAP_MODE_SET: {
+                // A quoted YAML number ("2") keeps working, an index past the last mode wraps around
+                // and a negative one counts back from the end (-1 is the last mode). A missing or
+                // malformed index (null, "", a list, a boolean, 1.5) is ignored.
+                const index = wholeNumber(data["index"]);
+                if (index !== undefined && card.modes.length > 0) {
+                    setCurrentMode(card, wrapIndex(index, card.modes.length), false);
                 }
                 break;
+            }
             case ActionType.MAP_VIEW_RESET:
                 card._resetMapView();
                 break;
@@ -141,8 +148,9 @@ export async function handleLovelaceDomEvent(card: XiaomiVacuumMapCard, e: Event
                 }
                 break;
             case ActionType.REPEATS_SET:
-                if (currentMode && Number.isInteger(Number(data["value"]))) {
-                    card.repeats = ((Number(data["value"]) + currentMode.maxRepeats - 1) % currentMode.maxRepeats) + 1;
+                // Wraps within 1..max_repeats: 0 is the maximum, past the maximum continues from 1.
+                if (currentMode && wholeNumber(data["value"]) !== undefined) {
+                    card.repeats = wrapIndex((wholeNumber(data["value"]) as number) - 1, currentMode.maxRepeats) + 1;
                 }
                 break;
             case ActionType.SELECTION_CLEAR:
