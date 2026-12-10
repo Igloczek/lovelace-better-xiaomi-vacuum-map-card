@@ -253,7 +253,8 @@ export function zoomOut(card: XiaomiVacuumMapCard): void {
 export function updateScale(card: XiaomiVacuumMapCard, diff: number): void {
     const zoomerContent = card._getMapZoomerContent();
     const pinchZoom = card._getPinchZoom();
-    const zoomerRect = card._getPinchZoom().getBoundingClientRect();
+    if (!zoomerContent || !pinchZoom) return;
+    const zoomerRect = pinchZoom.getBoundingClientRect();
     card.mapScale = Math.max(card.mapScale * diff, 0.5);
     zoomerContent.style.transitionDuration = "200ms";
     pinchZoom.scaleTo(card.mapScale, {
@@ -343,6 +344,7 @@ export function fitMapViewToLayoutWidth(card: XiaomiVacuumMapCard): void {
 
 export function calculateScale(card: XiaomiVacuumMapCard): void {
     const pinchZoom = card._getPinchZoom();
+    if (!pinchZoom) return;
     card.mapScale = pinchZoom.scale;
     card.mapX = pinchZoom.x;
     card.mapY = pinchZoom.y;

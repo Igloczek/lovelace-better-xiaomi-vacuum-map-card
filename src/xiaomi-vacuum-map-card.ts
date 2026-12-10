@@ -1122,24 +1122,24 @@ export class XiaomiVacuumMapCard extends LitElement {
 
     readonly _flushMapView = (): void => flushMapView(this);
 
-    _getPinchZoom(): PinchZoom {
-        return this.shadowRoot?.getElementById("map-zoomer") as PinchZoom;
+    _getPinchZoom(): PinchZoom | null {
+        return (this.shadowRoot?.getElementById("map-zoomer") ?? null) as PinchZoom | null;
     }
 
-    _getMapImage(): HTMLImageElement {
-        return this.shadowRoot?.getElementById("map-image-source") as HTMLImageElement;
+    _getMapImage(): HTMLImageElement | null {
+        return (this.shadowRoot?.getElementById("map-image-source") ?? null) as HTMLImageElement | null;
     }
 
-    _getMapCanvas(): HTMLCanvasElement {
-        return this.shadowRoot?.getElementById("map-image") as HTMLCanvasElement;
+    _getMapCanvas(): HTMLCanvasElement | null {
+        return (this.shadowRoot?.getElementById("map-image") ?? null) as HTMLCanvasElement | null;
     }
 
-    _getMapZoomerContent(): HTMLElement {
-        return this.shadowRoot?.getElementById("map-zoomer-content") as HTMLElement;
+    _getMapZoomerContent(): HTMLElement | null {
+        return this.shadowRoot?.getElementById("map-zoomer-content") ?? null;
     }
 
-    _getSvgWrapper(): SVGGraphicsElement {
-        return this.shadowRoot?.querySelector("#svg-wrapper") as SVGGraphicsElement;
+    _getSvgWrapper(): SVGGraphicsElement | null {
+        return this.shadowRoot?.querySelector<SVGGraphicsElement>("#svg-wrapper") ?? null;
     }
 
     _localize(ts: TranslatableString): string {

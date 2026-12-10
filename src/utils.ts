@@ -228,7 +228,7 @@ export function errorMessage(e: unknown): string {
 
 export function getMousePosition(
     event: MouseEvent | TouchEvent,
-    element: SVGGraphicsElement,
+    element: SVGGraphicsElement | null,
     scale: number,
 ): MousePosition {
     let clientX, clientY;
@@ -246,7 +246,7 @@ export function getMousePosition(
 
     // The screen CTM already accounts for pan, zoom and rotation, so inverting it maps a screen
     // point straight back into the map's own coordinates whatever the map is currently doing.
-    const screenCtm = element.getScreenCTM ? element.getScreenCTM() : null;
+    const screenCtm = element?.getScreenCTM ? element.getScreenCTM() : null;
     if (screenCtm) {
         const point = getScratchPoint();
         point.x = clientX;
@@ -259,6 +259,7 @@ export function getMousePosition(
     if (event instanceof MouseEvent) {
         return new MousePosition(event.offsetX, event.offsetY);
     }
+    if (!element) return new MousePosition(NaN, NaN);
     const bounds = element.getBoundingClientRect();
     return new MousePosition((clientX - bounds.x) / scale, (clientY - bounds.y) / scale);
 }
