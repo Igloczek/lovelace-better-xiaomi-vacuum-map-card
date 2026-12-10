@@ -6,6 +6,7 @@ import {
     MAP_REFRESH_FAILURE_MS,
     MAP_REFRESH_RESULT_MS,
     MAP_REFRESH_RESUME_MS,
+    downloadAttemptLeadMs,
 } from "../../src/card/map-refresh-button";
 import type { CardHandle, HarnessClock, MockEntityRegistryEntry, MockHass } from "../harness";
 import {
@@ -146,7 +147,8 @@ function withExtractorTimestamps(hass: MockHass, attempt: string, success: strin
             last_update_timestamp: attempt,
             last_successful_update_timestamp: success,
         },
-        last_updated: `${attempt}.000Z`,
+        // Upstream's extractor writes naive wall clocks; Better Xiaomi Cloud Map Extractor aware ones.
+        last_updated: /(Z|[+-]\d\d:?\d\d)$/.test(attempt) ? new Date(attempt).toISOString() : `${attempt}.000Z`,
     }).hass;
 }
 
@@ -477,6 +479,24 @@ describe("map refresh control: the extractor's force_update button", () => {
         expect(shown(card)).toMatchObject({ title: "", icon: "mdi:refresh", tone: "rest", label: "Refresh map" });
         expect(card.hass.callService).toHaveBeenCalledTimes(1);
         expect(notifications.toasts()).toBe(0);
+    });
+
+    it("says it failed when an aware attempt is later than the success across the autumn clock change", async () => {
+        const card = await mount(extractor());
+        await card.updateHass(
+            withExtractorTimestamps(card.hass, "2026-10-25T02:10:00.000400+02:00", "2026-10-25T02:10:00.000100+02:00"),
+        );
+        const press = pressing(card);
+        await tap(card);
+        await settle(card.element, 1_500);
+        // Clocks go back at 03:00 CEST: 02:30 CET is 45 minutes after 02:45 CEST, though its wall
+        // clock reads earlier. The download failed; only the attempt moved.
+        await card.updateHass(
+            withExtractorTimestamps(card.hass, "2026-10-25T02:30:00.512000+01:00", "2026-10-25T02:45:00.104000+02:00"),
+        );
+        press.answer();
+        await afterAnswer(card);
+        expect(shown(card)).toMatchObject({ title: "Couldn't refresh the map", tone: "failure" });
     });
 
     it("says the camera is unavailable when the update failed (no reason from the extractor)", async () => {
@@ -913,5 +933,36 @@ describe("map refresh control: configuration validation", () => {
         const errors = await errorsFor({ image: "/local/map.png", refresh_button: { entity: "button.x" } });
         expect(errors.length).toBe(1);
         expect(errors[0]).toContain("refresh_button");
+    });
+});
+
+describe("map refresh control: comparing the extractor's download timestamps", () => {
+    it("compares naive wall clocks, with microseconds", () => {
+        expect(downloadAttemptLeadMs("2026-11-01T10:00:02.512000", "2026-11-01T10:00:00.104000")).toBeCloseTo(2408, 6);
+        expect(downloadAttemptLeadMs("2026-11-01 10:00:00", "2026-11-01 10:00:00")).toBe(0);
+    });
+
+    it("compares aware times as moments across the hour the clocks go back", () => {
+        // Same wall clock, an hour apart: 02:30 CET is after 02:30 CEST.
+        expect(downloadAttemptLeadMs("2026-10-25T02:30:00+01:00", "2026-10-25T02:30:00+02:00")).toBe(3_600_000);
+        expect(downloadAttemptLeadMs("2026-10-25T02:30:00+01:00", "2026-10-25T02:45:00+02:00")).toBe(2_700_000);
+        expect(downloadAttemptLeadMs("2026-10-25T02:45:00+02:00", "2026-10-25T02:30:00+01:00")).toBe(-2_700_000);
+    });
+
+    it("reads Z and compact offsets", () => {
+        expect(downloadAttemptLeadMs("2026-06-01T10:00:05Z", "2026-06-01T12:00:00+02:00")).toBe(5_000);
+        expect(downloadAttemptLeadMs("2026-06-01T12:00:05+0200", "2026-06-01T10:00:00.000000Z")).toBe(5_000);
+        expect(downloadAttemptLeadMs("2026-06-01T05:00:05-05:00", "2026-06-01T10:00:00Z")).toBe(5_000);
+    });
+
+    it("compares wall clocks when only one of them is aware", () => {
+        expect(downloadAttemptLeadMs("2026-06-01T12:00:02", "2026-06-01T12:00:00+02:00")).toBe(2_000);
+        expect(downloadAttemptLeadMs("2026-06-01T12:00:00Z", "2026-06-01T11:59:59")).toBe(1_000);
+    });
+
+    it("gives nothing for a missing or unreadable value", () => {
+        expect(downloadAttemptLeadMs(undefined, "2026-06-01T12:00:00")).toBeUndefined();
+        expect(downloadAttemptLeadMs("2026-06-01T12:00:00", 1761981600)).toBeUndefined();
+        expect(downloadAttemptLeadMs("yesterday", "2026-06-01T12:00:00")).toBeUndefined();
     });
 });

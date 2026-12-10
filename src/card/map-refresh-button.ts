@@ -251,18 +251,47 @@ function answersWhenDone(card: XiaomiVacuumMapCard, entity: string): boolean {
     );
 }
 
+const DOWNLOAD_TIMESTAMP = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d):(\d\d)(?:\.(\d+))?(Z|[+-]\d\d:?\d\d)?/;
+
+interface DownloadTimestamp {
+    /** The wall clock the extractor wrote, in ms as if it were UTC. */
+    wallMs: number;
+    /** The moment it names, when the value carries an offset or `Z`. */
+    instantMs?: number;
+}
+
 /**
- * A download timestamp in ms, for comparing two of them. The extractor writes `datetime.now()`
- * without a zone and with microseconds, which some engines' `Date.parse` refuses; both timestamps
- * are in the same zone, so they are read as UTC.
+ * A download timestamp, read without `Date.parse`: the extractor writes it with microseconds,
+ * which some engines' `Date.parse` refuses. Upstream's extractor writes `datetime.now()` with no
+ * zone; Better Xiaomi Cloud Map Extractor writes an aware time in Home Assistant's zone.
  */
-function timestampMs(value: unknown): number | undefined {
+function parseDownloadTimestamp(value: unknown): DownloadTimestamp | undefined {
     if (typeof value !== "string") return undefined;
-    const parts = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d):(\d\d)(?:\.(\d+))?/.exec(value);
+    const parts = DOWNLOAD_TIMESTAMP.exec(value.trim());
     if (!parts) return undefined;
-    const [, year, month, day, hour, minute, second, fraction = "0"] = parts;
+    const [, year, month, day, hour, minute, second, fraction = "0", zone] = parts;
     const ms = Number(`0.${fraction}`) * 1000;
-    return Date.UTC(+year, +month - 1, +day, +hour, +minute, +second) + ms;
+    const wallMs = Date.UTC(+year, +month - 1, +day, +hour, +minute, +second) + ms;
+    if (!zone) return { wallMs };
+    if (zone === "Z") return { wallMs, instantMs: wallMs };
+    const sign = zone.startsWith("-") ? -1 : 1;
+    const digits = zone.slice(1).replace(":", "");
+    const offsetMs = sign * (Number(digits.slice(0, 2)) * 60 + Number(digits.slice(2))) * 60_000;
+    return { wallMs, instantMs: wallMs - offsetMs };
+}
+
+/**
+ * How much later the last download attempt was than the last success, in ms. Two aware times are
+ * compared as moments, so the hour the clocks go back in autumn, when the wall clock repeats, does
+ * not make a later attempt look earlier. Otherwise both are in the same zone, so their wall clocks
+ * are compared (an aware one by the wall clock it was written in).
+ */
+export function downloadAttemptLeadMs(attempt: unknown, success: unknown): number | undefined {
+    const a = parseDownloadTimestamp(attempt);
+    const s = parseDownloadTimestamp(success);
+    if (!a || !s) return undefined;
+    if (a.instantMs !== undefined && s.instantMs !== undefined) return a.instantMs - s.instantMs;
+    return a.wallMs - s.wallMs;
 }
 
 /**
@@ -284,13 +313,9 @@ function cameraOutcome(
         return { outcome: "failed", reason: card._localize("map_refresh.camera_unavailable") };
     }
     const now = downloadTimestamps(camera);
-    const attempt = timestampMs(now.attempt);
-    const success = timestampMs(now.success);
+    const lead = downloadAttemptLeadMs(now.attempt, now.success);
     const lastAttemptFailed =
-        now.attempt !== busy.timestamps.attempt &&
-        attempt !== undefined &&
-        success !== undefined &&
-        attempt - success > DOWNLOAD_TIMESTAMPS_TOLERANCE_MS;
+        now.attempt !== busy.timestamps.attempt && lead !== undefined && lead > DOWNLOAD_TIMESTAMPS_TOLERANCE_MS;
     return lastAttemptFailed
         ? { outcome: "failed", reason: card._localize("map_refresh.download_failed") }
         : { outcome: "updated" };
