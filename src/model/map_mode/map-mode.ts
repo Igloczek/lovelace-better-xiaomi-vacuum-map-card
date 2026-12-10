@@ -238,9 +238,8 @@ export class MapMode {
             predefined_selections: this.predefinedSelections,
             ...(Object.keys(this.roomLabelOffsets).length > 0 ? { room_label_offsets: this.roomLabelOffsets } : {}),
             ...(Object.keys(this.roomNames).length > 0 ? { room_names: this.roomNames } : {}),
-            variables: Object.fromEntries(
-                Object.entries(this.variables ?? {}).map(([k, v]) => [k.substr(2, k.length - 4), v]),
-            ),
+            // Stored as written (`room`, not `[[room]]`): export them unchanged.
+            variables: { ...this.variables },
         };
     }
 

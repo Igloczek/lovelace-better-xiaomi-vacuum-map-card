@@ -56,8 +56,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 - **Validate runtime calibration** (`src/card/presets.ts` `getCalibration`/`updateCalibration`):
   catch the `JSON.parse` of an `unavailable` entity and accept only 3–4 finite, non-degenerate
   points; otherwise show the invalid-calibration warning. *Needs council* (accepted values).
-- **Exported mode variables** (`src/model/map_mode/map-mode.ts` `toMapModeConfig`): export
-  `variables` as written instead of cutting two characters from each end.
 - **Zoom anchor on a rotated map** (`src/pinch-zoom/pinch-zoom.ts` `scaleTo`, wheel, pinch): take
   the origin from the content's centre so 90°/270° zoom stays under the pointer.
 - **Action handler options on a reused element** (`src/action-handler-directive.ts` `bind`): read
