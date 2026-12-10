@@ -760,6 +760,13 @@ async function main() {
                             }),
                         ],
                     },
+                    {
+                        // Two map cards of different vacuums and maps in one stack: the edit dialog's
+                        // preview shows both while the editor edits the first (editor.spec.ts).
+                        title: "Stack",
+                        path: "stack",
+                        cards: [{ type: "vertical-stack", cards: [card(), apartmentCard()] }],
+                    },
                 ],
             },
         },

@@ -1,8 +1,8 @@
 import { ActionHandlerEvent, forwardHaptic } from "custom-card-helpers";
 import { ActionHandlerFunction, VariablesStorage } from "../types/types";
 import type { MapMode } from "../model/map_mode/map-mode";
-import { EVENT_SERVICE_CALL } from "../const";
-import { dispatchEditorEvent } from "./editor-protocol";
+import { EVENT_SERVICE_CALL, EVENT_SERVICE_CALL_GET } from "../const";
+import { dispatchEditorEvent, isRequestFor, readEditorEvent } from "./editor-protocol";
 import { prepareActiveRoomRun, startActiveRoomRun } from "./active-run";
 import type { ServiceCall } from "../model/map_mode/service-call";
 import { SelectionType } from "../model/map_mode/selection-type";
@@ -82,15 +82,18 @@ function hasUnsendableRoomSelection(card: XiaomiVacuumMapCard, mode: MapMode | u
 }
 
 /**
- * The visual editor's "copy service call" (only the editor's preview card listens for it): the
- * call, or why there is none, goes back to the editor in `EVENT_SERVICE_CALL` (`serviceCall` or
- * `error`), and the editor says it next to its button. The card itself shows nothing.
+ * The visual editor's "copy service call" (only the editor's preview cards listen for it, and only
+ * the card the request names answers): the call, or why there is none, goes back to the editor in
+ * `EVENT_SERVICE_CALL` (`serviceCall` or `error`, with the request id), and the editor says it next
+ * to its button. The card itself shows nothing.
  */
-export async function handleServiceCallGet(card: XiaomiVacuumMapCard): Promise<void> {
+export async function handleServiceCallGet(card: XiaomiVacuumMapCard, e?: Event): Promise<void> {
+    const request = e ? readEditorEvent(EVENT_SERVICE_CALL_GET, e) : {};
+    if (!isRequestFor(request, card.config.entity, card.config.map_source?.camera)) return;
     const currentPreset = card._getCurrentPreset();
     const currentMode = card._getCurrentMode();
     const answer = (detail: { serviceCall?: string; error?: string }): void => {
-        dispatchEditorEvent(EVENT_SERVICE_CALL, detail);
+        dispatchEditorEvent(EVENT_SERVICE_CALL, { ...detail, requestId: request.requestId });
     };
     if (hasUnsendableRoomSelection(card, currentMode)) {
         answer({ error: card._localize("feedback.rooms_unavailable") });

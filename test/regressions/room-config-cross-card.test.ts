@@ -1,40 +1,24 @@
 import { describe, expect, it } from "vitest";
 
 import { EVENT_ROOM_CONFIG } from "../../src/const";
-import type { EditorHandle, MockHass } from "../harness";
-import type {
-    MapExtractorRoom,
-    RoomConfig,
-    RoomConfigEventData,
-    XiaomiVacuumMapCardConfig,
-} from "../../src/types/types";
+import type { EditorHandle } from "../harness";
+import type { RoomConfig, RoomConfigEventData, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import {
-    cameraEntity,
-    extractorRoom,
     fireRoomConfig,
     fixtureConfig,
     fixtureHass,
     loadSyntheticFixture,
     mountEditor,
     mountPage,
+    SECOND_CAMERA,
+    SECOND_VACUUM,
     settle,
-    syntheticCalibrationPoints,
     useHarnessClock,
-    withRegistryEntries,
-    withState,
+    withSecondCamera,
+    withSecondVacuum,
 } from "../harness";
 
-const SECOND_CAMERA = "camera.vacuum_map_b";
-const SECOND_VACUUM = "vacuum.roborock_s8";
-
 const ROOMS_A = ["0", "1", "2"];
-
-function secondVacuumRooms(): Record<string, MapExtractorRoom> {
-    return {
-        "7": extractorRoom(100, 100, 300, 300, "Office"),
-        "8": extractorRoom(400, 400, 600, 600, "Hallway"),
-    };
-}
 
 function roomIdsOf(config: XiaomiVacuumMapCardConfig | undefined): string[] {
     return (config?.map_modes ?? []).flatMap(mode =>
@@ -51,41 +35,6 @@ function findGenerateButton(root: ShadowRoot): HTMLElement {
         );
     if (!button) throw new Error("editor did not render the Generate rooms config button");
     return button as HTMLElement;
-}
-
-/** Adds the second vacuum's state and registry entry, leaving the camera unchanged. */
-function withSecondVacuum(hass: MockHass): MockHass {
-    const withVacuumState = withState(hass, SECOND_VACUUM, {
-        ...hass.states["vacuum.roborock_s7"],
-        entity_id: SECOND_VACUUM,
-        attributes: { ...hass.states["vacuum.roborock_s7"].attributes, friendly_name: "Roborock S8" },
-    }).hass;
-    // Register the second vacuum through the router, not only in `hass.entities`: the card's
-    // generators resolve the device from the display registry and then ask
-    // `config/entity_registry/get_entries` for its entries, and a hand-patched display registry
-    // would leave that command answering from the first fixture.
-    return withRegistryEntries(withVacuumState, {
-        [SECOND_VACUUM]: {
-            entity_id: SECOND_VACUUM,
-            unique_id: "roborock_s8",
-            device_id: "device-roborock-s8",
-            platform: "xiaomi_miio",
-            name: "Roborock S8",
-        },
-    });
-}
-
-function withSecondCamera(hass: MockHass): MockHass {
-    return withState(
-        hass,
-        SECOND_CAMERA,
-        cameraEntity({
-            entity_id: SECOND_CAMERA,
-            rooms: secondVacuumRooms(),
-            calibration_points: syntheticCalibrationPoints(),
-            entity_picture: "/api/camera_proxy/camera.vacuum_map_b?token=REDACTED_TOKEN",
-        }),
-    ).hass;
 }
 
 /** Records the room ids of every `config-changed` an editor emits. */

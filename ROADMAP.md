@@ -54,9 +54,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   the origin from the content's centre so 90°/270° zoom stays under the pointer.
 - **Run button double-tap delay** (`src/card/render.ts`, `src/card/run.ts`): bind the debug double
   tap only with `debug: true` and show its output on the card. *Needs council* (gesture change).
-- **Scope the editor's static-config and service-call requests** (`src/editor.ts`,
-  `src/card/events.ts`, `src/card/run.ts`): reuse the rooms request's entity/request id, and answer
-  a failed generation with an error.
 - **Release a zone dragged off the map** (`src/model/map_objects/manual-rectangle.ts`): end the drag
   on a `mousemove` with no button pressed (or pointer capture).
 - **Idle state updates** (`src/xiaomi-vacuum-map-card.ts` `hass` setter, `src/card/active-run.ts`,

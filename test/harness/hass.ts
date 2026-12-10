@@ -468,3 +468,46 @@ export function syntheticRooms(): Record<string, MapExtractorRoom> {
 
 /** Language used by tests unless a test overrides it. */
 export const DEFAULT_TEST_LANGUAGE: Language = "en";
+
+/** A second vacuum and its own map camera, for pages where two cards must not answer for each other. */
+export const SECOND_VACUUM = "vacuum.roborock_s8";
+export const SECOND_CAMERA = "camera.vacuum_map_b";
+
+/** Adds the second vacuum's state and registry entry, leaving the camera unchanged. */
+export function withSecondVacuum(hass: MockHass): MockHass {
+    const withVacuumState = withState(hass, SECOND_VACUUM, {
+        ...hass.states["vacuum.roborock_s7"],
+        entity_id: SECOND_VACUUM,
+        attributes: { ...hass.states["vacuum.roborock_s7"].attributes, friendly_name: "Roborock S8" },
+    }).hass;
+    // Register the second vacuum through the router, not only in `hass.entities`: the card's
+    // generators resolve the device from the display registry and then ask
+    // `config/entity_registry/get_entries` for its entries, and a hand-patched display registry
+    // would leave that command answering from the first fixture.
+    return withRegistryEntries(withVacuumState, {
+        [SECOND_VACUUM]: {
+            entity_id: SECOND_VACUUM,
+            unique_id: "roborock_s8",
+            device_id: "device-roborock-s8",
+            platform: "xiaomi_miio",
+            name: "Roborock S8",
+        },
+    });
+}
+
+/** Adds the second map camera, with two rooms ("7" Office, "8" Hallway) the first map does not have. */
+export function withSecondCamera(hass: MockHass): MockHass {
+    return withState(
+        hass,
+        SECOND_CAMERA,
+        cameraEntity({
+            entity_id: SECOND_CAMERA,
+            rooms: {
+                "7": extractorRoom(100, 100, 300, 300, "Office"),
+                "8": extractorRoom(400, 400, 600, 600, "Hallway"),
+            },
+            calibration_points: syntheticCalibrationPoints(),
+            entity_picture: "/api/camera_proxy/camera.vacuum_map_b?token=REDACTED_TOKEN",
+        }),
+    ).hass;
+}
