@@ -13,6 +13,13 @@ import { haUrl } from "./support/instance";
  * the token is stale) and fails immediately, with the reset command, when the instance has no
  * dashboards or installed card. Without it a stale token made every spec time out on the login page.
  */
+/**
+ * Specs that cannot run in WebKit, each with its reason; every other spec runs in both engines. A
+ * test that needs a Chromium-only facility (the DevTools protocol) skips itself inside its spec
+ * instead, so the rest of the spec still runs in WebKit.
+ */
+const WEBKIT_EXCLUDED: Array<{ spec: string; reason: string }> = [];
+
 export default defineConfig({
     testDir: "./specs",
     globalSetup: "./global-setup.cjs",
@@ -39,23 +46,11 @@ export default defineConfig({
         },
         {
             // WebKit is the engine of Safari and of the Home Assistant iOS and macOS apps. It lays
-            // out HTML overlays like Chromium but can paint them elsewhere (1.5.0's labels), so the
-            // label and live-path specs run here too and check the pixels, not only the layout.
+            // out HTML overlays like Chromium but can paint them elsewhere (1.5.0's labels), so every
+            // spec runs here too unless `WEBKIT_EXCLUDED` names it with its reason.
             name: "webkit",
             use: { browserName: "webkit" },
-            testMatch: [
-                "room-pill.spec.ts",
-                "live-path.spec.ts",
-                "apartment-rooms.spec.ts",
-                "area-outlines.spec.ts",
-                "valetudo-room-outlines.spec.ts",
-                "map-refresh.spec.ts",
-                "harness.spec.ts",
-                "card-feedback.spec.ts",
-                "control-styling.spec.ts",
-                "tile-icon.spec.ts",
-                "keyboard.spec.ts",
-            ],
+            testIgnore: WEBKIT_EXCLUDED.map(entry => entry.spec),
         },
     ],
 });

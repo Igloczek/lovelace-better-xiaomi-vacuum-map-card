@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { expectBaseline } from "./support";
 
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 
@@ -214,9 +215,7 @@ for (const theme of ["light", "dark"] as const) {
                 expect(Math.abs(centreX - anchor.x), `${label}: centred on the label (x)`).toBeLessThanOrEqual(1);
                 expect(Math.abs(centreY - anchor.y), `${label}: centred on the label (y)`).toBeLessThanOrEqual(1);
 
-                await expect(page.locator(CARD)).toHaveScreenshot(
-                    `room-pill-${theme}-zoom-${zoom}-rotation-${rotation}.png`,
-                );
+                await expectBaseline(page.locator(CARD), `room-pill-${theme}-zoom-${zoom}-rotation-${rotation}.png`);
             }
         }
     });
@@ -229,7 +228,7 @@ test("the badge shows a checkmark when the cleaning order is off", async ({ page
         await expect(page.locator(`${CARD} .room-pill .room-check svg`)).toHaveCount(2);
         await expect(page.locator(`${CARD} .room-pill .room-order`)).toHaveCount(0);
         expectReadable(await measurePill(page, "1"), `${theme} checkmark`);
-        await expect(page.locator(CARD)).toHaveScreenshot(`room-pill-${theme}-checkmark.png`);
+        await expectBaseline(page.locator(CARD), `room-pill-${theme}-checkmark.png`);
     }
 });
 
@@ -241,7 +240,7 @@ test("the pill stays readable on a dark dashboard with transparent_background", 
     );
     await select(page, ["1"]);
     expectReadable(await measurePill(page, "1"), "dark + transparent_background");
-    await expect(page.locator(CARD)).toHaveScreenshot("room-pill-dark-transparent.png");
+    await expectBaseline(page.locator(CARD), "room-pill-dark-transparent.png");
 });
 
 test("a theme that pairs unreadable colours is corrected", async ({ page }) => {

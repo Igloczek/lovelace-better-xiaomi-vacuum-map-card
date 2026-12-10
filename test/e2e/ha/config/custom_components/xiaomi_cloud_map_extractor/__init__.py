@@ -32,6 +32,9 @@ takes `HANG_SECONDS` and brings the same map) and which extractor version the pr
 answers, as Home Assistant's five-minute rotation does when it lands inside a press: it writes the
 camera's whole state, so the timestamps of a download that wrote none go out with it.
 `xiaomi_cloud_map_extractor.e2e_rotate_token` does the same rotation at once.
+`xiaomi_cloud_map_extractor.e2e_end_cooldown` waits until no download is running or deferred, then
+ends the refresh debouncer's 10 s cooldown, so a test that only needs the next press not to be
+deferred does not sleep through it (the cooldown itself is still pressed into, unchanged).
 
 The README demo video (`scripts/demo-video`) mounts this same component into its instance: its
 `demo_robot` integration registers a camera factory under `CAMERA_FACTORY` before it creates the
@@ -72,6 +75,7 @@ DID = "e2e_extractor"
 DOWNLOAD_SECONDS = 1.5
 RESULTS = ("new_map", "same_map", "download_error", "update_failed", "hang")
 HANG_SECONDS = 25
+END_COOLDOWN_LIMIT_SECONDS = 60
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -101,6 +105,7 @@ class FakeExtractorCoordinator(DataUpdateCoordinator[FakeExtractorData]):
         self._cache = FakeExtractorData()
         self._forced = False
         self.downloads = 0
+        self.downloading = 0
         super().__init__(
             hass,
             _LOGGER,
@@ -122,7 +127,11 @@ class FakeExtractorCoordinator(DataUpdateCoordinator[FakeExtractorData]):
             return dataclasses.replace(self._cache)  # docked: the cached map
         self._forced = False
         result = self.hass.data.get(DATA_SETTINGS, {}).get("result", "new_map")
-        await asyncio.sleep(HANG_SECONDS if result == "hang" else DOWNLOAD_SECONDS)
+        self.downloading += 1
+        try:
+            await asyncio.sleep(HANG_SECONDS if result == "hang" else DOWNLOAD_SECONDS)
+        finally:
+            self.downloading -= 1
         self.downloads += 1
         try:
             if result == "update_failed":
@@ -180,6 +189,20 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         hass.data[DATA_COORDINATOR].rotate_tokens()
 
     hass.services.async_register(DOMAIN, "e2e_rotate_token", rotate_token)
+
+    async def end_cooldown(call: ServiceCall) -> None:
+        coordinator: FakeExtractorCoordinator = hass.data[DATA_COORDINATOR]
+        debouncer = coordinator._debounced_refresh
+        deadline = asyncio.get_running_loop().time() + END_COOLDOWN_LIMIT_SECONDS
+        # A running download, one deferred to the cooldown's end, or a refresh holding the lock.
+        while coordinator.downloading or debouncer._execute_at_end_of_timer or debouncer._execute_lock.locked():
+            if asyncio.get_running_loop().time() > deadline:
+                raise HomeAssistantError("The fake extractor's download did not end")
+            await asyncio.sleep(0.05)
+        debouncer.async_cancel()
+
+    hass.services.async_register(DOMAIN, "e2e_end_cooldown", end_cooldown)
+
     hass.services.async_register(
         DOMAIN,
         "e2e_next_download",

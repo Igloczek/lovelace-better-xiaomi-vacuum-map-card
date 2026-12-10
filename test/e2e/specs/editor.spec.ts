@@ -9,9 +9,10 @@ import { expect, haNotification, openDashboard, shot, test, waitForCard } from "
  * never reaches the config.
  */
 test("card editor renders, edits the title and generates rooms", async ({ loggedIn: page }) => {
+    await openDashboard(page, "/e2e-editor/editor?edit=1");
+    // From the dashboard on: WebKit reports the login page's cancelled loads as page errors.
     const pageErrors: string[] = [];
     page.on("pageerror", error => pageErrors.push(error.message));
-    await openDashboard(page, "/e2e-editor/editor?edit=1");
     await waitForCard(page);
 
     await page
@@ -173,10 +174,11 @@ test("card editor renders, edits the title and generates rooms", async ({ logged
  * so the first card's config was replaced by the second vacuum's.
  */
 test("a stack's editor asks only the card it edits", async ({ loggedIn: page }) => {
-    const pageErrors: string[] = [];
-    page.on("pageerror", error => pageErrors.push(error.message));
     page.on("dialog", dialog => void dialog.accept());
     await openDashboard(page, "/e2e-editor/stack?edit=1");
+    // From the dashboard on: WebKit reports the login page's cancelled loads as page errors.
+    const pageErrors: string[] = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
     await waitForCard(page);
 
     await page

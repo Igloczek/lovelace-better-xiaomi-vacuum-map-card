@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./support";
 
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import { inkGaps } from "../support/ink-centre";
@@ -89,7 +90,7 @@ async function mount(page: Page, cardConfig: XiaomiVacuumMapCardConfig): Promise
     await page.evaluate(input => (window as unknown as PaintWindow).visualHarness.mount(input), cardConfig);
     await expect(page.locator(CARD)).toBeVisible();
     // Icons are ha-icon elements the harness resolves asynchronously; let them and the pills settle.
-    await page.waitForTimeout(500);
+    await settled(page);
 }
 
 /**
@@ -220,7 +221,7 @@ for (const zoom of [1, 2.5] as const) {
                     --map-card-transitions-duration: 0ms;
                 }`,
             });
-            await page.waitForTimeout(100);
+            await settled(page);
 
             const iconSelector = ".room-0-wrapper .room-icon-wrapper";
             await expectPaintedInPlace(page, iconSelector, `${label}, unselected icon`);

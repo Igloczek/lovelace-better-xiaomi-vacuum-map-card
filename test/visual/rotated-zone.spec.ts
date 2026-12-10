@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./support";
 
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 
@@ -100,7 +101,7 @@ for (const rotation of [0, 90] as const) {
             card.selectedManualRectangles[0].setAngle(Math.PI / 6);
             card.requestUpdate();
         });
-        await page.waitForTimeout(100);
+        await settled(page);
         const turned = await screenCorners(page);
         expect(
             turned.some((p, i) => Math.hypot(p.x - unturned[i].x, p.y - unturned[i].y) > 5),

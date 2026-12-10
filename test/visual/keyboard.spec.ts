@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PNG } from "pngjs";
 
+import { settled } from "./support";
+
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
 
 /**
@@ -133,7 +135,7 @@ async function mount(page: Page): Promise<void> {
     });
     await page.evaluate(cfg => (window as unknown as HarnessWindow).visualHarness.mount(cfg), config());
     await expect(page.locator(CARD)).toBeVisible();
-    await page.waitForTimeout(300);
+    await settled(page);
 }
 
 /** The element that has the focus, inside the card's shadow root. */
@@ -209,7 +211,7 @@ function close(a: Rgb, b: Rgb, tolerance = 16): boolean {
 
 async function blur(page: Page): Promise<void> {
     await page.evaluate(() => (document.getElementById("before-card") as HTMLElement | null)?.focus());
-    await page.waitForTimeout(50);
+    await settled(page);
 }
 
 test.describe("the controls with a keyboard", () => {
@@ -229,7 +231,7 @@ test.describe("the controls with a keyboard", () => {
             const colour = await textColour(page, selector);
 
             await tabTo(page, label);
-            await page.waitForTimeout(50);
+            await settled(page);
             const focused = edgePixel(await shot(page, ringBox));
             expect(focused, "the ring is painted on the edge").not.toEqual(rest);
             expect(close(focused, colour), `the ring ${focused} is the text colour ${colour}`).toBe(true);
@@ -246,8 +248,9 @@ test.describe("the controls with a keyboard", () => {
         const box = await boxOf(page, selector);
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
         await page.mouse.move(0, 0);
-        await page.waitForTimeout(1200);
         await expect(page.locator(`${CARD} ${selector}`)).toHaveAttribute("aria-pressed", "true");
+        // The press's ripple and any transition have ended: what is left on the edge is the ring.
+        await settled(page);
         expect(edgePixel(await shot(page, selector))).toEqual(rest);
     });
 
@@ -256,14 +259,13 @@ test.describe("the controls with a keyboard", () => {
         const zoomBefore = await shot(page, zoom);
         await tabTo(page, "Lock map");
         await page.keyboard.press("Enter");
-        await page.waitForTimeout(200);
         const lock = page.locator(`${CARD} .map-overlay-top-right > ha-icon`);
         await expect(lock).toHaveAttribute("aria-pressed", "true");
         await expect(page.locator(`${CARD} ${zoom}`)).toHaveCSS("visibility", "hidden");
+        await settled(page);
         expect(PNG.sync.write(await shot(page, zoom)).equals(PNG.sync.write(zoomBefore))).toBe(false);
 
         await page.keyboard.press(" ");
-        await page.waitForTimeout(200);
         await expect(lock).toHaveAttribute("aria-pressed", "false");
         await expect(page.locator(`${CARD} ${zoom}`)).toHaveCSS("visibility", "visible");
     });
@@ -273,11 +275,9 @@ test.describe("the controls with a keyboard", () => {
         await page.keyboard.press(" ");
         await tabTo(page, "Battery: 100%");
         await page.keyboard.press("Enter");
-        await page.waitForTimeout(400);
-        expect(await page.evaluate(() => (window as unknown as HarnessWindow).calls)).toEqual([
-            "script.start",
-            "script.battery",
-        ]);
+        await expect
+            .poll(() => page.evaluate(() => (window as unknown as HarnessWindow).calls))
+            .toEqual(["script.start", "script.battery"]);
         // Space did not scroll the page.
         expect(await page.evaluate(() => window.scrollY)).toBe(0);
     });

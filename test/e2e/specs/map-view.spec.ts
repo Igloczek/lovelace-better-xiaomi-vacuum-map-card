@@ -1,4 +1,15 @@
-import { expect, nextFrames, openDashboard, card, shot, test, waitForCard, waitForHaReady, viewState } from "./helpers";
+import {
+    cardSettled,
+    expect,
+    nextFrames,
+    openDashboard,
+    card,
+    shot,
+    test,
+    waitForCard,
+    waitForHaReady,
+    viewState,
+} from "./helpers";
 
 /**
  * A reset that arrives while the map is not shown.
@@ -68,10 +79,9 @@ test("a reset fired while the card is hidden applies and stores the default view
             }),
         );
     });
-    // The view-save debounce is deliberately left to elapse: this asserts that nothing happened, so
-    // there is no condition to wait for. A view computed from the zero-size layout would be applied
-    // and stored by now.
-    await page.waitForTimeout(800);
+    // A view computed from the zero-size layout would be applied through a transition and stored
+    // through the view-save debounce; the card settling waits for both, so it would be stored by now.
+    await cardSettled(target);
 
     const whileHidden = await viewState(target);
     expect(whileHidden.scale, "the reset is not applied against a zero-size layout").toBeCloseTo(away.scale, 1);

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./support";
 import { PNG } from "pngjs";
 
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
@@ -144,7 +145,7 @@ async function mount(page: Page, input: XiaomiVacuumMapCardConfig = config()): P
             resume: 1e9,
         };
     });
-    await page.waitForTimeout(200);
+    await settled(page);
 }
 
 /** Adds a style to the card's shadow root, as card-mod does. */
@@ -155,7 +156,7 @@ async function cardMod(page: Page, style: string): Promise<void> {
         element.textContent = text;
         card.shadowRoot!.querySelector("ha-card")!.appendChild(element);
     }, style);
-    await page.waitForTimeout(100);
+    await settled(page);
 }
 
 async function boxOf(page: Page, selector: string): Promise<Box> {
@@ -376,7 +377,7 @@ test.describe("feedback still wins over a user's colours (#156)", () => {
                 if (state === "success") await answer(page, true);
                 if (state === "failure") await answer(page, false);
                 await expect.poll(() => hasClass(page, icon.host, className), { message: className }).toBe(true);
-                await page.waitForTimeout(400);
+                await settled(page);
                 const fill = await background(page, icon.button);
                 expect(fill, "a state colour, not the user's").not.toEqual(MAGENTA);
                 const pixels = await shot(page, icon.button);
@@ -393,7 +394,7 @@ test.describe("feedback still wins over a user's colours (#156)", () => {
             if (state === "failure") await answer(page, false);
             const className = state === "failure" ? "feedback-failure" : "activity-busy";
             await expect.poll(() => hasClass(page, CONTROLS.battery, className), { message: className }).toBe(true);
-            await page.waitForTimeout(400);
+            await settled(page);
             const ring = await page
                 .locator(CARD)
                 .evaluate(
@@ -482,7 +483,7 @@ async function setStates(page: Page, patch: Record<string, { state?: string; att
         }
         element.hass = { ...element.hass, states };
     }, patch);
-    await page.waitForTimeout(200);
+    await settled(page);
 }
 
 test.describe("color_rules paint one control (#156)", () => {
@@ -564,7 +565,7 @@ test.describe("color_rules paint one control (#156)", () => {
                         ),
                 )
                 .toBe(true);
-            await page.waitForTimeout(400);
+            await settled(page);
             expect(share(await shot(page, CONTROLS.start), MAGENTA), "no rule colour left").toBe(0);
         });
     }

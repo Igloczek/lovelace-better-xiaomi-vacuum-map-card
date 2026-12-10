@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./support";
 import { PNG } from "pngjs";
 
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
@@ -79,7 +80,7 @@ async function mount(page: Page, rotation: number, mapSource: Record<string, unk
     await expect
         .poll(() => page.locator(CARD).locator(".room-wrapper").count(), { message: "rooms detected" })
         .toBe(ROOMS.length);
-    await page.waitForTimeout(400);
+    await settled(page);
 }
 
 /** Where an image pixel lands on screen, from the map image's painted rectangle. */
@@ -105,11 +106,11 @@ const selected = (page: Page): Promise<string[]> =>
 async function roomAt(page: Page, point: [number, number], rotation: number): Promise<string[]> {
     const [x, y] = await screenPoint(page, point, rotation);
     await page.mouse.click(x, y);
-    await page.waitForTimeout(150);
+    await settled(page);
     const ids = await selected(page);
     if (ids.length) {
         await page.mouse.click(x, y);
-        await page.waitForTimeout(150);
+        await settled(page);
     }
     return ids;
 }
@@ -258,7 +259,7 @@ for (const rotation of [0, 90] as const) {
                 for (const room of card.selectableRooms) if (!room._selected) await room.click();
                 await card.updateComplete;
             });
-            await page.waitForTimeout(300);
+            await settled(page);
             expect((await selected(page)).length).toBe(ROOMS.length);
             const selectedCount = await expectPillsOnTop(page, `${label}, selected`);
             if (zoom !== 2.5) expect(selectedCount).toBe(ROOMS.length);
@@ -311,7 +312,7 @@ for (const rotation of [0, 90] as const) {
 
     const away = async (page: Page): Promise<void> => {
         await page.mouse.move(1, 1);
-        await page.waitForTimeout(150);
+        await settled(page);
     };
 
     test(`room_outlines: false paints an outline only on the hovered or selected room, rotation ${rotation}`, async ({
@@ -329,14 +330,14 @@ for (const rotation of [0, 90] as const) {
         // Salon, the largest room: hovering it outlines it and only it.
         const [x, y] = await screenPoint(page, [40, 140], rotation);
         await page.mouse.move(x, y);
-        await page.waitForTimeout(150);
+        await settled(page);
         const hovered = magentaPixels(await shot());
         expect(hovered, "the hovered room is outlined").toBeGreaterThan(100);
         expect(hovered, "only the hovered room is outlined").toBeLessThan(every * 0.6);
 
         // Selected, it keeps its outline with the pointer gone.
         await page.mouse.click(x, y);
-        await page.waitForTimeout(150);
+        await settled(page);
         expect(await selected(page)).toEqual(["11"]);
         await away(page);
         expect(magentaPixels(await shot()), "the selected room stays outlined").toBeGreaterThan(100);
@@ -358,12 +359,12 @@ for (const rotation of [0, 90] as const) {
         // Hovering Salon must not paint an outline.
         const [x, y] = await screenPoint(page, [40, 140], rotation);
         await page.mouse.move(x, y);
-        await page.waitForTimeout(150);
+        await settled(page);
         expect(magentaPixels(await shot()), 'room_outlines: "selected": hover paints no outline').toBe(0);
 
         // Clicking Salon selects it and paints its outline.
         await page.mouse.click(x, y);
-        await page.waitForTimeout(150);
+        await settled(page);
         expect(await selected(page)).toEqual(["11"]);
         await away(page);
         expect(magentaPixels(await shot()), 'room_outlines: "selected": selected room is outlined').toBeGreaterThan(
@@ -389,12 +390,12 @@ for (const rotation of [0, 90] as const) {
         // Hovering Salon paints neither outline nor selected fill.
         const [x, y] = await screenPoint(page, [40, 140], rotation);
         await page.mouse.move(x, y);
-        await page.waitForTimeout(150);
+        await settled(page);
         expect(magentaPixels(await shot()), 'room_outlines: "never": hover paints no outline').toBe(0);
 
         // Clicking Salon selects it: 0 outline pixels (hovered or not), >0 fill pixels, and its badged pill is painted.
         await page.mouse.click(x, y);
-        await page.waitForTimeout(150);
+        await settled(page);
         expect(await selected(page)).toEqual(["11"]);
         expect(magentaPixels(await shot()), 'room_outlines: "never": selected + hovered paints no outline').toBe(0);
 

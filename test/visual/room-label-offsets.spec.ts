@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./support";
 
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 
@@ -79,7 +80,7 @@ async function mount(page: Page, cardConfig: XiaomiVacuumMapCardConfig, zoom: nu
             { zoom, anchor },
         );
     }
-    await page.waitForTimeout(400);
+    await settled(page);
 }
 
 const pillSelector = (id: string): string => `.room-${id}-wrapper .room-pill`;
@@ -170,7 +171,7 @@ for (const zoom of [1, 2.5] as const) {
             await expect
                 .poll(() => page.evaluate(() => (window as unknown as HarnessWindow).visualHarness.selectedRoomIds()))
                 .toContain(CORRIDOR);
-            await page.waitForTimeout(200);
+            await settled(page);
             const selected = await pillBox(page, CORRIDOR);
             if (collides) expect(overlaps(selected, storage), "the selected pill stays clear").toBe(false);
             expect(await hidingChanges(page, CORRIDOR, selected), "the selected pill is painted there").toBe(true);

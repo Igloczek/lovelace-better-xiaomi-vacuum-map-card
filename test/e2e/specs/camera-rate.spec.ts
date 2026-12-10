@@ -34,28 +34,36 @@ test("camera requests follow the refresh policy on a real instance", async ({ lo
     await resetCamera(page);
     await resetCameraRequests(page);
 
-    // Real vacuum state changes re-render the card; they must not ask for a new snapshot.
-    for (let index = 0; index < 6; index++) {
-        await serviceCall("vacuum", index % 2 === 0 ? "start" : "stop", {
-            entity_id: "vacuum.demo_vacuum_0_ground_floor",
-        });
-        await page.waitForTimeout(200);
-    }
+    const vacuum = "vacuum.demo_vacuum_0_ground_floor";
+    // Alternates the demo vacuum between cleaning and idle, and waits until the card has the state.
+    const updateVacuum = async (index: number): Promise<void> => {
+        const start = index % 2 === 0;
+        await serviceCall("vacuum", start ? "start" : "stop", { entity_id: vacuum });
+        await expect
+            .poll(() => target.evaluate((element, entity) => element.hass.states[entity]?.state, vacuum))
+            .toBe(start ? "cleaning" : "idle");
+        await target.evaluate(element => element.updateComplete);
+    };
+
+    // Real vacuum state changes re-render the card; they must not ask for a new snapshot. Each one
+    // is waited for until the card has it, not for a fixed time.
+    for (let index = 0; index < 6; index++) await updateVacuum(index);
     // The policy reloads on a camera change or once per 5 s window, so a burst of ordinary entity
     // updates must not request anything inside the window. Allow the one interval refresh that may
-    // land if the window happened to turn over during the burst.
+    // land if the window happened to turn over during the burst. Time is under test from here on:
+    // the card's 5 s window runs on real timers in Home Assistant's live frontend, whose own timers
+    // a page clock would stop too.
     await page.waitForTimeout(1200);
     const duringUpdates = (await cameraRequests(page)).total ?? 0;
     expect(duringUpdates).toBeLessThanOrEqual(1);
 
     // The interval: twelve seconds of vacuum updates with no camera change must produce one refresh
-    // per interval (about two), never one per update.
+    // per interval (about two), never one per update. One update reaches the card every 500 ms.
     await resetCameraRequests(page);
     for (let index = 0; index < 24; index++) {
-        await serviceCall("vacuum", index % 2 === 0 ? "start" : "stop", {
-            entity_id: "vacuum.demo_vacuum_0_ground_floor",
-        });
-        await page.waitForTimeout(500);
+        const slot = Date.now();
+        await updateVacuum(index);
+        await page.waitForTimeout(Math.max(0, 500 - (Date.now() - slot)));
     }
     const intervalCount = (await cameraRequests(page)).total ?? 0;
     expect(intervalCount, "the interval must refresh, and only once per window").toBeGreaterThanOrEqual(1);
@@ -66,6 +74,7 @@ test("camera requests follow the refresh policy on a real instance", async ({ lo
     await bumpCamera(page);
     await expect.poll(async () => (await cameraRequests(page)).total ?? 0, { timeout: 10_000 }).toBe(1);
     const beforeInterval = (await cameraRequests(page)).total ?? 0;
+    // One whole 5 s window, and a little more, must bring at most the one interval refresh.
     await page.waitForTimeout(6000);
     expect((await cameraRequests(page)).total ?? 0).toBeLessThanOrEqual(beforeInterval + 1);
 
@@ -78,6 +87,7 @@ test("camera requests follow the refresh policy on a real instance", async ({ lo
     const hiddenBefore = (await cameraRequests(page)).total ?? 0;
     await bumpCamera(page);
     await bumpCamera(page);
+    // An absence over time: a hidden tab that did load would have asked by now.
     await page.waitForTimeout(2500);
     expect((await cameraRequests(page)).total ?? 0).toBe(hiddenBefore);
 

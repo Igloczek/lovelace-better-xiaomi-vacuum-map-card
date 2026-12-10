@@ -41,6 +41,29 @@ suite passes against the release candidate; screenshots are written to the gitig
 | `tile-icon.spec.ts` | On the `e2e-renames` dashboard, a tile without a configured `icon` on an entity without an `icon` attribute shows the icon Home Assistant itself draws for that entity: the glyph painted inside the tile matches HA's own `ha-state-icon` for the fake vacuum and its pixels are painted (before the fix the card passed `ha-state-icon` no `hass` and no `stateObj`, and the icon was an empty 0×0 box). A tile that configures `icon` draws the same glyph as a plain `ha-icon`. This spec also runs in the `webkit` project. Screenshot `tile-icon-default-<engine>.png`. |
 | `harness.spec.ts` | The harness itself, in Chromium and WebKit: `login()` runs the frontend without its service worker (the API is hidden, as on a plain-http address), on the spec's page and on a second page of the context, with no page error. The worker used to take control about 10 s into a fresh context, and the frontend then reloaded the page under the spec (in WebKit, "Execution context was destroyed" in `apartment-rooms.spec.ts`). The session `login()` restores survives navigation: `login()` seeds the token store only on the context's first page load, so after it dashboards open with the tokens the frontend refreshed and stored, with no further token refresh and never on the login page (the seed used to be rewritten on every navigation, and one dashboard in a full WebKit run landed on the login page). `openDashboard` fails at once, naming the URL, when Home Assistant shows its login page. |
 
+## Engines and waiting
+
+Every spec runs in the `chromium` and `webkit` projects of `playwright.config.ts`; a new spec is in
+both without being added anywhere. A spec that cannot run in WebKit goes on the config's
+`WEBKIT_EXCLUDED` list with its reason (empty today), and a test that needs a Chromium-only facility
+skips itself in WebKit instead. `shot()` adds the engine to a WebKit screenshot's file name unless the
+name already carries it, so the two engines never overwrite each other's artifacts. WebKit cannot
+start on the shared Linux VM (its system libraries are missing); run that project from the Playwright
+image (`mcr.microsoft.com/playwright:v1.65.2-jammy`) in the instance container's network
+(`--network container:<E2E_CONTAINER>`, `E2E_HA_URL=http://127.0.0.1:8123`) or on a Mac.
+
+Specs wait for conditions, not for fixed times: `cardSettled()` (the card idle, its preset generated,
+its animations and transitions finished, two painted frames; the same condition as the visual
+harness's `settled()`), `clickForAction()` (a click that waits for the card's `action` event, after a
+double-tap window), a state reaching the card's `hass`, and `expect.poll`. The fake extractor's
+`e2e_end_cooldown` service answers once no download is running or deferred and ends the refresh
+debouncer's 10 s cooldown, so `map-refresh.spec.ts` never sleeps through it. A fixed wait is left only
+where time itself is under test, with a comment at each: the camera refresh window and a hidden tab
+(`camera-rate`), a run kept while the vacuum is unavailable (`run-lifecycle`), a deferred download
+still running (`map-refresh`), no Start sent by a dismissing tap (`card-feedback`) and the
+frontend's delayed service-worker attempt (`harness`). These run against Home Assistant's live
+frontend, whose own timers a page clock would also stop.
+
 ## What it does not cover
 
 - HACS itself: Home Assistant 2026.11 blocks the HACS custom integration and ships the Marketplace.

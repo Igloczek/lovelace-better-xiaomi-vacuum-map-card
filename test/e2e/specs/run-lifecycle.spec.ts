@@ -4,6 +4,7 @@ import {
     type CardHandle,
     cardMessage,
     clickRoom,
+    clickForAction,
     expect,
     haNotification,
     login,
@@ -54,6 +55,13 @@ async function openRunCard(page: Page, dashboard = DASHBOARD): Promise<CardHandl
 function shownState(page: Page): Promise<string | undefined> {
     return page.evaluate(
         entity => (document.querySelector("home-assistant") as any)?.hass?.states[entity]?.state,
+        VACUUM,
+    );
+}
+
+function lastUpdated(page: Page): Promise<string | undefined> {
+    return page.evaluate(
+        entity => (document.querySelector("home-assistant") as any)?.hass?.states[entity]?.last_updated,
         VACUUM,
     );
 }
@@ -116,11 +124,8 @@ function playIcons(target: CardHandle): Promise<number> {
 }
 
 async function pressStart(page: Page, target: CardHandle): Promise<void> {
-    const box = await target.locator.locator(".map-actions-item.main").boundingBox();
-    if (!box) throw new Error("the card has no run button");
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    // The run control waits 250 ms for a possible double tap.
-    await page.waitForTimeout(600);
+    // The run control waits 250 ms for a possible double tap; its tap is the event waited for.
+    await clickForAction(page, target, ".map-actions-item.main");
 }
 
 test.describe("the run after Start, with a misbehaving vacuum", () => {
@@ -194,6 +199,8 @@ test.describe("the run after Start, with a misbehaving vacuum", () => {
 
         await configure({ available: false });
         await expect.poll(() => shownState(page)).toBe("unavailable");
+        // Time is under test: the run must still be on the map a while after the vacuum went away.
+        // This is Home Assistant's live frontend, whose own timers a page clock would stop too.
         await page.waitForTimeout(3_000);
         expect(await running(target)).toEqual(["1"]);
 
@@ -283,8 +290,11 @@ test.describe("the run after Start, with a misbehaving vacuum", () => {
         await tapRoom(page, target, "1");
         await pressStart(page, target);
         // The fake vacuum rewrites its state every 2 s with a new attribute and the same
-        // `returning`, as a polling integration does; let a few of those arrive.
-        await page.waitForTimeout(5_000);
+        // `returning`, as a polling integration does; wait until two of those reached the card.
+        const seen = new Set([await lastUpdated(page)]);
+        await expect
+            .poll(async () => seen.add(await lastUpdated(page)).size, { timeout: 15_000 })
+            .toBeGreaterThanOrEqual(3);
         // `returning` was shown before Start: it is not the start of this run.
         expect(await running(target)).toEqual(["1"]);
         await tapRoom(page, target, "2");

@@ -21,7 +21,8 @@ test("the frontend runs without its service worker in every page of the context"
     expect(await second.evaluate(() => "serviceWorker" in navigator), "second page").toBe(false);
     await second.close();
 
-    // The frontend asks for its worker a second after it boots; it must take the no-worker path quietly.
+    // The frontend asks for its worker a second after it boots; it must take the no-worker path
+    // quietly. Time is under test, and nothing observable marks the attempt without a worker.
     await page.waitForTimeout(2_000);
     expect(errors).toEqual([]);
 });
