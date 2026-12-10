@@ -128,11 +128,10 @@ function masterDetect(map: ImageDataLike, rooms: Record<string, MapExtractorRoom
 }
 
 /** Each room's label pixels, as masks over the image. */
-function labelMasks(
-    detection: RoomColorDetection | undefined,
-    width: number,
-    height: number,
-): Record<string, Uint8Array> {
+/** What scoring reads, which the frozen reference detector's result also has. */
+type TracedLabels = Pick<RoomColorDetection, "labels" | "labelRoomIds">;
+
+function labelMasks(detection: TracedLabels | undefined, width: number, height: number): Record<string, Uint8Array> {
     const masks: Record<string, Uint8Array> = {};
     if (!detection) return masks;
     detection.labelRoomIds.forEach(id => (masks[id] = new Uint8Array(width * height)));
@@ -149,10 +148,7 @@ function labelMasks(
  * positive and losing one's own is a false negative. Pixels something is drawn over are left out:
  * both traces may label them and the fixture does not say which room owns them.
  */
-function scores(
-    detection: RoomColorDetection | undefined,
-    scene: Scene,
-): { total: number; perRoom: Record<string, number> } {
+function scores(detection: TracedLabels | undefined, scene: Scene): { total: number; perRoom: Record<string, number> } {
     const { width, height, data } = scene.map;
     const masks = labelMasks(detection, width, height);
     const perRoom: Record<string, number> = {};

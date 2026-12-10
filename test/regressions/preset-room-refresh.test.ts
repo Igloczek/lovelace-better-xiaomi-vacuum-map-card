@@ -105,7 +105,8 @@ function sameCameraConfig(): XiaomiVacuumMapCardConfig {
  */
 function stubDetection(): RoomColorDetection {
     return {
-        imageData: { width: 0, height: 0, data: new Uint8ClampedArray(0) },
+        width: 0,
+        height: 0,
         regions: [],
         roomIdByColor: new Map(),
         labels: new Int16Array(0),

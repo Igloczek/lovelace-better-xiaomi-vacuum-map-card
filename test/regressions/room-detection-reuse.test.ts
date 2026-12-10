@@ -34,7 +34,8 @@ function stubDetect(complete = true) {
         const width = (image as HTMLCanvasElement).width;
         const height = (image as HTMLCanvasElement).height;
         return {
-            imageData: { width, height, data: new Uint8ClampedArray(width * height * 4) },
+            width,
+            height,
             regions: ids.map(id => ({
                 id,
                 colorKey: 1,

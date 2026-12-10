@@ -26,7 +26,8 @@ function roomsConfig(): XiaomiVacuumMapCardConfig {
 
 function detectionOfRoom(id: string): RoomColorDetection {
     return {
-        imageData: { width: 200, height: 150, data: new Uint8ClampedArray(200 * 150 * 4) },
+        width: 200,
+        height: 150,
         regions: [
             {
                 id,

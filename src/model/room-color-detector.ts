@@ -108,7 +108,13 @@ export interface RoomDetectionOptions {
 }
 
 export interface RoomColorDetection {
-    readonly imageData: ImageDataLike;
+    /**
+     * The traced image's size in pixels. The detection keeps only this, not the image's pixels: it
+     * outlives the snapshot (reused for newer ones), and its RGBA buffer would cost four bytes per
+     * pixel per card.
+     */
+    readonly width: number;
+    readonly height: number;
     readonly regions: DetectedRoomColor[];
     /**
      * The first room detected for each fill colour. Map sources reuse colours (Valetudo and Dreame
@@ -318,7 +324,7 @@ export class RoomColorDetector {
 
     /** The id of the room drawn at an image pixel, including what is drawn over its fill. */
     public static roomIdAt(detection: RoomColorDetection, x: number, y: number): string | undefined {
-        const { width, height } = detection.imageData;
+        const { width, height } = detection;
         if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
         x = Math.floor(x);
         y = Math.floor(y);
@@ -686,7 +692,8 @@ export class RoomColorDetector {
             ownShapes,
             runsOn,
             detection: {
-                imageData,
+                width: imageData.width,
+                height: imageData.height,
                 regions,
                 roomIdByColor,
                 labels,
