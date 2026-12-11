@@ -24,6 +24,9 @@
 # Not checkable before a push: the parts of Validate HACS that read GitHub (description, topics,
 # issues, license SPDX, release asset). The real-HA e2e suite is not in CI; add --with-e2e.
 #
+# Exit status: 0 passed, 1 a check failed, 2 usage error, 3 INCOMPLETE: --ci could not run a leg
+# (no Docker, the CI image cannot be pulled), so nothing may be read as green.
+#
 # Environment: VERIFY_BASE overrides the base ref for --changed. VERIFY_VISUAL_SHARDS (default 4,
 # as visual.yml) sets how many shards --ci runs side by side, each on one worker.
 # Independent steps run in parallel; each step's log is kept and printed in full only on failure.
@@ -181,7 +184,7 @@ run_fg() {
     st="$(now_ms)"
     "$@"
     rc=$?
-    printf '  %-5s %-12s %6.1fs\n' "$([ $rc = 0 ] && echo ok || echo FAIL)" "$name" "$(awk "BEGIN{print ($(now_ms) - $st)/1000}")"
+    printf '  %-5s %-12s %6.1fs\n' "$(case $rc in 0) echo ok ;; 3) echo SKIP ;; *) echo FAIL ;; esac)" "$name" "$(awk "BEGIN{print ($(now_ms) - $st)/1000}")"
     return $rc
 }
 
@@ -195,11 +198,16 @@ visual_in_image() {
     local user_args=() modules_args=()
     if [ -z "$visual_image" ] || [ -z "$visual_playwright" ]; then
         echo "scripts/verify: cannot read the image or PLAYWRIGHT_VERSION from .github/workflows/visual.yml" >&2
-        return 1
+        return 3
     fi
     if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
         echo "scripts/verify: --ci needs a running Docker for the visual suite in $visual_image" >&2
-        return 1
+        return 3
+    fi
+    if ! docker image inspect "$visual_image" >/dev/null 2>&1 &&
+        ! docker pull --platform linux/amd64 "$visual_image" >/dev/null; then
+        echo "scripts/verify: cannot pull $visual_image for the visual suite" >&2
+        return 3
     fi
     # As your own user, like CI's --user 1001, so the checkout gets no root-owned files. Rootless
     # Docker already maps the container's root to you.
@@ -222,11 +230,17 @@ visual_in_image() {
         "$visual_image" scripts/verify --visual-shards
     local rc=$?
     container=
+    # 125-127: docker itself could not start the container or its command, so nothing was tested.
+    if [ $rc -ge 125 ] && [ $rc -le 127 ]; then
+        echo "scripts/verify: docker run could not start the visual suite (exit $rc)" >&2
+        return 3
+    fi
     return $rc
 }
 
 t0="$(now_ms)"
 status=0
+incomplete=0
 
 if [ "$visual_shards" = 1 ]; then
     # Inside the image: the steps of visual.yml's job, then every shard at once on one worker each.
@@ -285,8 +299,17 @@ else
     wait_all || status=1
     [ "$ci" = 1 ] && [ "$status" = 0 ] && sed 's/^/  /' "$logs/hacs.log"
 
-    if [ "$status" = 0 ] && [ "$ci" = 1 ]; then
-        run_fg visual visual_in_image || status=1
+    if [ "$ci" = 1 ]; then
+        if [ "$status" = 0 ]; then
+            run_fg visual visual_in_image
+            case $? in
+                0) ;;
+                3) incomplete=1 ;;
+                *) status=1 ;;
+            esac
+        else
+            echo "  SKIP  visual: not run, an earlier check failed"
+        fi
     fi
 
     if [ "$status" = 0 ] && [ "$with_visual" = 1 ]; then
@@ -303,7 +326,10 @@ else
 fi
 
 total=$(($(now_ms) - t0))
-if [ "$status" = 0 ]; then
+if [ "$status" = 0 ] && [ "$incomplete" = 1 ]; then
+    printf '==> verify ci INCOMPLETE after %.1fs: the visual suite did not run, so this is not a pass\n' "$(awk "BEGIN{print $total/1000}")"
+    exit 3
+elif [ "$status" = 0 ]; then
     [ "$ci" = 1 ] && mode=ci
     printf '==> verify %s passed in %.1fs\n' "$mode" "$(awk "BEGIN{print $total/1000}")"
 else
