@@ -10,7 +10,7 @@
     <text x="18" y="24" fill="#1f2328" font-size="13.5" font-weight="600">Installs per release</text>
     <text x="18" y="40" fill="#656d76" font-size="11">Stable releases live ≥ 24h · updated daily</text>
     <rect x="507.2" y="13" width="164.8" height="22" rx="11" fill="#f6f8fa" stroke="#d0d7de" />
-    <text x="589.6" y="27.5" text-anchor="middle" fill="#0969da" font-size="11" font-weight="600">2,566 total downloads</text>
+    <text x="589.6" y="27.5" text-anchor="middle" fill="#0969da" font-size="11" font-weight="600">2,846 total downloads</text>
     <line x1="46" y1="178.0" x2="662" y2="178.0" stroke="#eaeef2" stroke-width="1" />
     <text x="38" y="181.5" text-anchor="end" fill="#656d76" font-size="10.5">0</text>
     <line x1="46" y1="153.2" x2="662" y2="153.2" stroke="#eaeef2" stroke-width="1" />
@@ -23,8 +23,8 @@
     <text x="38" y="82.3" text-anchor="end" fill="#656d76" font-size="10.5">400</text>
     <line x1="46" y1="54.0" x2="662" y2="54.0" stroke="#eaeef2" stroke-width="1" />
     <text x="38" y="57.5" text-anchor="end" fill="#656d76" font-size="10.5">500</text>
-    <path d="M66.0,170.8 C78.0,168.9 114.0,163.9 138.0,159.4 C162.0,154.9 186.0,149.1 210.0,144.0 C234.0,138.9 258.0,133.1 282.0,128.6 C306.0,124.2 330.0,121.9 354.0,117.5 C378.0,113.1 402.0,104.2 426.0,102.4 C450.0,100.5 474.0,105.7 498.0,106.6 C522.0,107.4 546.0,111.9 570.0,107.6 C594.0,103.2 630.0,85.0 642.0,80.5 L642.0,178.0 L66.0,178.0 Z" fill="url(#installs-grad-light)" />
-    <path d="M66.0,170.8 C78.0,168.9 114.0,163.9 138.0,159.4 C162.0,154.9 186.0,149.1 210.0,144.0 C234.0,138.9 258.0,133.1 282.0,128.6 C306.0,124.2 330.0,121.9 354.0,117.5 C378.0,113.1 402.0,104.2 426.0,102.4 C450.0,100.5 474.0,105.7 498.0,106.6 C522.0,107.4 546.0,111.9 570.0,107.6 C594.0,103.2 630.0,85.0 642.0,80.5" fill="none" stroke="#0969da" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M66.0,170.8 C78.0,168.9 114.0,163.9 138.0,159.4 C162.0,154.9 186.0,149.1 210.0,144.0 C234.0,138.9 258.0,133.1 282.0,128.6 C306.0,124.2 330.0,121.9 354.0,117.5 C378.0,113.1 402.0,104.2 426.0,102.4 C450.0,100.5 474.0,105.7 498.0,106.6 C522.0,107.4 546.0,113.2 570.0,107.6 C594.0,101.9 630.0,78.4 642.0,72.6 L642.0,178.0 L66.0,178.0 Z" fill="url(#installs-grad-light)" />
+    <path d="M66.0,170.8 C78.0,168.9 114.0,163.9 138.0,159.4 C162.0,154.9 186.0,149.1 210.0,144.0 C234.0,138.9 258.0,133.1 282.0,128.6 C306.0,124.2 330.0,121.9 354.0,117.5 C378.0,113.1 402.0,104.2 426.0,102.4 C450.0,100.5 474.0,105.7 498.0,106.6 C522.0,107.4 546.0,113.2 570.0,107.6 C594.0,101.9 630.0,78.4 642.0,72.6" fill="none" stroke="#0969da" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
     <circle cx="66.0" cy="170.8" r="4.2" fill="#0969da" stroke="#ffffff" stroke-width="1.8" />
     <text x="66.0" y="161.8" text-anchor="middle" fill="#1f2328" font-size="11" font-weight="600">29</text>
     <circle cx="138.0" cy="159.4" r="4.2" fill="#0969da" stroke="#ffffff" stroke-width="1.8" />
@@ -41,8 +41,8 @@
     <text x="498.0" y="97.6" text-anchor="middle" fill="#1f2328" font-size="11" font-weight="600">288</text>
     <circle cx="570.0" cy="107.6" r="4.2" fill="#0969da" stroke="#ffffff" stroke-width="1.8" />
     <text x="570.0" y="98.6" text-anchor="middle" fill="#1f2328" font-size="11" font-weight="600">284</text>
-    <circle cx="642.0" cy="80.5" r="4.2" fill="#0969da" stroke="#ffffff" stroke-width="1.8" />
-    <text x="642.0" y="71.5" text-anchor="middle" fill="#1f2328" font-size="11" font-weight="600">393</text>
+    <circle cx="642.0" cy="72.6" r="4.2" fill="#0969da" stroke="#ffffff" stroke-width="1.8" />
+    <text x="642.0" y="63.6" text-anchor="middle" fill="#1f2328" font-size="11" font-weight="600">425</text>
     <text x="66.0" y="195.0" text-anchor="middle" fill="#656d76" font-size="10.5">v1.10.0</text>
     <text x="66.0" y="208.0" text-anchor="middle" fill="#656d76" font-size="9.5" opacity="0.72">11-16</text>
     <text x="138.0" y="195.0" text-anchor="middle" fill="#656d76" font-size="10.5">v1.14.0</text>
