@@ -3,7 +3,8 @@
  * Offline documentation link check.
  *
  * Verifies every relative link and anchor in README.md, CONTRIBUTING.md, FORK.md, docs/**\/*.md,
- * .agents/**\/*.md and the GitHub issue forms. External URLs are not fetched; links that point back
+ * .agents/**\/*.md, the project memory notes (.agent/knowledge, .agent/decisions) and the GitHub
+ * issue forms. External URLs are not fetched; links that point back
  * into this fork through a github.com/Igloczek/.../blob/... URL are resolved against the working
  * tree instead. Upstream PiotrMachowski URLs stay external and are not resolved against the fork
  * tree.
@@ -32,6 +33,8 @@ function filesToCheck() {
     return explicit
         .concat(walk("docs").filter(file => file.endsWith(".md")))
         .concat(walk(".agents").filter(file => file.endsWith(".md")))
+        .concat(walk(".agent/knowledge").filter(file => file.endsWith(".md")))
+        .concat(walk(".agent/decisions").filter(file => file.endsWith(".md")))
         .concat(walk(".github/ISSUE_TEMPLATE").filter(file => /\.ya?ml$/.test(file)))
         .sort();
 }
