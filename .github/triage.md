@@ -58,6 +58,9 @@ maintainer.
   with a beta, provide requested data, or ask for a concrete non-breaking follow-up on a closed
   issue, route the summary (in your own words) to the existing `Build #<number>` thread or to
   `Chief of staff` so it is acted on without involving the maintainer.
+- **Confirmed fixes:** when the reporter confirms a fix, answer or workaround works, follow "Ask
+  for a star once, after a confirmed fix" under "GitHub comments" in `AGENTS.md`: check their star,
+  thank them, and ask for a ⭐ only if they have not starred the repo and were never asked before.
 - **Fresh beta requests:** open pre-release PRs are not rebuilt after each stable release. When a
   tester asks for a fresh beta build, route the request to `Chief of staff`, which delegates the
   rebuild (the PR rebased onto the latest stable, published as the next free beta).
