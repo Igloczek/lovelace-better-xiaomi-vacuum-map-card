@@ -1,5 +1,66 @@
 # Changelog
 
+## 1.22.0
+
+### Added
+
+- Every control can be used with a keyboard and a screen reader. Tab reaches every button, menu and
+  tile, each one is named, and Enter or Space does what a tap does, including hold and double tap.
+  Menus open from the keyboard and their entries are chosen with the arrow keys. Choosing rooms and
+  drawing zones on the map still needs a pointer.
+- A `ROOM` mode can say where its ids come from with `room_source`. With `room_source: predefined`
+  its rooms are exactly its `predefined_selections`, even when the camera publishes rooms. The
+  ValetudoRE "predefined zones" and "predefined spots" modes use it, so their saved zones and spots
+  can be sent again on a map that has rooms. See [`room_source`](docs/configuration.md#room-source).
+- Holding the run button copies the service call and says so on the button, with the call one tap
+  away. If the browser refuses to copy, the button says so and shows the call.
+- When a calibration cannot be used, the warning on the card now has a second line that names the
+  calibration source and what is wrong with it.
+- Calibration points written as text numbers, and an `attribute` that holds the points as JSON
+  text, are accepted.
+
+### Fixed
+
+- The run button starts the run at the first tap instead of waiting a quarter of a second for a
+  possible double tap, and a quick double tap no longer sends the run twice. Copying the preset's
+  configuration with a double tap now needs `debug: true`. See
+  [Run button](docs/configuration.md#run-button).
+- A calibration with too few points or points in a line shows the invalid-calibration warning
+  instead of sending the vacuum to wrong places. A calibration entity that is unavailable or
+  unknown, for example after a restart, shows the warning instead of a blank card, and the map
+  comes back with the next valid value.
+- A go-to point and a drawn path stay where they were tapped when the card is resized, the phone
+  is rotated or the camera sends a map of another size before Start is pressed. Before, the
+  vacuum could be sent somewhere else.
+- On a rotated map, the mouse wheel, a pinch and the zoom buttons zoom about the right point.
+- On a cropped map, `map_view`, the reset button and rotation are centred on the cropped map.
+- A zone dragged with the mouse lets go when the button is released anywhere, also outside the
+  zone or the card.
+- Generated mode names, tile labels and icon tooltips use the card's language and follow a change
+  of language.
+- Theme colours written as `hsl()`, a colour name or `color-mix()` are used instead of being
+  ignored.
+- The editor's "Set static config" keeps each mode's `variables` names intact; before, they were
+  cut short and the written config sent unfilled `[[...]]` placeholders.
+- With two map cards in one stack, the editor's "Generate static config", "Copy service call" and
+  selection belong to the card being edited, not to the other vacuum.
+- Switching presets while icons and tiles are still being generated no longer switches back to the
+  previous preset or its vacuum.
+- A control shown by `conditions` in place of another one uses its own `double_tap_action` and
+  hold settings.
+- The map refresh button no longer says "Map updated" when Home Assistant only rotated the camera's
+  access token, and it reports a failed download correctly during the hour the clocks go back.
+- A menu whose entity lists numbers shows them, a `jsonify` value that is not valid JSON is
+  reported on the control instead of failing silently, a tile `precision` out of range no longer
+  blanks the tile, and `map_mode.set` with a negative index counts from the end.
+- Platform templates: the MyNeato Eco/Turbo/Max menu appears, Neatsvor's brush and filter tiles
+  show `%`, Deebot's water amount and mop tiles show real titles, and Dreame's cleaning count has no
+  `x` suffix.
+- A card that receives Home Assistant's state before its configuration, or the other way round,
+  starts normally instead of failing.
+- Room detection on maps with no-go zones is faster, and the card does less work on Home Assistant
+  updates that do not concern it.
+
 ## 1.21.0
 
 ### Added
