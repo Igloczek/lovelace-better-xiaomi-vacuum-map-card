@@ -5,6 +5,12 @@
 #   scripts/verify --full     everything the Build workflow (.github/workflows/build.yml) checks:
 #                             format, docs links, type check, unit/DOM tests (including the
 #                             map-scale check), lint and the production bundle
+#   scripts/verify --ci       everything CI checks on a push or pull request, in CI's environment:
+#                             the full checks (Build), the offline part of Validate HACS
+#                             (scripts/check-hacs.cjs) and the visual suite in the pinned
+#                             mcr.microsoft.com/playwright image with snapshots compared, Chromium
+#                             and WebKit, split into shards like visual.yml. Needs Docker. Run it
+#                             before every push that touches src/, test/, the build or CI config.
 #   scripts/verify --changed  fast iteration: format, lint, type check and only the Vitest files
 #                             affected by changes since the base ref (default origin/master)
 #
@@ -15,12 +21,18 @@
 #   --with-e2e                real-Home-Assistant suite (npm run test:e2e:fresh, Docker); it tears
 #                             its instance down itself.
 #
-# Environment: VERIFY_BASE overrides the base ref for --changed.
+# Not checkable before a push: the parts of Validate HACS that read GitHub (description, topics,
+# issues, license SPDX, release asset). The real-HA e2e suite is not in CI; add --with-e2e.
+#
+# Environment: VERIFY_BASE overrides the base ref for --changed. VERIFY_VISUAL_SHARDS (default 4,
+# as visual.yml) sets how many shards --ci runs side by side, each on one worker.
 # Independent steps run in parallel; each step's log is kept and printed in full only on failure.
 
 set -uo pipefail
 
 mode=
+ci=0
+visual_shards=0
 with_visual=0
 with_e2e=0
 for arg in "$@"; do
@@ -32,6 +44,9 @@ for arg in "$@"; do
             fi
             mode="${arg#--}"
             ;;
+        --ci) ci=1 ;;
+        # Internal: what --ci runs inside the Playwright image (the visual job of visual.yml).
+        --visual-shards) visual_shards=1 ;;
         --with-visual) with_visual=1 ;;
         --with-e2e) with_e2e=1 ;;
         -h | --help)
@@ -45,6 +60,14 @@ for arg in "$@"; do
     esac
 done
 mode="${mode:-full}"
+if [ "$ci" = 1 ] && [ "$mode" = changed ]; then
+    echo "scripts/verify: --ci runs the full checks; drop --changed" >&2
+    exit 2
+fi
+if [ "$ci" = 1 ] && [ "$with_visual" = 1 ]; then
+    echo "scripts/verify: --ci already runs the visual suite (in the CI image); drop --with-visual" >&2
+    exit 2
+fi
 if [ "$mode" = changed ] && [ $((with_visual + with_e2e)) -gt 0 ]; then
     echo "scripts/verify: --with-visual and --with-e2e need the full checks; drop --changed" >&2
     exit 2
@@ -56,7 +79,8 @@ cd "$root" || exit 1
 # Headless everywhere: nothing here needs a display, and a stale DISPLAY only slows browsers down.
 unset DISPLAY
 # Scratch files on RAM-backed /dev/shm on Linux (Vitest/Playwright temp files), removed on exit.
-if [ "$(uname -s)" = Linux ] && [ -d /dev/shm ] && [ -w /dev/shm ]; then
+# Not inside the Playwright container: its /dev/shm is Docker's default 64 MB.
+if [ "$visual_shards" = 0 ] && [ "$(uname -s)" = Linux ] && [ -d /dev/shm ] && [ -w /dev/shm ]; then
     TMPDIR="$(mktemp -d /dev/shm/verify-XXXXXX)" || exit 1
 else
     TMPDIR="$(mktemp -d "${TMPDIR:-/tmp}/verify-XXXXXX")" || exit 1
@@ -66,6 +90,7 @@ logs="$TMPDIR/logs"
 mkdir -p "$logs"
 
 pids=()
+container=
 # Each step runs in its own process group (set -m below), so an interrupted run stops the whole
 # npm -> vitest -> worker tree, not only the subshell.
 cleanup() {
@@ -84,6 +109,7 @@ cleanup() {
         done
         kill -KILL -- "-$pid" 2>/dev/null
     done
+    [ -n "$container" ] && docker rm -f "$container" >/dev/null 2>&1
     rm -rf "$TMPDIR" 2>/dev/null || { sleep 0.5; rm -rf "$TMPDIR"; }
 }
 trap cleanup EXIT
@@ -159,8 +185,72 @@ run_fg() {
     return $rc
 }
 
+# The image and Playwright version visual.yml pins, read from the workflow so they cannot drift.
+visual_image="$(sed -n 's/^ *image: *\(mcr\.microsoft\.com\/playwright:[^ ]*\).*/\1/p' .github/workflows/visual.yml | head -1)"
+visual_playwright="$(sed -n "s/^ *PLAYWRIGHT_VERSION: *'\{0,1\}\([0-9.]*\).*/\1/p" .github/workflows/visual.yml | head -1)"
+shards="${VERIFY_VISUAL_SHARDS:-4}"
+
+# visual_in_image: the visual job of visual.yml in its image, all shards side by side.
+visual_in_image() {
+    local user_args=() modules_args=()
+    if [ -z "$visual_image" ] || [ -z "$visual_playwright" ]; then
+        echo "scripts/verify: cannot read the image or PLAYWRIGHT_VERSION from .github/workflows/visual.yml" >&2
+        return 1
+    fi
+    if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
+        echo "scripts/verify: --ci needs a running Docker for the visual suite in $visual_image" >&2
+        return 1
+    fi
+    # As your own user, like CI's --user 1001, so the checkout gets no root-owned files. Rootless
+    # Docker already maps the container's root to you.
+    if ! docker info --format '{{.SecurityOptions}}' 2>/dev/null | grep -q rootless; then
+        user_args=(--user "$(id -u):$(id -g)")
+    fi
+    # The host's node_modules serves the image only on Linux x86_64 (same platform; the version
+    # guard catches a Playwright drift). Elsewhere the image installs its own, as CI does, into
+    # .verify-ci/ so the host's native binaries stay untouched.
+    if [ "$(uname -s)-$(uname -m)" != Linux-x86_64 ]; then
+        mkdir -p .verify-ci/node_modules
+        modules_args=(-v "$root/.verify-ci/node_modules:/work/node_modules")
+    fi
+    container="verify-ci-$$"
+    # --platform linux/amd64: the baselines come from CI's amd64 runner (Apple Silicon emulates).
+    docker run --rm --init --name "$container" --platform linux/amd64 \
+        -v "$root:/work" "${modules_args[@]}" -w /work \
+        -e HOME=/tmp -e CI=true -e PLAYWRIGHT_VERSION="$visual_playwright" \
+        -e VERIFY_VISUAL_SHARDS="$shards" "${user_args[@]}" \
+        "$visual_image" scripts/verify --visual-shards
+    local rc=$?
+    container=
+    return $rc
+}
+
 t0="$(now_ms)"
 status=0
+
+if [ "$visual_shards" = 1 ]; then
+    # Inside the image: the steps of visual.yml's job, then every shard at once on one worker each.
+    installed="$(./node_modules/.bin/playwright --version | awk '{print $2}')"
+    if [ "$installed" != "${PLAYWRIGHT_VERSION:-}" ]; then
+        echo "scripts/verify: @playwright/test is $installed, but the image and the baselines are pinned to ${PLAYWRIGHT_VERSION:-?}." >&2
+        echo "Bump the image tag, PLAYWRIGHT_VERSION and @playwright/test together, then regenerate every baseline in the new image." >&2
+        exit 1
+    fi
+    echo "==> visual in $(sed -n 's/^PRETTY_NAME=//p' /etc/os-release | tr -d '"'), Playwright $installed, $shards shards"
+    start bundle npm run --silent build
+    wait_all || exit 1
+    rm -rf test-results/ci-shard-*
+    for n in $(seq 1 "$shards"); do
+        start "visual-$n" env VISUAL_PORT=$((4180 + n)) npx playwright test --fully-parallel \
+            --shard="$n/$shards" --reporter=list --output "test-results/ci-shard-$n"
+    done
+    if ! wait_all; then
+        echo
+        echo "Diffs and traces: test-results/ci-shard-*/ (npx playwright show-trace <trace.zip>)"
+        exit 1
+    fi
+    exit 0
+fi
 
 if [ "$mode" = changed ]; then
     base="${VERIFY_BASE:-origin/master}"
@@ -179,7 +269,11 @@ if [ "$mode" = changed ]; then
         echo "  note: no test file is affected by the changes since $base; no tests ran"
     fi
 else
-    echo "==> full verification (matches .github/workflows/build.yml)"
+    if [ "$ci" = 1 ]; then
+        echo "==> CI verification: build.yml, hacs.yaml (offline part) and visual.yml in $visual_image"
+    else
+        echo "==> full verification (matches .github/workflows/build.yml)"
+    fi
     start format npm run --silent format:check
     start docs npm run --silent check:docs
     start types npx tsc --noEmit
@@ -187,7 +281,13 @@ else
     start vitest npm test
     # lint (oxlint --type-aware) + production bundle + version stamp, as CI's Build step.
     start build npm run --silent build
+    [ "$ci" = 1 ] && start hacs node scripts/check-hacs.cjs
     wait_all || status=1
+    [ "$ci" = 1 ] && [ "$status" = 0 ] && sed 's/^/  /' "$logs/hacs.log"
+
+    if [ "$status" = 0 ] && [ "$ci" = 1 ]; then
+        run_fg visual visual_in_image || status=1
+    fi
 
     if [ "$status" = 0 ] && [ "$with_visual" = 1 ]; then
         # Long suites stream their output instead of logging it.
@@ -204,8 +304,10 @@ fi
 
 total=$(($(now_ms) - t0))
 if [ "$status" = 0 ]; then
+    [ "$ci" = 1 ] && mode=ci
     printf '==> verify %s passed in %.1fs\n' "$mode" "$(awk "BEGIN{print $total/1000}")"
 else
+    [ "$ci" = 1 ] && mode=ci
     printf '==> verify %s FAILED after %.1fs\n' "$mode" "$(awk "BEGIN{print $total/1000}")"
 fi
 exit $status

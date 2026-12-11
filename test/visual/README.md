@@ -294,6 +294,12 @@ in both engines - its inset inside the text box read from the pixels of a copy o
 a corner of the page, so it holds where the map clips the marker - and on the text box as well in
 Chromium. A marker moved 14 px past the room's outline fails it in both engines.
 
+Run the whole suite exactly as CI does, baselines compared, with `scripts/verify --ci` (it also runs the
+Build and offline HACS checks): it reads the image and Playwright version from `visual.yml`, builds
+the bundle inside that image and runs four shards side by side, each on one worker. A failing shard
+prints its log; its diffs and traces stay in `test-results/ci-shard-N/`. Run it before every push that
+can affect rendering, so the `visual` label's CI run only confirms it.
+
 Run the assertions on any machine without the baselines with `npx playwright test --ignore-snapshots`.
 The server listens on `VISUAL_PORT` (default 4173); set it when another checkout's harness server
 already holds the port, or `reuseExistingServer` tests that checkout's bundle instead of yours.
