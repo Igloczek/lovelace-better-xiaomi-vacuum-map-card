@@ -46,7 +46,9 @@ maintainer.
   `master`, and the issue gets a new short marked comment with that beta and the date of the next
   Friday stable release ("Releases ship weekly" in `AGENTS.md`). Something absolutely urgent, breaking or critical
   (the card does not render, lost configuration, a run cleaning the wrong room, a security problem)
-  is handed to `Chief of staff` as a hotfix.
+  is handed to `Chief of staff` as a hotfix. A build pull request references the issue with `Refs #N`, never a
+  closing keyword (`Fixes`, `Closes`, `Resolves`), so the merge does not close the issue before the
+  stable release.
 - **Hardware/integrations we do not own:** if the change genuinely cannot be verified without the
   reporter's vacuum or integration, the build thread ships a `vX.Y+1.0-beta.N` pre-release (the next
   minor) on the pull request head ("GitHub releases" in `AGENTS.md`) and asks the reporter's AI agent, in a
