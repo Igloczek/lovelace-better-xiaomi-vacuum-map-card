@@ -30,6 +30,7 @@ import { PlatformGenerator } from "./model/generators/platform-generator";
 import { HomeAssistantFixed } from "./types/fixes";
 import { RepeatsType } from "./model/map_mode/repeats-type";
 import { ICON_COLOR_KEYS, TILE_COLOR_KEYS } from "./card/color-rules";
+import { isMapping as isPlainMapping } from "./utils";
 
 /*
  * Every value below comes from YAML a user typed, so a field can hold any JSON-like value: a scalar
@@ -38,8 +39,9 @@ import { ICON_COLOR_KEYS, TILE_COLOR_KEYS } from "./card/color-rules";
  * method, and reports the field by name, so a typo yields a message instead of a TypeError.
  */
 
+/** `isMapping` without narrowing: these validators read typed configs, whose fields a type guard would erase. */
 function isMapping(value: unknown): boolean {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
+    return isPlainMapping(value);
 }
 
 function notMapping(field: string): TranslatableString {

@@ -206,7 +206,6 @@ export class PlatformGenerator {
             "jsonify",
             "jsonify_jinja",
             ...Object.keys(this.getPlatformTemplate(platform).internal_variables ?? {}),
-            ...Object.keys(mode.variables ?? {}),
         ]);
         const text = JSON.stringify(schemas.map(schema => [schema.service_data, schema.target ?? null]));
         return [...text.matchAll(/\[\[([A-Za-z0-9_]+)\]\]/g)].every(match => known.has(match[1]));

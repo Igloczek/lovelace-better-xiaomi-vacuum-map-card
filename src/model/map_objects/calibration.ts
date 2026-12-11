@@ -1,4 +1,5 @@
 import { CalibrationPoint, Point } from "../../types/types";
+import { isMapping } from "../../utils";
 
 /**
  * Why a calibration builds no mapping. The card shows it as a second line under the
@@ -32,10 +33,6 @@ const NUMERIC_TEXT = /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/;
 
 /** Collinearity tolerance relative to the squared extent of the points (see `collinearSide`). */
 const COLLINEAR_TOLERANCE = 1e-9;
-
-function isMapping(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /** A finite number, or a number written as text; anything else (null, a boolean, `""`) is none. */
 function toCoordinate(value: unknown): number | undefined {

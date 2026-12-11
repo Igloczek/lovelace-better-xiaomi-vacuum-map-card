@@ -1,4 +1,5 @@
 import type { XiaomiVacuumMapCardConfig } from "./types/types";
+import { isMapping } from "./utils";
 
 /*
  * Empty YAML keys and cleared editor fields.
@@ -27,10 +28,6 @@ const DATA_MAPPINGS = new Set([
     "icon_mapping",
     "value_translation_keys",
 ]);
-
-function isMapping(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /**
  * Keys where an explicit `""` is a choice, not a cleared field: `label: ""` renders a tile with no

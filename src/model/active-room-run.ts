@@ -1,5 +1,6 @@
 import { ACTIVE_ROOM_RUN_STORE_KEY } from "../const";
 import { hashString } from "./map-view-store";
+import { isUnavailableState } from "../localize/hass/entity";
 
 /**
  * The room run the card started last, so the cleaning order stays on the map while the vacuum
@@ -81,12 +82,10 @@ export const ACTIVE_ROOM_RUN_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 /**
  * States that say nothing about the vacuum: the integration lost the device, Home Assistant is
  * restarting, or the entity is missing from `hass.states`. Polling integrations such as
- * xiaomi_miot report these mid-run while the vacuum keeps cleaning.
+ * xiaomi_miot report these mid-run while the vacuum keeps cleaning. Anything else is informative.
  */
-const UNINFORMATIVE_STATES: ReadonlySet<string> = new Set(["unavailable", "unknown"]);
-
 function isInformative(state: string | undefined): state is string {
-    return state !== undefined && !UNINFORMATIVE_STATES.has(state);
+    return state !== undefined && !isUnavailableState(state);
 }
 
 function isWorking(state: string | undefined): boolean {

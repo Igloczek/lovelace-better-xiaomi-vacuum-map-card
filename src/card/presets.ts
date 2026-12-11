@@ -15,6 +15,7 @@ import { CoordinatesConverter } from "../model/map_objects/coordinates-converter
 import { CalibrationResult, normalizeCalibration } from "../model/map_objects/calibration";
 import { ServiceCallSchema } from "../model/map_mode/service-call-schema";
 import { isCameraRoomsKnown } from "../model/source-availability";
+import { isUnavailableState } from "../localize/hass/entity";
 import { SelectionType } from "../model/map_mode/selection-type";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { getConfiguredRotation } from "./map-view";
@@ -23,9 +24,6 @@ import { captureCurrentSelection, clearPresetSelection, clearRoomSelection, setC
 import { callServiceForReason } from "./run";
 import { PRESET_PLACE, reportFailure } from "./action-feedback";
 import { beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
-
-/** A state Home Assistant reports while an entity has no value. */
-const NO_VALUE_STATES = new Set(["unavailable", "unknown"]);
 
 /**
  * Reads the preset's calibration from its source and normalises it (`normalizeCalibration`):
@@ -48,14 +46,12 @@ export function getCalibration(card: XiaomiVacuumMapCard, config: CardPresetConf
         const state = card.hass.states[entity];
         if (!state) return { problem: { reason: "no_value", entity, missing: true } };
         if (!source.attribute) {
-            if (NO_VALUE_STATES.has(state.state))
-                return { problem: { reason: "no_value", entity, state: state.state } };
+            if (isUnavailableState(state.state)) return { problem: { reason: "no_value", entity, state: state.state } };
             return normalizeCalibration(state.state, entity);
         }
         const attributes = state.attributes ?? {};
         if (!(source.attribute in attributes)) {
-            if (NO_VALUE_STATES.has(state.state))
-                return { problem: { reason: "no_value", entity, state: state.state } };
+            if (isUnavailableState(state.state)) return { problem: { reason: "no_value", entity, state: state.state } };
             return { problem: { reason: "no_value", entity, attribute: source.attribute } };
         }
         return normalizeCalibration(attributes[source.attribute], `${entity}.${source.attribute}`);
@@ -66,7 +62,7 @@ export function getCalibration(card: XiaomiVacuumMapCard, config: CardPresetConf
         if (!state) return { problem: { reason: "no_value", entity: camera, missing: true } };
         const attributes = state.attributes ?? {};
         if (!("calibration_points" in attributes)) {
-            if (NO_VALUE_STATES.has(state.state))
+            if (isUnavailableState(state.state))
                 return { problem: { reason: "no_value", entity: camera, state: state.state } };
             return { problem: { reason: "no_value", entity: camera, attribute: "calibration_points" } };
         }
