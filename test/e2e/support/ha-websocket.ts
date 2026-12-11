@@ -1,5 +1,8 @@
-// @ts-expect-error -- a plain JavaScript module without declarations.
-import { freshAccessToken as harnessFreshAccessToken } from "./harness.cjs";
+import {
+    freshAccessToken as harnessFreshAccessToken,
+    refreshedAccessToken as harnessRefreshedAccessToken,
+    // @ts-expect-error -- a plain JavaScript module without declarations.
+} from "./harness.cjs";
 import { haUrl } from "./instance";
 
 /**
@@ -30,6 +33,14 @@ export interface RealHass {
  */
 export function freshAccessToken(base: string = haUrl()): Promise<string> {
     return harnessFreshAccessToken({ base });
+}
+
+/**
+ * A fresh access token from the saved refresh token at `base`, exactly as the browser's frontend
+ * gets one (this address as the client id), or undefined when Home Assistant refuses it there.
+ */
+export function refreshedAccessToken(base: string = haUrl()): Promise<string | undefined> {
+    return harnessRefreshedAccessToken({ base });
 }
 
 export async function connectRealHass(): Promise<RealHass> {

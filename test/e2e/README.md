@@ -39,7 +39,7 @@ suite passes against the release candidate; screenshots are written to the gitig
 | `map-refresh.spec.ts` | The map refresh control (`map_source.refresh_button`) on `e2e-map-refresh`, against a fake Xiaomi Cloud Map Extractor (`custom_components/xiaomi_cloud_map_extractor`, the real domain): a map camera and its "Force map update" button (`translation_key: force_update`, diagnostic, enabled by default) on one device. With the button disabled on purpose, Home Assistant drops its state and the admin e2e user is shown no control and no set-up state. Enabled again, the control appears once the entry has reloaded and presses the real button: the card loads the new picture and the spinner ends with the download. The fake downloads as Better Xiaomi Cloud Map Extractor v1.0.11 does, with Home Assistant's own DataUpdateCoordinator (`always_update=False`, the 10 s refresh debouncer, the extractor's timestamps), and the test-only service `xiaomi_cloud_map_extractor.e2e_next_download` sets what the next download brings. Every press turns the control into "Refreshing map…" at the tap and ends with the control itself saying how it went, with no Home Assistant notification: map updated, already up to date (an unchanged map, which writes no state, said within 250 ms of the press's answer), a deferred download that brings a new map or none, a kept-map download error and a failed update with their reasons behind a tap, and a cloud that never answers (20 s); and, with `extractor_version: "1.0.12"`, a press that downloads every time and fails with the extractor's reason. Home Assistant's five-minute access-token rotation, which writes the camera's whole state with the timestamps of a download that wrote none, is triggered on demand (`rotate_token` inside a press, `e2e_rotate_token` after its result): it is no new map. The control is proven painted in its box by its pixels. This spec also runs in the `webkit` project. Screenshots `map-refresh-*-<engine>.png`. |
 | `keyboard.spec.ts` | Home Assistant's own `ha-dropdown` with the keyboard on `e2e-map`: Enter on the mode menu's button opens it (the dropdown marks the button `aria-haspopup`) and puts the focus on the current mode, the down arrow moves to the next, Enter chooses it and gives the focus back to the button, now named for the new mode; Space opens it and Escape closes it with the focus on the button, and the up arrow wraps to the last entry. A click still opens the menu without moving the focus into it. Enter and Space lock and unlock the map on Home Assistant's `ha-icon`. This spec also runs in the `webkit` project. |
 | `tile-icon.spec.ts` | On the `e2e-renames` dashboard, a tile without a configured `icon` on an entity without an `icon` attribute shows the icon Home Assistant itself draws for that entity: the glyph painted inside the tile matches HA's own `ha-state-icon` for the fake vacuum and its pixels are painted (before the fix the card passed `ha-state-icon` no `hass` and no `stateObj`, and the icon was an empty 0×0 box). A tile that configures `icon` draws the same glyph as a plain `ha-icon`. This spec also runs in the `webkit` project. Screenshot `tile-icon-default-<engine>.png`. |
-| `harness.spec.ts` | The harness itself, in Chromium and WebKit: `login()` runs the frontend without its service worker (the API is hidden, as on a plain-http address), on the spec's page and on a second page of the context, with no page error. The worker used to take control about 10 s into a fresh context, and the frontend then reloaded the page under the spec (in WebKit, "Execution context was destroyed" in `apartment-rooms.spec.ts`). The session `login()` restores survives navigation: `login()` seeds the token store only on the context's first page load, so after it dashboards open with the tokens the frontend refreshed and stored, with no further token refresh and never on the login page (the seed used to be rewritten on every navigation, and one dashboard in a full WebKit run landed on the login page). `openDashboard` fails at once, naming the URL, when Home Assistant shows its login page. |
+| `harness.spec.ts` | The harness itself, in Chromium and WebKit: `login()` runs the frontend without its service worker (the API is hidden, as on a plain-http address), on the spec's page and on a second page of the context, with no page error. The worker used to take control about 10 s into a fresh context, and the frontend then reloaded the page under the spec (in WebKit, "Execution context was destroyed" in `apartment-rooms.spec.ts`). The session `login()` restores survives navigation: `login()` seeds the token store only on the context's first page load, so after it dashboards open with the tokens the frontend refreshed and stored, with no further token refresh and never on the login page (the seed used to be rewritten on every navigation, and one dashboard in a full WebKit run landed on the login page). `openDashboard` fails at once, naming the URL, when Home Assistant shows its login page. The frontend's token refresh at login is accepted at the address the browser uses (a session created at the host's address was refused in a run from the Playwright image). |
 
 ## Engines and waiting
 
@@ -107,15 +107,23 @@ every spec on the login page until its own timeout.
 
 `ensureSession` (used by `setup.cjs` and by global setup) resolves the session in this order:
 
-1. the saved **refresh token** is exchanged at the instance, as the frontend does, and the new access
-   token is written back to `token.json`;
-2. if that is refused, the saved **access token** is checked against `GET /api/`;
-3. if both are refused, the file is dropped and the session is re-created with the e2e credentials:
-   an instance that is not yet onboarded gets its owner created, an onboarded one signs in. Credentials
-   the instance refuses fail with the command that rebuilds it.
+1. the saved **refresh token** is exchanged at this address, as the frontend does (the address is the
+   client id), and the new access token is written back to `token.json`;
+2. if that is refused, the file is dropped and the session is re-created with the e2e credentials at
+   this address: an instance that is not yet onboarded gets its owner created, an onboarded one signs
+   in. Credentials the instance refuses fail with the command that rebuilds it.
 
-The websocket helpers the specs use (`freshAccessToken`) run steps 1 and 2 only: they never create or
-replace a session, so a rejected session fails the test run with the reset command.
+A working access token alone is not enough: the browser seeds the refresh token and refreshes it with
+its own address as the client id, and Home Assistant refuses a refresh token issued to another one.
+The host reaches the instance at `http://localhost:<port>` and the Playwright image at
+`http://127.0.0.1:8123`, so a session created on one is signed in again on the other. Keeping the
+host's session in a WebKit run from the image left every page on the login page whenever the frontend
+acted on its refused refresh before it connected: 16 to 25 specs a run, a different set each time.
+`login()` also checks that the refresh is accepted here before it seeds it.
+
+The websocket helpers the specs use (`freshAccessToken`) try the refresh token, then the saved access
+token against `GET /api/`: they never create or replace a session, so a rejected session fails the
+test run with the reset command.
 
 Global setup also fails the run, with the rebuild command, when:
 
