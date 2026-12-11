@@ -1,4 +1,5 @@
 import type { HassEntity } from "home-assistant-js-websocket";
+import { isUnavailableState } from "../localize/hass/entity";
 
 /**
  * One rule for every source the card builds selectable things from (the camera's `rooms`
@@ -8,11 +9,9 @@ import type { HassEntity } from "home-assistant-js-websocket";
  * reports an item drops that item.
  */
 
-const UNAVAILABLE_STATES = ["unavailable", "unknown"];
-
 /** The entity is missing, or Home Assistant reports it as `unavailable` or `unknown`. */
 export function isEntityUnavailable(entity: HassEntity | undefined): boolean {
-    return !entity || UNAVAILABLE_STATES.includes(entity.state);
+    return !entity || isUnavailableState(entity.state);
 }
 
 /**

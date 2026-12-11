@@ -32,6 +32,11 @@ export function setDataAttribute(element: Element, name: string, value: string |
     else if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 }
 
+/** A plain object: not `null` and not an array. */
+export function isMapping(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /** The message of an `Error` or of the `{ code, message }` object Home Assistant rejects with. */
 export function errorMessage(e: unknown): string {
     if (e instanceof Error) return e.message;
