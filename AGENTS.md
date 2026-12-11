@@ -99,6 +99,7 @@ Agents post on GitHub through the maintainer's account, so readers must be able 
 `scripts/verify` is the one entrypoint for local checks, and the Build workflow runs the same command, so add a new CI check to the script, not to `build.yml`.
 
 - `scripts/verify` (or `--full`): format check, documentation links, `npx tsc --noEmit`, `npm test` (all Vitest files, including the map-scale check) and `npm run build` (type-aware oxlint, bundle, version stamp), run in parallel; logs are printed only for a failing step. Add `--with-visual` for the Playwright visual suite (`--ignore-snapshots` on the host; `VERIFY_VISUAL_SNAPSHOTS=1` in the CI image) and `--with-e2e` for `npm run test:e2e:fresh`.
+- `scripts/verify --ci`: everything CI checks on a push or pull request, in CI's environment: the full mode (Build), the offline part of `Validate HACS` (`scripts/check-hacs.cjs`: `hacs.json` schema and plugin `filename`, README, README image, LICENSE) and the visual suite in the `mcr.microsoft.com/playwright` image pinned in `visual.yml`, Chromium and WebKit, snapshots compared, in four shards side by side like CI (`VERIFY_VISUAL_SHARDS` changes the count). It needs Docker and takes about ten minutes on the shared VM. What it cannot check before a push: the `Validate HACS` checks that read GitHub (description, topics, issues enabled, the license's SPDX id, the release asset). Failing shards print their log; diffs and traces stay in `test-results/ci-shard-N/`. When it cannot run a leg (no Docker, the image cannot be pulled) it ends `INCOMPLETE` with exit 3, never green: that is not a pass.
 - `scripts/verify --changed`: format, lint, type check and `vitest run --changed origin/master` (`VERIFY_BASE` overrides the ref). Use it while iterating and run the full mode once on the final head.
 - Vitest is the critical path (about 25–50 s of a full run on the shared VM, depending on its load; everything else finishes in under 10 s alongside it). `--changed` only saves time for leaf modules and says when no test file was affected; files tests read rather than import (fixtures, language and platform-template JSON) are listed in `forceRerunTriggers` in `vitest.config.mts` and re-run everything, so add a new runtime-read path there. It saves little for core code: anything the card element imports, which is most of `src/`, re-runs nearly every test file. DOM tests mount on the harness clock (`useHarnessClock()`), so a settle advances fake timers instead of sleeping; a new mounting test file does the same.
 - On Linux the script puts `TMPDIR` on `/dev/shm` and removes it on exit, and unsets `DISPLAY`.
@@ -106,8 +107,7 @@ Agents post on GitHub through the maintainer's account, so readers must be able 
 ## Local checks
 
 - **CI is a confirmation, not a test runner.** Before every push to a PR branch or to `master` that touches `src/`, `test/`, the build or CI config, the exact commit passes locally:
-  - `scripts/verify` (full mode);
-  - the visual suite in the CI image (`scripts/verify --with-visual` with `VERIFY_VISUAL_SNAPSHOTS=1` in `mcr.microsoft.com/playwright`, Chromium and WebKit) whenever the change can affect rendering, the visual specs or their helpers;
+  - `scripts/verify --ci`: the full mode, the offline HACS checks and the visual suite in the CI image (Chromium and WebKit, snapshots compared), so no CI check runs on the commit for the first time;
   - the real-HA e2e suite (`scripts/verify --with-e2e`) whenever it touches Home Assistant behaviour or the e2e harness.
 
   Don't push work-in-progress commits to get CI to run them, and don't add the `visual` label before the local visual run has passed. A red CI run after a push is a miss to explain in the hand-off.
@@ -117,7 +117,7 @@ Agents post on GitHub through the maintainer's account, so readers must be able 
 - Run `npm run format` (oxfmt) before committing; CI fails on unformatted files. Lit template contents are deliberately not formatted.
 - Use `npm start` for the development bundle. `CONTRIBUTING.md` documents loading it into a Home Assistant instance.
 - **Never merge a pull request, or delete its branch, before all of its checks have finished.** Run each check once per head, locally first; CI only confirms. A merge still waits until every check on the PR head has finished and passed; the hand-off names the local runs it rests on.
-- A `README.md` edit is not exempt from the local checks: HACS validation reads it.
+- A `README.md` edit is not exempt from the local checks: HACS validation reads it (`scripts/verify --ci` runs its offline part).
   - While iterating, run only the affected spec. Squash or rebase first, then run the full e2e and visual suites once, on the final tree.
   - A squash, rebase or docs-only edit that leaves `src/`, the tests and the built bundle unchanged keeps the earlier results: check `git diff --stat <tested>..HEAD -- src test` is empty and the bundle hash matches, cite the earlier run in the hand-off, and don't re-run the full suites.
   - When a known flaky test that is already being fixed fails, re-run that test alone, not the full suite, and name it in the hand-off.
@@ -198,7 +198,7 @@ The scheduled task `Weekly release (Friday)` ships the week's stable release. Ea
 2. **Refactors and cleans up**, without breaking anything: the code merged that week and anything messy it touches. Tests cover each change; behaviour and the API never change.
 3. **Updates dependencies** (`npm outdated`): safe bumps are applied. A major bump that breaks something is postponed and named in the report.
 4. **Checks security:** `npm audit`, Dependabot alerts, and no secrets in the bundle or the repository.
-5. **Runs the full test suite on the final head:** `scripts/verify --with-visual --with-e2e`, with the visual suite in the CI image and WebKit included.
+5. **Runs the full test suite on the final head:** `scripts/verify --ci --with-e2e` (the visual suite in the CI image, WebKit included, and the real-HA e2e suite).
 6. **Checks the demo video** (`npm run check:demo-video`), re-recording it when the UI changed.
 7. **Releases** under "Release numbering": minor by default, never a patch on Friday, major only with the maintainer's approval.
 8. **Writes the `CHANGELOG.md` entry and the release notes.**
