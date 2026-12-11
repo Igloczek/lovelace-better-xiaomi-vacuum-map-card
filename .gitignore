@@ -48,3 +48,6 @@ __pycache__/
 
 # scripts/verify --ci: the Playwright image's own node_modules on non-Linux-x86_64 hosts.
 /.verify-ci/
+
+# iglo.memory: the local search cache (the committed vectors are .agent/memory-vectors/).
+/.agent/memory-index/

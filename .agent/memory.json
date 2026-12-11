@@ -1,0 +1,6 @@
+{
+    "project": "lovelace-better-xiaomi-vacuum-map-card",
+    "embedding": {
+        "model": "qwen/qwen3-embedding-8b"
+    }
+}
