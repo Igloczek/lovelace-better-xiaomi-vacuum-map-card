@@ -59,6 +59,7 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
   alone (the initial render and the reset) turns the map about the full image's centre, while
   `map_view.rotation` turns it about the middle of the cropped window. Aligning them changes the view
   of existing uneven-crop setups. *Needs council*.
+- **Config validation errors in the UI language** (`src/config-validators.ts`): they are still translated from the card's `language` option only, not Home Assistant's UI language as the generated texts are since M11, so a user who never sets `language` reads them in English.
 
 ## Postponed, with unblock conditions
 
