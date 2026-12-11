@@ -520,3 +520,38 @@ describe("no card message goes to Home Assistant's notification", () => {
         expect(query(card, "#map-card-toast")).toBeNull();
     });
 });
+
+/**
+ * #205: the run button showed only icons (a play glyph and the mode's icon), so on hover nothing told it
+ * apart from a play icon in the icons bar that starts a full clean. Its hover tooltip names what it
+ * does, the same words as its accessible name, and follows the button's feedback while it answers.
+ */
+describe("the run button's hover tooltip says what it starts", () => {
+    it("names the mode at rest", async () => {
+        const { card } = await mount();
+        expect(runButton(card).getAttribute("title")).toBe("Start: Rooms");
+        expect(runButton(card).getAttribute("title")).toBe(runButton(card).getAttribute("aria-label"));
+    });
+
+    it("follows the busy state and a refusal, then returns to the mode", async () => {
+        let resolve!: () => void;
+        const { card } = await mount({}, [ROOM_MODE], h => {
+            h.callService = vi.fn(() => new Promise<void>(r => (resolve = r))) as never;
+            return h;
+        });
+        await tapRun(card);
+        expect(runButton(card).getAttribute("title")).toBe("Select something on the map first");
+        await vi.advanceTimersByTimeAsync(ACTION_REFUSAL_MS);
+        await settle(card.element, 0);
+        expect(runButton(card).getAttribute("title")).toBe("Start: Rooms");
+
+        await clickRoom(card, "1");
+        await tapRun(card);
+        expect(runButton(card).getAttribute("title")).toBe("Sending…");
+        resolve();
+        await settle(card.element);
+        await vi.advanceTimersByTimeAsync(RUN_FEEDBACK_MS);
+        await settle(card.element, 0);
+        expect(runButton(card).getAttribute("title")).toBe("Start: Rooms");
+    });
+});
