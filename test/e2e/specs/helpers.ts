@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import { haUrl } from "../support/instance";
-import { freshAccessToken } from "../support/ha-websocket";
+import { freshAccessToken, refreshedAccessToken } from "../support/ha-websocket";
 
 /**
  * Shared login and card helpers for the real-instance suite.
@@ -21,17 +21,27 @@ const SESSION_HINT = "run `npm run test:e2e:fresh` (or `node test/e2e/setup.cjs`
 export const CARD_SELECTOR = "better-xiaomi-vacuum-map-card";
 
 /**
- * Proves the saved session is accepted before a spec seeds it into the browser.
+ * Proves the browser can use the saved session before a spec seeds it.
  *
  * A token from another instance leaves the frontend on the login page, where the waits in `login`
- * can never succeed and every spec times out separately. This turns that into one clear failure per
- * worker; later specs in the same worker reuse the result.
+ * can never succeed and every spec times out separately. A refresh token issued at another address
+ * of the same instance (the host's `localhost:<port>` session in a run from the Playwright image) is
+ * refused when the frontend refreshes it here, and the frontend then shows the login page whenever it
+ * acts on that refusal before it connects: a different set of specs each run. Global setup signs in
+ * at this address in both cases; this turns a session that still is not usable into one clear failure
+ * per worker, and later specs in the same worker reuse the result.
  */
 let sessionCheck: Promise<void> | undefined;
 export function assertSession(): Promise<void> {
     sessionCheck ??= (async () => {
         const base = haUrl();
-        const token = await freshAccessToken(base);
+        const token = await refreshedAccessToken(base);
+        if (!token) {
+            throw new Error(
+                `the saved Home Assistant session in test/e2e/.auth/token.json cannot be refreshed at ${base}, ` +
+                    `as the browser refreshes it (another instance, or a session created at another address). ${SESSION_HINT}.`,
+            );
+        }
         let status = 0;
         try {
             const response = await fetch(`${base}/api/`, {

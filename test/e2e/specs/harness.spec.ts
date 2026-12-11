@@ -1,4 +1,4 @@
-import { expect, openDashboard, test } from "./helpers";
+import { expect, login, openDashboard, test } from "./helpers";
 
 /**
  * The harness, not the card: Home Assistant's service worker never takes over a page under a spec.
@@ -25,6 +25,28 @@ test("the frontend runs without its service worker in every page of the context"
     // quietly. Time is under test, and nothing observable marks the attempt without a worker.
     await page.waitForTimeout(2_000);
     expect(errors).toEqual([]);
+});
+
+/**
+ * The harness, not the card: the browser can refresh the session `login()` seeds.
+ *
+ * The frontend refreshes with its own address as the client id (`http://127.0.0.1:8123/` inside the
+ * Playwright image, `http://localhost:<port>/` on the host), and Home Assistant refuses a refresh
+ * token issued to another client id. Global setup used to keep a session whose refresh token this
+ * address refused as long as its access token still worked: the host's session, in a WebKit run from
+ * the image. Every refresh in the browser was then refused, and each page survived only when the
+ * frontend happened to connect with the seeded access token before it acted on the refusal; in a full
+ * WebKit run 16 to 25 specs landed on the login page, a different set each time. The refresh at login
+ * must be accepted.
+ */
+test("the browser's token refresh at login is accepted at this address", async ({ page }) => {
+    const refreshes: number[] = [];
+    page.on("response", response => {
+        if (new URL(response.url()).pathname === "/auth/token") refreshes.push(response.status());
+    });
+    await login(page);
+    expect(refreshes.length, "the frontend refreshed the seeded, expired access token").toBeGreaterThan(0);
+    expect(refreshes, "Home Assistant accepted every refresh").toEqual(refreshes.map(() => 200));
 });
 
 /**

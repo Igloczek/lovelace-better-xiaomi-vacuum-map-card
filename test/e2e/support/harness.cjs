@@ -241,6 +241,22 @@ async function refreshAccessToken(refreshToken, { base = haUrl() } = {}) {
 }
 
 /**
+ * A fresh access token from the saved refresh token, exchanged at `base` with `${base}/` as the
+ * client id, as the browser's frontend does; undefined when the instance refuses it. Home Assistant
+ * binds a refresh token to the client id it was issued to, so a session created at one address
+ * (`http://localhost:<port>` on the host) cannot be refreshed at another (`http://127.0.0.1:8123`
+ * from the Playwright image in the instance's network), even on the same instance.
+ */
+async function refreshedAccessToken({ base = haUrl() } = {}) {
+    const saved = readToken();
+    if (!saved?.refresh_token) return undefined;
+    const refreshed = await refreshAccessToken(saved.refresh_token, { base });
+    if (!refreshed) return undefined;
+    writeToken({ access_token: refreshed, refresh_token: saved.refresh_token });
+    return refreshed;
+}
+
+/**
  * The saved session's access token for this instance, or undefined when the instance accepts
  * neither the refresh token nor the access token (another instance, an expired session, or no
  * instance answering). The refresh token is tried first, as the frontend does: access tokens expire
@@ -249,13 +265,8 @@ async function refreshAccessToken(refreshToken, { base = haUrl() } = {}) {
 async function savedAccessToken({ base = haUrl() } = {}) {
     const saved = readToken();
     if (!saved?.access_token) return undefined;
-    if (saved.refresh_token) {
-        const refreshed = await refreshAccessToken(saved.refresh_token, { base });
-        if (refreshed) {
-            writeToken({ access_token: refreshed, refresh_token: saved.refresh_token });
-            return refreshed;
-        }
-    }
+    const refreshed = await refreshedAccessToken({ base });
+    if (refreshed) return refreshed;
     if ((await tokenStatus(saved.access_token, { base })) === 200) return saved.access_token;
     return undefined;
 }
@@ -398,14 +409,21 @@ async function loginWithCredentials() {
  */
 async function ensureSession({ timeoutMs = 180_000 } = {}) {
     await waitForApi({ timeoutMs });
-    // The saved session first: its refresh token (then its access token) against this instance.
-    const existing = await savedAccessToken();
+    // The saved session only when its refresh token is accepted at this address. The browser seeds
+    // that refresh token and refreshes it with this address as the client id; a session whose access
+    // token still works but whose refresh token this address refuses (the host's session in a run
+    // from the Playwright image) left the frontend on the login page whenever it refreshed first.
+    const existing = await refreshedAccessToken();
     if (existing) return existing;
 
-    // Refused by this instance: the file belongs to one that was reset or recreated. Drop it and
-    // authenticate with the e2e credentials; the token file is rewritten on success.
+    // Refused here: the file belongs to an instance that was reset or recreated, or to another
+    // address of this one. Drop it and authenticate with the e2e credentials at this address; the
+    // token file is rewritten on success.
     if (readToken()) {
-        console.warn(`the saved session is not accepted by ${haUrl()}; signing in with the e2e credentials`);
+        console.warn(
+            `the saved session's refresh token is not accepted at ${haUrl()} (another instance, or a session ` +
+                `created at another address); signing in with the e2e credentials`,
+        );
     }
     removeToken();
     let steps;
@@ -493,6 +511,7 @@ module.exports = {
     removeToken,
     sha256,
     refreshAccessToken,
+    refreshedAccessToken,
     savedAccessToken,
     freshAccessToken,
     waitForApi,
