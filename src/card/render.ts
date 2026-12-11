@@ -73,7 +73,8 @@ export function createMapControls(card: XiaomiVacuumMapCard): TemplateResult[] {
     if (!currentMode.runImmediately) {
         // The run button answers on itself: a spinner while the call is out, then an icon-only
         // check, or the pill with the words of a refusal or failure (`action-feedback.ts`), whose
-        // icon the button shows under it.
+        // icon the button shows under it. Its hover tooltip carries the same words as its name
+        // ("Start: Rooms" at rest), so it is not mistaken for an icon that starts a full clean.
         const busy = card.serviceCallInFlight;
         const message = busy ? undefined : feedbackAt(card, RUN_PLACE);
         const feedback = busy ? "busy" : message?.tone;
@@ -88,6 +89,7 @@ export function createMapControls(card: XiaomiVacuumMapCard): TemplateResult[] {
                 tabindex="0"
                 aria-busy="${busy ? "true" : "false"}"
                 aria-label="${label}"
+                title="${label}"
                 @action="${handleRunAction(card)}"
                 .actionHandler="${actionHandler({
                     hasHold: true,

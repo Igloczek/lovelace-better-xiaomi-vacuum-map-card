@@ -1336,6 +1336,9 @@ selected items and their order, which is the cleaning order.
 
 ### Run button
 
+- Hovering the run button shows what it starts, "Start: " and the mode's `name` (for example
+  "Start: Clean selected rooms" for a mode named `Clean selected rooms`), the same words a screen
+  reader announces. While the button shows a result, the tooltip shows that result.
 - A tap (or Enter or Space) on the run button sends the mode's service call at once. A second tap
   within half a second of a run, such as the second half of a double tap, is ignored, so a run is
   never sent twice by accident; a later tap runs again.
