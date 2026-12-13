@@ -1,0 +1,10 @@
+# The card class is wiring; behaviour lives in `src/card/`
+
+Recorded: 2026-12-13 (moved from `AGENTS.md`).
+
+- `src/xiaomi-vacuum-map-card.ts` holds the element's state, Lit lifecycle, `render()` and the Home Assistant card API. Behaviour lives in `src/card/`, one module per area, as functions that take the card: `presets.ts` (presets, calibration, internal variables, generated icons/tiles), `selection.ts` (modes, selection, drawing context), `zones.ts` (default and manual zones), `map-taps.ts` (taps that add a point or path vertex), `rooms.ts` (camera room metadata, ROOM-mode rooms, stale ids, colour detection, room taps), `room-labels.ts` (names, pinned icons, label offsets), `active-run.ts` (the started run on the map), `run.ts` (run button, service calls), `events.ts` (window/editor events), `map-view.ts` (zoom, pan, rotation, stored view), `map-refresh.ts` (snapshot URL, refresh timing), `render.ts` (controls, warnings, toasts), `registry.ts` (registry-change re-renders), `styles.ts` (CSS).
+- New behaviour goes into the module for its area, or a new module, never into the class.
+- `render()` only reads state. Work an update depends on (preset re-selection, calibration, the map refresh decision, ending a refresh press) runs in `willUpdate`; DOM work after it in `updated`.
+- A member modules need is not `private`. Tests reach a few internals through thin delegates on the class (`_getSelection`, `_restoreMapView`, `_rotateMap`, ...): keep them when moving code.
+- Shared helpers: `conditions.ts`, `watched-entities.ts`, `templating.ts` (`[[variables]]`, Jinja), `pointer.ts`, `clipboard.ts`, `utils.ts`. Empty YAML keys are normalised away in `src/config-normalization.ts` before anything reads the configuration; keep that pass in front of validation and rendering when adding a config field.
+- Room detection: `RoomColorDetector` (`src/model/room-color-detector.ts`) with stages in `src/model/room-detection/` (`colours.ts`, `components.ts`, `shared-floor.ts`, `tint.ts`, `geometry.ts`, `shared.ts`).

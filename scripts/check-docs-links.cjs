@@ -2,7 +2,7 @@
 /*
  * Offline documentation link check.
  *
- * Verifies every relative link and anchor in README.md, CONTRIBUTING.md, FORK.md, docs/**\/*.md,
+ * Verifies every relative link and anchor in README.md, CONTRIBUTING.md, FORK.md, RELEASING.md, docs/**\/*.md,
  * .agents/**\/*.md, the project memory notes (.agent/knowledge, .agent/decisions) and the GitHub
  * issue forms. External URLs are not fetched; links that point back
  * into this fork through a github.com/Igloczek/.../blob/... URL are resolved against the working
@@ -29,7 +29,7 @@ function walk(directory) {
 }
 
 function filesToCheck() {
-    const explicit = ["README.md", "CONTRIBUTING.md", "FORK.md"];
+    const explicit = ["README.md", "CONTRIBUTING.md", "FORK.md", "RELEASING.md"];
     return explicit
         .concat(walk("docs").filter(file => file.endsWith(".md")))
         .concat(walk(".agents").filter(file => file.endsWith(".md")))
