@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.23.0
+
+### Added
+
+- Hovering the run button shows what it starts, for example "Start: Clean selected rooms", so it
+  is no longer mistaken for a button that starts a full clean. While the button shows a result,
+  the tooltip shows that result. See [Run button](docs/configuration.md#run-button).
+
 ## 1.22.0
 
 ### Added
