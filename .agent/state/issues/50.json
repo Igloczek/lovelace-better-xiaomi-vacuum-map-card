@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+  "issue": 50,
+  "title": "Valetudo JSON map and icons: need a captured map payload",
+  "kind": "issue",
+  "reporter": "Igloczek",
+  "affectedUsers": [],
+  "owner": null,
+  "resolution": "fix",
+  "problem": "The card cannot use Valetudo's own JSON map payload as a map source and does not use Valetudo's entity icons, only MDI (upstream #967, #579, discussion #777); needs a captured MapData payload and an icon screenshot",
+  "acceptance": "A captured Valetudo map payload parses in a fixture test and the icon mapping matches the user's Valetudo screenshot; whether a full Valetudo map source follows is decided after that",
+  "items": [
+    {
+      "id": "original",
+      "summary": "The card cannot use Valetudo's own JSON map payload as a map source and does not use Valetudo's entity icons, only MDI (upstream #967, #579, discussion #777); needs a captured MapData payload and an icon screenshot",
+      "status": "open"
+    }
+  ],
+  "positions": [],
+  "flags": [],
+  "comments": [],
+  "closed": null,
+  "history": [
+    {
+      "at": "2026-12-13T15:34:17Z",
+      "by": "Chief of staff",
+      "action": "init"
+    }
+  ]
+}
