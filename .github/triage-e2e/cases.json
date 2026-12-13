@@ -29,7 +29,7 @@
             "key": "supported-platform",
             "title": "Support for Dreame (Tasshack/dreame-vacuum)",
             "body": "supported-platform.md",
-            "expect": { "state": "closed", "mentions": ["Tasshack/dreame-vacuum", "vacuum_platform"] }
+            "expect": { "state": "open", "mentions": ["Tasshack/dreame-vacuum", "vacuum_platform"] }
         },
         {
             "key": "card-not-loading",

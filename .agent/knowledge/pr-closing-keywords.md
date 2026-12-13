@@ -1,9 +1,9 @@
-# Closing keywords close issues before the stable release
+# Closing keywords close issues before anyone confirms
 
-Recorded: 2026-12-11.
+Recorded: 2026-12-11. Updated: 2026-12-13.
 
-On 2026-12-11 the body of PR #206 used a closing keyword, so merging it to `master` auto-closed issue #205 while its fix was only in the pre-release v1.23.0-beta.1. That broke the rule that an issue stays open until its fix ships in a stable release, and skipped the marked "Fixed in vX.Y.Z" comment the Friday release posts.
+On 2026-12-11 the body of PR #206 used a closing keyword, so merging it to `master` auto-closed issue #205 while its fix was only in the pre-release v1.23.0-beta.1, before the reporter had confirmed it and without the marked "Fixed in vX.Y.Z" comment the Friday release posts.
 
-Fix: pull request bodies and commit messages reference issues with `Refs #N`, never `Fixes`, `Closes` or `Resolves` (or their variants). The Friday release closes shipped issues itself. If an issue was closed early this way, reopen it until the stable release ships.
+Fix: pull request bodies and commit messages reference issues with `Refs #N`, never `Fixes`, `Closes` or `Resolves` (or their variants). An issue closes only when its reporter confirms (once the fix is in a stable release), when it is spam, off-topic, not about this project or a duplicate, or when the maintainer decides ([decision](../decisions/2026-12-13-issues-close-only-on-confirmation.md)). If an issue was closed early this way, reopen it.
 
-Sources: AGENTS.md ("Close shipped issues"), PR #206, issue #205.
+Sources: AGENTS.md ("Close an issue only when its reporter confirms"), PR #206, issue #205.

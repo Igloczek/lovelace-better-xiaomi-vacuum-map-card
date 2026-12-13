@@ -69,7 +69,7 @@ maintainer.
   Old temporary versions are deleted, release and tag: superseded alphas once the tester moved on,
   and an issue's alphas once it is resolved or abandoned ("Delete old temporary versions" in
   `AGENTS.md`). When the reporter has not answered for about
-  7 days, post one polite marked reminder; after that leave the issue open for the daily sweep, which
+  7 days, post one polite marked reminder; after that leave the issue open (never close it for no reply) for the daily sweep, which
   lists it, and `Chief of staff` escalates it to the maintainer. Never merge on the assumption that
   it works.
 - **Follow-ups and alpha/beta replies:** when a user replies to confirm an alpha or beta, report a
@@ -95,8 +95,18 @@ someone other than an agent has commented after our latest agent comment, or the
 reader must act on (a new alpha or beta, a stable release, a request to test, closing). Never rewrite an
 earlier comment into a different message after someone replied. Editing in place is only for tidying
 agent progress comments nobody has replied to, so a later reader does not wade through superseded
-steps. Keep it short and state what changed and why, never how it was decided. A shipped issue is
-closed as `completed` with a new short marked comment naming the release, never silently.
+steps. Keep it short and state what changed and why, never how it was decided.
+
+**Closing (overrides the triage procedure here):** follow "Close an issue only when its reporter
+confirms, or when it makes no sense" in `AGENTS.md`. Close at once only spam, off-topic, not about
+this project, or a duplicate (link the original, label `duplicate`), as `not planned` with a short
+marked reason. Close as `completed` only when the reporter (or another affected user) confirms a
+fix, answer or workaround works; a confirmed fix that is not yet in a stable release stays open
+until it ships. Never close an issue because it was answered, already supported or already
+shipped, because nobody replied, because it does not reproduce, or because a fix awaits
+confirmation: leave it open and ask the reporter to confirm. Everything else waits for the
+reporter or the maintainer. A shipped fix gets a new short marked comment naming the stable
+release and what was verified, and closes only if the reporter already confirmed it.
 Don't wait on a silent reporter when the cause can be reproduced in the fixtures: start a build.
 A fix is still unconfirmed until the reporter tests its alpha: say so, never claim it is fixed.
 
