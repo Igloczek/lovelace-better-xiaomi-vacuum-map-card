@@ -10,4 +10,6 @@ Why alphas are matched by pull request, not ancestry: pull requests are squash-m
 
 Why delete at all: the Marketplace lists only the last 30 releases and can offer a show-beta user someone else's alpha ([Marketplace pre-release behaviour](../knowledge/marketplace-prerelease-behaviour.md)).
 
-Sources: AGENTS.md ("Delete old temporary versions", Friday step 12), `.github/triage.md`.
+Sources: AGENTS.md ("Delete old temporary versions", "Cutting a stable release" step 10), `.github/triage.md`.
+
+Update 2026-12-13: betas are no longer published; the job still deletes leftover ones ([release on confirmation](2026-12-13-release-on-confirmation.md)).

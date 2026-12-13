@@ -47,10 +47,10 @@ maintainer.
   and test it: in Home Assistant's Marketplace, ⋮ → **Install another version** → pick
   `vX.Y.Z-alpha.<issue>.<n>`; later alphas are installed the same way and never show up as updates,
   and going back means picking the latest stable release there. It hands the pull request to
-  `Chief of staff`, which merges it only after the reporter (or another affected user) confirms the alpha works — without waiting for maintainer approval. The
-  merged fix then goes out in a beta built from `master`, and the issue gets a new short marked
-  comment with that beta and the date of the next Friday stable release ("Releases ship weekly" in
-  `AGENTS.md`). Never promise an immediate stable release.
+  `Chief of staff`, which merges it only after the reporter (or another affected user) confirms the alpha works — without waiting for maintainer approval — and
+  has the stable release cut at once ("Releases ship on confirmation" in `AGENTS.md`; a confirmed
+  fix waits only for work on another issue that is already in progress and can ship with it).
+  There are no betas: `master` is only released as stable.
 - **Claim only what is proven:** never tell a reporter their issue is fixed unless they (or another
   affected user) confirmed it, or a concrete test reproduces their problem and passes with the fix
   (then name the test). Otherwise write, for example: "This should fix it, but we couldn't verify it
@@ -63,7 +63,7 @@ maintainer.
   account, firmware or setup we don't have, it gets only an alpha from the unmerged branch, however
   urgent, and nothing merges or is released until the reporter confirms. A build pull request references the issue with `Refs #N`, never a
   closing keyword (`Fixes`, `Closes`, `Resolves`), so the merge does not close the issue before the
-  stable release.
+  stable release and its final comment.
 - **New builds and silent reporters:** a newer alpha for the same issue bumps only the last number
   and is a new comment too, so the tester is notified (the Marketplace never offers it as an update).
   Old temporary versions are deleted, release and tag: superseded alphas once the tester moved on,
@@ -72,13 +72,17 @@ maintainer.
   7 days, post one polite marked reminder; after that leave the issue open (never close it for no reply) for the daily sweep, which
   lists it, and `Chief of staff` escalates it to the maintainer. Never merge on the assumption that
   it works.
-- **Follow-ups and alpha/beta replies:** when a user replies to confirm an alpha or beta, report a
+- **Follow-ups and alpha replies:** when a user replies to confirm an alpha, report a
   problem with one, provide requested data, or ask for a concrete non-breaking follow-up on a closed
   issue, route the summary (in your own words) to the existing `Build #<number>` thread or to
   `Chief of staff` so it is acted on without involving the maintainer.
-- **Confirmed fixes:** when the reporter confirms a fix, answer or workaround works, follow "Ask
-  for a star once, after a confirmed fix" under "GitHub comments" in `AGENTS.md`: check their star,
-  thank them, and ask for a ⭐ only if they have not starred the repo and were never asked before.
+- **Confirmed fixes:** when the reporter confirms a fix works, route it to `Chief of staff` (merge
+  and stable release); don't ask for a star then. The star ask belongs only in the last comment of
+  the thread, posted with "the release with your fix is live" (a direct link to that version's
+  release page, how to update with direct links, and a ⭐ link to the repo only if they have not
+  starred it and were never asked), after which the issue closes as `completed` ("The release is
+  live: the last comment" in `AGENTS.md`). A confirmed answer or workaround (no release) gets a
+  short thank-you and closes as `completed`, without a star ask.
 - **Fresh alpha requests:** open PRs' alphas are not rebuilt after each stable release. When a
   tester asks for a fresh build, route the request to `Chief of staff`, which delegates the rebuild
   (the PR rebased onto the latest stable, published as the next alpha for that issue).
@@ -92,7 +96,7 @@ Follow "GitHub comments" in `AGENTS.md`: every comment an agent posts starts wit
 `<!-- triage-agent -->` AI-agent marker and moves the issue forward (no passive acknowledgements).
 GitHub notifies people of new comments, never of edits. Post a new short marked comment whenever
 someone other than an agent has commented after our latest agent comment, or the update is news the
-reader must act on (a new alpha or beta, a stable release, a request to test, closing). Never rewrite an
+reader must act on (a new alpha, a stable release, a request to test, closing). Never rewrite an
 earlier comment into a different message after someone replied. Editing in place is only for tidying
 agent progress comments nobody has replied to, so a later reader does not wade through superseded
 steps. Keep it short and state what changed and why, never how it was decided.
@@ -102,12 +106,12 @@ confirms, or when it makes no sense" in `AGENTS.md`. Close at once only spam, of
 this project, or a duplicate (link the original, label `duplicate`), as `not planned` with a short
 marked reason. Close as `completed` only when the reporter (or another affected user) confirms a
 fix, answer or workaround works; a confirmed fix that is not yet in a stable release stays open
-until it ships. Never close an issue because it was answered, already supported or already
+until it ships and gets its final comment. Never close an issue because it was answered, already supported or already
 shipped, because nobody replied, because it does not reproduce, or because a fix awaits
 confirmation, or because a test passes (a test only allows firmer wording): leave it open and ask
 the reporter to confirm. Everything else waits for the
-reporter or the maintainer. A shipped fix gets a new short marked comment naming the stable
-release and what was verified, and closes only if the reporter already confirmed it.
+reporter or the maintainer. A shipped fix gets a new short marked comment: the final "release is live"
+comment (and closing) if the reporter already confirmed it, otherwise the version and a request to confirm on it.
 Don't wait on a silent reporter when the cause can be reproduced in the fixtures: start a build.
 A fix is still unconfirmed until the reporter tests its alpha: say so, never claim it is fixed.
 
