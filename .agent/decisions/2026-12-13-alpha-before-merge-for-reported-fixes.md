@@ -8,4 +8,6 @@ Why: issues kept being answered "fixed now" (merged locally proven fixes, shippe
 
 Alternatives: keep merging locally proven fixes and confirm in the `master` beta (the old flow, which produced the false "fixed" claims); a beta from the PR head (the old bucket 2), replaced by alphas so a beta always means "on `master` and known to work". The `alpha.<issue>.<n>` form keeps tags semver-sortable, sorts before the same version's betas and stable, and needs no tooling change: `npm version` in `release.yml` accepts it, `check-demo-video` only reads stable `vX.Y.Z` tags, and the installs chart skips pre-releases.
 
+Urgent hotfixes: see [the hotfix addendum](2026-12-13-hotfix-release-only-when-proven.md); they ship at once only when we can prove the fix ourselves, otherwise as an alpha awaiting the reporter.
+
 Sources: AGENTS.md ("Who decides what ships", "GitHub releases", "Claim only what is proven"), `.github/triage.md`.

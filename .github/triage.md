@@ -55,7 +55,11 @@ maintainer.
   on your setup. Please install `v1.23.0-alpha.60.1` and let us know if it works." The issue and its
   pull request stay open until they confirm. Something absolutely urgent, breaking or critical
   (the card does not render, lost configuration, a run cleaning the wrong room, a security problem)
-  is handed to `Chief of staff` as a hotfix. A build pull request references the issue with `Refs #N`, never a
+  is handed to `Chief of staff` as a hotfix ("Hotfix ASAP" in `AGENTS.md`). It ships at once only
+  when we can prove it (a red-first test reproduces the reported failure, or we verify it on a setup
+  we have; the reply names it and asks the reporter to confirm). When the fix depends on a device,
+  account, firmware or setup we don't have, it gets only an alpha from the unmerged branch, however
+  urgent, and nothing merges or is released until the reporter confirms. A build pull request references the issue with `Refs #N`, never a
   closing keyword (`Fixes`, `Closes`, `Resolves`), so the merge does not close the issue before the
   stable release.
 - **New builds and silent reporters:** a newer alpha for the same issue bumps only the last number
