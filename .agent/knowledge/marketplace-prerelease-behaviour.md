@@ -1,6 +1,6 @@
 # Home Assistant Marketplace and pre-releases
 
-Recorded: 2026-12-13 (checked against Home Assistant core `components/marketplace`, 2026.12).
+Recorded: 2026-12-13 (checked against Home Assistant core `components/marketplace`, which exists from 2026.11.0; it is missing at 2026.10.0).
 
 - ⋮ → **Install another version** lists the last 30 GitHub releases, pre-releases labelled, whether or not "show beta" is on. This is how a reporter installs an alpha. There is no install from a branch or commit.
 - With "show beta" on, the offered update is the most recently *published* pre-release (by date, not version), and only when AwesomeVersion says it is newer than the installed version.
