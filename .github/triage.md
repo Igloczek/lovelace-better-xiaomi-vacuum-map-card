@@ -39,31 +39,40 @@ maintainer.
   `Build #<number>` top-level thread (`thread_launch`, a worktree from `origin/master`); it reports to
   the repository's standing `Chief of staff` thread (`t3_thread_search` for `Chief of staff`) when
   it finishes, is blocked or needs a decision.
-- **Locally proven changes ship autonomously:** a build thread follows `AGENTS.md`, proves the
-  change with red-first tests and Chromium + WebKit visual / real-HA checks, opens a pull request,
-  and hands it to `Chief of staff` for review and merge — without waiting for maintainer approval.
-  Never promise an immediate stable release: a merged fix goes out as a pre-release built from
-  `master`, and the issue gets a new short marked comment with that beta and the date of the next
-  Friday stable release ("Releases ship weekly" in `AGENTS.md`). Something absolutely urgent, breaking or critical
+- **A reported fix is confirmed by its reporter before it merges:** a build thread follows
+  `AGENTS.md`, proves the change with red-first tests and Chromium + WebKit visual / real-HA checks,
+  opens a pull request and publishes an alpha from its unmerged head,
+  `vX.Y+1.0-alpha.<issue>.<n>` (for example `v1.23.0-alpha.60.1`, then `.2` for a later build;
+  "GitHub releases" in `AGENTS.md`). It asks the reporter, in a new short marked comment, to install
+  and test it, and hands the pull request to `Chief of staff`, which merges it only after the reporter
+  (or another affected user) confirms the alpha works — without waiting for maintainer approval. The
+  merged fix then goes out in a beta built from `master`, and the issue gets a new short marked
+  comment with that beta and the date of the next Friday stable release ("Releases ship weekly" in
+  `AGENTS.md`). Never promise an immediate stable release.
+- **Claim only what is proven:** never tell a reporter their issue is fixed unless they (or another
+  affected user) confirmed it, or a concrete test reproduces their problem and passes with the fix
+  (then name the test). Otherwise write, for example: "This should fix it, but we couldn't verify it
+  on your setup. Please install `v1.23.0-alpha.60.1` and let us know if it works." The issue and its
+  pull request stay open until they confirm. Something absolutely urgent, breaking or critical
   (the card does not render, lost configuration, a run cleaning the wrong room, a security problem)
   is handed to `Chief of staff` as a hotfix. A build pull request references the issue with `Refs #N`, never a
   closing keyword (`Fixes`, `Closes`, `Resolves`), so the merge does not close the issue before the
   stable release.
-- **Hardware/integrations we do not own:** if the change genuinely cannot be verified without the
-  reporter's vacuum or integration, the build thread ships a `vX.Y+1.0-beta.N` pre-release (the next
-  minor) on the pull request head ("GitHub releases" in `AGENTS.md`) and asks the reporter's AI agent, in a
-  new short marked comment, to install, test and report back. A newer beta or build is a new
-  comment too, so the tester is notified.
-- **Follow-ups and beta replies:** when a user replies to confirm a pre-release, report a problem
-  with a beta, provide requested data, or ask for a concrete non-breaking follow-up on a closed
+- **New builds and silent reporters:** a newer alpha for the same issue bumps only the last number
+  and is a new comment too, so the tester is notified. When the reporter has not answered for about
+  7 days, post one polite marked reminder; after that leave the issue open for the daily sweep, which
+  lists it, and `Chief of staff` escalates it to the maintainer. Never merge on the assumption that
+  it works.
+- **Follow-ups and alpha/beta replies:** when a user replies to confirm an alpha or beta, report a
+  problem with one, provide requested data, or ask for a concrete non-breaking follow-up on a closed
   issue, route the summary (in your own words) to the existing `Build #<number>` thread or to
   `Chief of staff` so it is acted on without involving the maintainer.
 - **Confirmed fixes:** when the reporter confirms a fix, answer or workaround works, follow "Ask
   for a star once, after a confirmed fix" under "GitHub comments" in `AGENTS.md`: check their star,
   thank them, and ask for a ⭐ only if they have not starred the repo and were never asked before.
-- **Fresh beta requests:** open pre-release PRs are not rebuilt after each stable release. When a
-  tester asks for a fresh beta build, route the request to `Chief of staff`, which delegates the
-  rebuild (the PR rebased onto the latest stable, published as the next free beta).
+- **Fresh alpha requests:** open PRs' alphas are not rebuilt after each stable release. When a
+  tester asks for a fresh build, route the request to `Chief of staff`, which delegates the rebuild
+  (the PR rebased onto the latest stable, published as the next alpha for that issue).
 - **Escalate only the ~1%:** leave a decision for the maintainer only when a change is breaking,
   drastically changes UX for everyone, or risks degrading overall quality/experience. Otherwise,
   settle the triage thread (`t3_thread_organize` `settle`) once your work and hand-off are done.
@@ -74,12 +83,13 @@ Follow "GitHub comments" in `AGENTS.md`: every comment an agent posts starts wit
 `<!-- triage-agent -->` AI-agent marker and moves the issue forward (no passive acknowledgements).
 GitHub notifies people of new comments, never of edits. Post a new short marked comment whenever
 someone other than an agent has commented after our latest agent comment, or the update is news the
-reader must act on (a new beta, a stable release, a request to test, closing). Never rewrite an
+reader must act on (a new alpha or beta, a stable release, a request to test, closing). Never rewrite an
 earlier comment into a different message after someone replied. Editing in place is only for tidying
 agent progress comments nobody has replied to, so a later reader does not wade through superseded
 steps. Keep it short and state what changed and why, never how it was decided. A shipped issue is
 closed as `completed` with a new short marked comment naming the release, never silently.
 Don't wait on a silent reporter when the cause can be reproduced in the fixtures: start a build.
+A fix is still unconfirmed until the reporter tests its alpha: say so, never claim it is fixed.
 
 ## Project-specific rules
 
