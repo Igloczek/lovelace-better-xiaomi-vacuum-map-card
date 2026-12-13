@@ -104,7 +104,8 @@ marked reason. Close as `completed` only when the reporter (or another affected 
 fix, answer or workaround works; a confirmed fix that is not yet in a stable release stays open
 until it ships. Never close an issue because it was answered, already supported or already
 shipped, because nobody replied, because it does not reproduce, or because a fix awaits
-confirmation: leave it open and ask the reporter to confirm. Everything else waits for the
+confirmation, or because a test passes (a test only allows firmer wording): leave it open and ask
+the reporter to confirm. Everything else waits for the
 reporter or the maintainer. A shipped fix gets a new short marked comment naming the stable
 release and what was verified, and closes only if the reporter already confirmed it.
 Don't wait on a silent reporter when the cause can be reproduced in the fixtures: start a build.
