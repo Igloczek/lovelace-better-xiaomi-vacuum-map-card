@@ -1,0 +1,48 @@
+# Releasing
+
+When a release ships, its numbering, alphas, pruning and the issue comments that follow are set by
+the shared playbook in [`.agent/oss/`](.agent/oss/README.md) (`topics/releases.md`,
+`topics/alphas.md`, `topics/pruning.md`, `channels/ha.md`). This file holds only the steps specific
+to this card.
+
+## Packaging
+
+`.github/workflows/release.yml` builds `xiaomi-vacuum-map-card.js` and attaches it when a GitHub
+release is published; its `Delete shipped pre-releases` job then runs
+`scripts/prune-prereleases.mjs` (see `GITHUB_TOKEN=$(gh auth token) node scripts/prune-prereleases.mjs --dry-run`).
+Check that workflow when changing release packaging. `Validate HACS` fails while a release has no
+`xiaomi-vacuum-map-card.js` asset, so check it again once the asset is uploaded.
+
+## Alpha
+
+1. `scripts/guard origin/master` on the pull request head (the Vitest suite on the recorded fixtures,
+   and changed code covered by tests).
+2. Check the tag is free (`git ls-remote --tags origin <tag>`), push it by name on the pull request
+   head, then `gh release create <tag> -R Igloczek/lovelace-better-xiaomi-vacuum-map-card --prerelease --latest=false --verify-tag`.
+3. Check the uploaded `xiaomi-vacuum-map-card.js` carries the change.
+
+## Stable release
+
+1. **Take stock:** `git log <last tag>..origin/master`, open pull requests, open alphas and running
+   agent threads. Everything merged since the last tag ships.
+2. **Security:** `npm audit`, and no secrets in the bundle or the repository.
+3. **Tests on the final head:** `scripts/verify --ci --with-e2e` (the visual suite in the CI image,
+   WebKit included, and the real-Home-Assistant e2e suite) and `scripts/guard <last tag>`.
+4. **Demo video:** a release that changes anything the card shows or how it moves (layout,
+   controls, colours, icons, wording, overlays, animations) ships a re-recorded README demo video.
+   Rebuild from the commit being released, re-record `docs/media/demo.mp4` and regenerate
+   `docs/media/demo.webp` ([`scripts/demo-video/README.md`](scripts/demo-video/README.md)), check the
+   frames, and commit both to `master`. `npm run check:demo-video` fails while `src/` has changed
+   since the last release tag and the video has not; pass `-- --no-ui-change` only when no listed
+   change is visible in the card, and say why in the release log. When in doubt, re-record.
+5. **Version:** the next minor (`vX.Y+1.0`), as the playbook's `ha` channel says. Check the tag is
+   free first: on an existing tag `gh release create` publishes that old commit and no release
+   workflow run follows. A stale tag in the way is deleted, never skipped around.
+6. **`CHANGELOG.md` entry and release notes**, in plain English under `### Added` / `### Fixed`.
+7. **Confirm** the uploaded `xiaomi-vacuum-map-card.js` and that `Validate HACS` and the rest of
+   `master` CI pass.
+8. **Upstream tracking issue:** when the release fixes an upstream issue or pull request, add its
+   row (full upstream URL, the problem, the stable release, `@author`) to the table in
+   [#170](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/170) and post one
+   short comment there that @-mentions the new authors. Only stable releases count. It is the only
+   channel to upstream reporters: never write anything upstream.

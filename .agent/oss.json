@@ -1,0 +1,66 @@
+{
+    "$schema": "oss/oss.schema.json",
+    "schemaVersion": 1,
+    "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+    "defaultBranch": "master",
+    "channel": "ha",
+    "package": "xiaomi-vacuum-map-card.js",
+    "tagPrefix": "v",
+    "maintainer": "Igloczek",
+    "verify": "scripts/verify --ci",
+    "guard": "scripts/guard",
+    "audit": "npm audit",
+    "release": {
+        "command": "scripts/verify --ci --with-e2e, then gh release create vX.Y.0 -R Igloczek/lovelace-better-xiaomi-vacuum-map-card (release.yml builds and attaches xiaomi-vacuum-map-card.js)",
+        "doc": "RELEASING.md"
+    },
+    "alpha": {
+        "command": "scripts/guard origin/master, push tag vX.Y.0-alpha.<issue>.<n> on the PR head, gh release create <tag> -R Igloczek/lovelace-better-xiaomi-vacuum-map-card --prerelease --latest=false --verify-tag, then check the uploaded xiaomi-vacuum-map-card.js carries the change"
+    },
+    "prune": "GITHUB_TOKEN=$(gh auth token) node scripts/prune-prereleases.mjs --dry-run",
+    "maintenance": "weekly",
+    "docs": {
+        "triage": ".github/triage.md",
+        "upstream": "FORK.md"
+    },
+    "upstream": [
+        {
+            "name": "PiotrMachowski/lovelace-xiaomi-vacuum-map-card",
+            "source": "github",
+            "watch": "Read-only: new platform templates, fixes and translations worth importing (FORK.md, .agents/skills/sync-upstream). Never write to it."
+        }
+    ],
+    "faq": {
+        "update": "Home Assistant 2026.11 and later: the card's update entity in [Settings → Updates](https://my.home-assistant.io/redirect/updates/), or the card's page in the [Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Igloczek&repository=lovelace-better-xiaomi-vacuum-map-card&category=plugin). Older Home Assistant: the card in [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Igloczek&repository=lovelace-better-xiaomi-vacuum-map-card&category=plugin) → Update. Then reload the browser.",
+        "testBuild": "In Home Assistant open the card in the Marketplace (HACS on Home Assistant before 2026.11), then ⋮ → **Install another version** → pick the version named in the issue (for example `v1.24.0-alpha.42.1`), and reload the browser. Later test builds are installed the same way; they never show up as updates.\n\nIf you added the card by hand as a dashboard resource instead, download `{package}` from that version's release page, replace the file your existing resource points to (never add a second resource), and reload the browser.",
+        "rollback": "The same as a test build: ⋮ → **Install another version** → pick the [latest stable release](https://github.com/{repo}/releases/latest) (or an older one), then reload the browser. For a card added by hand as a dashboard resource, put that release's `{package}` back in place of the file your resource points to.",
+        "diagnostics": "The quickest way is an agent report: [Report a problem](report-a-problem.md) gives your AI agent one instruction, and it collects and redacts everything below for you.\n\nBy hand: the card and Home Assistant versions, the vacuum integration and its version, your card configuration (YAML), the map camera's `calibration_points` attribute (Developer tools → States), and any error from the browser console (F12 → Console) when the problem happens.",
+        "extra": [
+            {
+                "id": "is-my-vacuum-supported",
+                "question": "Is my vacuum or integration supported?",
+                "answer": "Check the list of [platforms](platforms.md): each has a ready template for its service calls. A vacuum on another integration can still use the card with a generic setup (a map camera, calibration and your own service calls), described in [Map modes options](configuration.md#map-modes-options)."
+            },
+            {
+                "id": "migrating-from-the-original-card",
+                "question": "I use the original Xiaomi Vacuum Map Card. Do I need to change my dashboard?",
+                "answer": "No. Existing `custom:xiaomi-vacuum-map-card` dashboards keep rendering, and every configuration key keeps its name and meaning. See [Migrating from `custom:xiaomi-vacuum-map-card`](configuration.md#migrating-from-customxiaomi-vacuum-map-card)."
+            },
+            {
+                "id": "a-new-mode-took-over-the-card",
+                "question": "I added an option and now the card opens in a different mode called \"Rooms\"",
+                "answer": "Each `- ` entry under `map_modes` is a separate mode, and the card opens on the first one. Put the option (for example `room_names`) inside your existing mode instead of adding a new `- template: ...` entry, and delete the extra entry. See [Map modes options](configuration.md#map-modes-options)."
+            },
+            {
+                "id": "hide-or-rename-room-names",
+                "question": "How do I hide or rename the room names on the map?",
+                "answer": "In the room mode, `room_names: {\"<id>\": false}` hides one room's name and a text value renames it; `map_source.room_labels: false` hides every name. See [Map labels](configuration.md#map-labels)."
+            },
+            {
+                "id": "find-vacuum-coordinates",
+                "question": "How do I find the vacuum coordinates of a spot on the map?",
+                "answer": "Switch the card to its \"Go to point\" mode, tap the spot, then press and hold the run button. The hold shows and copies the service call with the point's coordinates filled in, without sending anything."
+            }
+        ]
+    }
+}

@@ -1,1 +1,5 @@
 .agent/memory-vectors/** binary -diff
+
+# The vendored OSS autopilot playbook and the FAQ generated from it: never hand-edited.
+.agent/oss/** linguist-vendored
+docs/FAQ.md linguist-generated

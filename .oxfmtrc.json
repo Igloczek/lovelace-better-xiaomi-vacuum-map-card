@@ -10,5 +10,16 @@
     "endOfLine": "lf",
     "embeddedLanguageFormatting": "off",
     "sortPackageJson": false,
-    "ignorePatterns": ["dist", ".vscode", ".devcontainer", "package-lock.json", "*.md", "*.yaml", "*.yml", "*.txt"]
+    "ignorePatterns": [
+        ".agent/oss",
+        "docs/FAQ.md",
+        "dist",
+        ".vscode",
+        ".devcontainer",
+        "package-lock.json",
+        "*.md",
+        "*.yaml",
+        "*.yml",
+        "*.txt"
+    ]
 }

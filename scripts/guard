@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// Regression guard, run before every alpha and stable release (`guard` in .agent/oss.json).
+//
+//   scripts/guard [--e2e] [base-ref]     base-ref defaults to origin/master
+//
+// 1. Real-path tests: the whole Vitest suite. It mounts the real card element in the DOM harness on
+//    the recorded fixtures (test/fixtures: the apartment floor plan, Roomba and Dreame camera
+//    samples), checks every platform template's service calls against the integrations' schemas
+//    (test/contract) and runs the regression tests. With --e2e it also runs the real-Home-Assistant
+//    suite (npm run test:e2e:fresh, Docker), which a stable release needs anyway.
+//    The room-detection performance budgets run without coverage: instrumentation distorts them.
+// 2. Changed code is covered: the suite runs with v8 coverage, and every src/ TypeScript file
+//    changed since the merge base with base-ref must have run some of its changed lines, with at
+//    least GUARD_MIN_CHANGED_COVERAGE (default 0.8) of all changed executable lines executed.
+//
+// Exit status: 0 passed, 1 a test failed or changed code is not covered, 2 usage error.
+
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { checkChangedCoverage, parseChangedLines } from "./changed-coverage.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+process.chdir(root);
+
+const args = process.argv.slice(2);
+const e2e = args.includes("--e2e");
+const positional = args.filter(arg => arg !== "--e2e");
+if (positional.some(arg => arg.startsWith("-")) || positional.length > 1) {
+    console.error("usage: scripts/guard [--e2e] [base-ref]");
+    process.exit(2);
+}
+const base = positional[0] ?? "origin/master";
+const PERFORMANCE_TESTS = "test/room-detection-performance.test.ts";
+const minRatio = Number(process.env.GUARD_MIN_CHANGED_COVERAGE ?? "0.8");
+
+const git = (...gitArgs) => execFileSync("git", gitArgs, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+let mergeBase;
+try {
+    mergeBase = git("merge-base", base, "HEAD").trim();
+} catch {
+    console.error(`scripts/guard: cannot find the merge base of ${base} and HEAD`);
+    process.exit(2);
+}
+
+const reports = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), "guard-coverage-"));
+try {
+    console.log(`guard: Vitest suite with coverage (changes since ${base} @ ${mergeBase.slice(0, 12)})`);
+    const vitest = spawnSync(
+        "npx",
+        [
+            "vitest",
+            "run",
+            "--coverage.enabled",
+            "--coverage.provider=v8",
+            "--coverage.reporter=json",
+            `--coverage.reportsDirectory=${reports}`,
+            "--coverage.include=src/**/*.ts",
+            `--exclude=${PERFORMANCE_TESTS}`,
+        ],
+        { stdio: "inherit" },
+    );
+    const performance =
+        vitest.status === 0 ? spawnSync("npx", ["vitest", "run", PERFORMANCE_TESTS], { stdio: "inherit" }) : null;
+    if (vitest.status !== 0 || performance?.status !== 0) {
+        console.error("guard: FAILED, the Vitest suite did not pass");
+        process.exit(1);
+    }
+
+    const raw = JSON.parse(fs.readFileSync(path.join(reports, "coverage-final.json"), "utf8"));
+    const coverage = Object.fromEntries(
+        Object.values(raw).map(record => [path.relative(root, record.path).split(path.sep).join("/"), record]),
+    );
+    const changed = parseChangedLines(git("diff", "--unified=0", "--no-color", mergeBase, "HEAD", "--", "src"));
+    const result = checkChangedCoverage(changed, coverage, minRatio);
+    for (const entry of result.files) {
+        const uncovered = entry.uncovered.length ? `, not run: lines ${entry.uncovered.join(", ")}` : "";
+        console.log(`  ${entry.file}: ${entry.covered}/${entry.executable ?? "?"} changed lines ran${uncovered}`);
+    }
+    if (result.problems.length) {
+        for (const problem of result.problems) console.error(`guard: ${problem}`);
+        console.error("guard: FAILED, add tests for the changed code paths");
+        process.exit(1);
+    }
+    console.log(
+        result.total === 0
+            ? "guard: no changed executable src/ lines"
+            : `guard: changed-line coverage ${(result.ratio * 100).toFixed(1)}% (${result.covered}/${result.total})`,
+    );
+} finally {
+    fs.rmSync(reports, { recursive: true, force: true });
+}
+
+if (e2e) {
+    console.log("guard: real-Home-Assistant e2e suite");
+    const run = spawnSync("npm", ["run", "test:e2e:fresh"], { stdio: "inherit" });
+    if (run.status !== 0) {
+        console.error("guard: FAILED, the e2e suite did not pass");
+        process.exit(1);
+    }
+}
+console.log("guard: passed");
