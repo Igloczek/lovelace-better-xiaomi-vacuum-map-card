@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+  "issue": 51,
+  "title": "Ecovacs SVG map: need an SVG capture to handle its viewBox",
+  "kind": "issue",
+  "reporter": "Igloczek",
+  "affectedUsers": [],
+  "owner": null,
+  "resolution": "fix",
+  "problem": "Ecovacs/Deebot SVG maps: when the SVG viewBox and width/height disagree, room outlines and zones drift even though calibration looks right (upstream #600, PR #715); needs a real SVG capture to handle the viewBox",
+  "acceptance": "On a captured Deebot SVG, zones and room outlines land where the vendor app cleans them (viewBox-aware scale test on that fixture passes and the user confirms no offset)",
+  "items": [
+    {
+      "id": "original",
+      "summary": "Ecovacs/Deebot SVG maps: when the SVG viewBox and width/height disagree, room outlines and zones drift even though calibration looks right (upstream #600, PR #715); needs a real SVG capture to handle the viewBox",
+      "status": "open"
+    }
+  ],
+  "positions": [],
+  "flags": [],
+  "comments": [],
+  "closed": null,
+  "history": [
+    {
+      "at": "2026-12-13T15:34:13Z",
+      "by": "Chief of staff",
+      "action": "init"
+    }
+  ]
+}
