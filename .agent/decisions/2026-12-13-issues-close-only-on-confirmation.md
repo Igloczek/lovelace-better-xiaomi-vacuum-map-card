@@ -12,4 +12,6 @@ Replaces: the earlier rule that a shipped fix closes its issue on the stable rel
 
 The shared triage procedure (`Igloczek/issue-triage-agent`, `skills/triage-issues/SKILL.md`) allowed closing an issue as answered or already shipped (the sister project's `Chief of staff` is updating it for this rule); `.github/triage.md` overrides it for this repository either way.
 
-Sources: AGENTS.md ("Close an issue only when its reporter confirms, or when it makes no sense", "Remind a silent reporter once", Friday step 10), `.github/triage.md` ("Closing"), `.github/triage-e2e/cases.json`.
+Sources: AGENTS.md ("Close an issue only when its reporter confirms, or when it makes no sense", "Remind a silent reporter once", "Cutting a stable release" step 8), `.github/triage.md` ("Closing"), `.github/triage-e2e/cases.json`.
+
+Update 2026-12-13: a confirmed fix closes after its stable release's final comment ([release on confirmation](2026-12-13-release-on-confirmation.md)).

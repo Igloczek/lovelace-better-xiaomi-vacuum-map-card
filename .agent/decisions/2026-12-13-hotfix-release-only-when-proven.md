@@ -12,3 +12,5 @@ Why: the alpha rule exists because locally proven fixes kept being announced as 
 Alternatives: always release a hotfix at once (the old fast path, which can ship an unverified fix to everyone); always wait for the reporter (needlessly slow when a test reproduces the failure).
 
 Sources: AGENTS.md ("Who decides what ships", "Hotfix ASAP", "GitHub releases"), `.github/triage.md`.
+
+Update 2026-12-13: there are no betas or Friday releases any more; every confirmed fix ships at once ([release on confirmation](2026-12-13-release-on-confirmation.md)).

@@ -13,3 +13,5 @@ Installing and cleaning up alphas: see [Marketplace pre-release behaviour](../kn
 Urgent hotfixes: see [the hotfix addendum](2026-12-13-hotfix-release-only-when-proven.md); they ship at once only when we can prove the fix ourselves, otherwise as an alpha awaiting the reporter.
 
 Sources: AGENTS.md ("Who decides what ships", "GitHub releases", "Claim only what is proven"), `.github/triage.md`.
+
+Update 2026-12-13: betas from `master` are gone and a confirmed fix ships as a stable release at once ([release on confirmation](2026-12-13-release-on-confirmation.md)).
