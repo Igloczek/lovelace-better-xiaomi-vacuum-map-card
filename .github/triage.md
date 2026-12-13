@@ -66,9 +66,11 @@ maintainer.
   stable release and its final comment.
 - **New builds and silent reporters:** a newer alpha for the same issue bumps only the last number
   and is a new comment too, so the tester is notified (the Marketplace never offers it as an update).
-  Old temporary versions are deleted, release and tag: superseded alphas once the tester moved on,
-  and an issue's alphas once it is resolved or abandoned ("Delete old temporary versions" in
-  `AGENTS.md`). When the reporter has not answered for about
+  Old temporary versions are deleted, release and tag: a pre-release is kept only while it is the
+  newest build a named person was asked to test and is still testing (asked 14 days ago or less,
+  they replied, or the reminder window is still running); an open pull request alone keeps nothing.
+  Where a deleted build was offered, a new short marked comment says it was removed and a fresh one
+  is built on request ("Delete old temporary versions" in `AGENTS.md`). When the reporter has not answered for about
   7 days, post one polite marked reminder; after that leave the issue open (never close it for no reply) for the daily sweep, which
   lists it, and `Chief of staff` escalates it to the maintainer. Never merge on the assumption that
   it works.
