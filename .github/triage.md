@@ -44,8 +44,10 @@ maintainer.
   opens a pull request and publishes an alpha from its unmerged head,
   `vX.Y+1.0-alpha.<issue>.<n>` (for example `v1.23.0-alpha.60.1`, then `.2` for a later build;
   "GitHub releases" in `AGENTS.md`). It asks the reporter, in a new short marked comment, to install
-  and test it, and hands the pull request to `Chief of staff`, which merges it only after the reporter
-  (or another affected user) confirms the alpha works — without waiting for maintainer approval. The
+  and test it: in Home Assistant's Marketplace, ⋮ → **Install another version** → pick
+  `vX.Y.Z-alpha.<issue>.<n>`; later alphas are installed the same way and never show up as updates,
+  and going back means picking the latest stable release there. It hands the pull request to
+  `Chief of staff`, which merges it only after the reporter (or another affected user) confirms the alpha works — without waiting for maintainer approval. The
   merged fix then goes out in a beta built from `master`, and the issue gets a new short marked
   comment with that beta and the date of the next Friday stable release ("Releases ship weekly" in
   `AGENTS.md`). Never promise an immediate stable release.
@@ -63,7 +65,10 @@ maintainer.
   closing keyword (`Fixes`, `Closes`, `Resolves`), so the merge does not close the issue before the
   stable release.
 - **New builds and silent reporters:** a newer alpha for the same issue bumps only the last number
-  and is a new comment too, so the tester is notified. When the reporter has not answered for about
+  and is a new comment too, so the tester is notified (the Marketplace never offers it as an update).
+  Old temporary versions are deleted, release and tag: superseded alphas once the tester moved on,
+  and an issue's alphas once it is resolved or abandoned ("Delete old temporary versions" in
+  `AGENTS.md`). When the reporter has not answered for about
   7 days, post one polite marked reminder; after that leave the issue open for the daily sweep, which
   lists it, and `Chief of staff` escalates it to the maintainer. Never merge on the assumption that
   it works.
