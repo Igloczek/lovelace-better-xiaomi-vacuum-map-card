@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+  "issue": 170,
+  "title": "Upstream issues fixed in this fork",
+  "kind": "issue",
+  "reporter": "Igloczek",
+  "affectedUsers": [],
+  "owner": null,
+  "resolution": "answer",
+  "problem": "tracker of upstream issues fixed here",
+  "acceptance": "maintainer's own tracker: stays open while upstream reporters are pointed here; no reporter confirmation applies",
+  "items": [
+    {
+      "id": "original",
+      "summary": "tracker of upstream issues fixed here",
+      "status": "open"
+    }
+  ],
+  "positions": [],
+  "flags": [],
+  "comments": [],
+  "closed": null,
+  "history": [
+    {
+      "at": "2026-12-13T15:33:50Z",
+      "by": "Chief of staff",
+      "action": "init"
+    }
+  ]
+}
