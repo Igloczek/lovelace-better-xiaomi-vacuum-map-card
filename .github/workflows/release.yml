@@ -37,3 +37,28 @@ jobs:
           asset_name: xiaomi-vacuum-map-card.js
           tag: ${{ github.ref }}
           overwrite: true
+
+  prune-prereleases:
+    # A stable release makes its betas and the alphas of the pull requests it ships obsolete:
+    # delete those GitHub releases and their tags (scripts/prune-prereleases.mjs has the rules).
+    # Alphas of open pull requests still waiting for their reporter are kept.
+    name: Delete shipped pre-releases
+    if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Delete betas and alphas shipped by this release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: node scripts/prune-prereleases.mjs
