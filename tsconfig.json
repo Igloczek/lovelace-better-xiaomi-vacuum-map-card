@@ -20,5 +20,6 @@
         "resolveJsonModule": true,
         "experimentalDecorators": true,
         "useDefineForClassFields": false
-    }
+    },
+    "exclude": ["dist", "node_modules", ".agent/oss"]
 }
