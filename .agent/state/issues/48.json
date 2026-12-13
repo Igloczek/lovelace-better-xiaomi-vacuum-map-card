@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+  "issue": 48,
+  "title": "Templated predefined selections: tell us a use case an entity cannot serve",
+  "kind": "issue",
+  "reporter": "Igloczek",
+  "affectedUsers": [],
+  "owner": null,
+  "resolution": "fix",
+  "problem": "Predefined zones/points from an entity cannot give each item its own name, icon or variables, filter/rename items, or compute geometry; templated predefined selections (upstream #549) need one concrete use case an entity cannot serve",
+  "acceptance": "A real user's case that the entity-backed form cannot express is covered by the smallest change (likely per-item label/icon/variables templates) with a test for that case, and the user confirms it works",
+  "items": [
+    {
+      "id": "original",
+      "summary": "Predefined zones/points from an entity cannot give each item its own name, icon or variables, filter/rename items, or compute geometry; templated predefined selections (upstream #549) need one concrete use case an entity cannot serve",
+      "status": "open"
+    }
+  ],
+  "positions": [],
+  "flags": [],
+  "comments": [],
+  "closed": null,
+  "history": [
+    {
+      "at": "2026-12-13T15:34:20Z",
+      "by": "Chief of staff",
+      "action": "init"
+    }
+  ]
+}
