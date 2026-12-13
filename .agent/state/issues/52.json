@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+  "issue": 52,
+  "title": "Non-admin MQTT (#966): need a report from a non-admin user with a broker",
+  "kind": "issue",
+  "reporter": "Igloczek",
+  "affectedUsers": [],
+  "owner": null,
+  "resolution": "fix",
+  "problem": "Since Home Assistant 2026.10 mqtt.publish requires an administrator, so a non-admin dashboard user pressing Start on an MQTT vacuum gets 'Unauthorized' (upstream #966); needs a report from a non-admin user with a broker to choose between a supported non-MQTT path and a documented limitation",
+  "acceptance": "A non-admin user on an MQTT vacuum can start a clean from the card through a supported path, or the limitation is documented and the reporter agrees it matches what they see; verified on a real instance with a non-admin user",
+  "items": [
+    {
+      "id": "original",
+      "summary": "Since Home Assistant 2026.10 mqtt.publish requires an administrator, so a non-admin dashboard user pressing Start on an MQTT vacuum gets 'Unauthorized' (upstream #966); needs a report from a non-admin user with a broker to choose between a supported non-MQTT path and a documented limitation",
+      "status": "open"
+    }
+  ],
+  "positions": [],
+  "flags": [],
+  "comments": [],
+  "closed": null,
+  "history": [
+    {
+      "at": "2026-12-13T15:34:09Z",
+      "by": "Chief of staff",
+      "action": "init"
+    }
+  ]
+}
