@@ -93,6 +93,41 @@ describe("numeric tiles with a non-numeric value", () => {
     });
 });
 
+// A tile with a unit and no `multiplier`/`precision` (the battery tile, `unit: "%"`) appended the
+// unit to a state that is not a value: an offline vacuum read "Unavailable %". An attribute of an
+// unavailable entity read "Unknown", though Home Assistant drops the attributes because the entity
+// is unavailable. Reported upstream by @benrafshoon:
+// https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card/pull/977
+describe("tiles with a unit and no number processing", () => {
+    it.each(["unavailable", "unknown"])("a %s sensor shows the state without the unit", async state => {
+        const rendered = await renderTile({ entity: SENSOR, unit: "%" }, hassWithSensor(state, "%"));
+        expect(rendered.value).not.toMatch(/%$/);
+        expect(rendered.value.toLowerCase()).toBe(state);
+    });
+
+    it("an attribute of an unavailable entity says unavailable, without the unit", async () => {
+        const hass = withState(fixtureHass(loadSyntheticFixture()), VACUUM, {
+            state: "unavailable",
+            attributes: { friendly_name: "Roborock S7" },
+        }).hass;
+        const rendered = await renderTile({ entity: VACUUM, attribute: "battery_level", unit: "%" }, hass);
+        expect(rendered.value).toBe("Unavailable");
+    });
+
+    it("a missing attribute of an available entity says unknown, without the unit", async () => {
+        const rendered = await renderTile(
+            { entity: VACUUM, attribute: "not_reported", unit: "%" },
+            fixtureHass(loadSyntheticFixture()),
+        );
+        expect(rendered.value).toBe("Unknown");
+    });
+
+    it("a value keeps the unit", async () => {
+        const rendered = await renderTile({ entity: SENSOR, unit: "%" }, hassWithSensor("80", "%"));
+        expect(rendered.value).toMatch(/^80\s?%$/);
+    });
+});
+
 // `precision` was passed to `toFixed` and `Intl.NumberFormat` as written: `-1`, a word or a
 // value above old WebKit's limit of 20 threw while the tile rendered, and the tile stayed blank.
 // No test gave a tile a precision outside the decimal places a user means.

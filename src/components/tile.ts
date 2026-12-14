@@ -153,6 +153,10 @@ export class Tile extends RootlessLitElement {
                     : localizeEntity(this.hass, this.config as EntityConfig, stateObject);
             } else {
                 value = localizeEntity(this.hass, this.config as EntityConfig, stateObject);
+                const raw = this.config.attribute ? stateObject.attributes[this.config.attribute] : stateObject.state;
+                if (raw === undefined || raw === null || (!this.config.attribute && Tile.isNotAValue(raw))) {
+                    unit = "";
+                }
                 const originalUnit = stateObject.attributes.unit_of_measurement;
                 if (unit !== "" && originalUnit && value.endsWith(originalUnit)) {
                     value = value.substring(0, value.length - originalUnit.length).trimEnd();
@@ -236,6 +240,11 @@ export class Tile extends RootlessLitElement {
             return stateObject.attributes.icon ?? null;
         }
         return this.config.icon;
+    }
+
+    /** The states Home Assistant reports for an entity that has no value. */
+    private static isNotAValue(state: unknown): boolean {
+        return state === "unavailable" || state === "unknown";
     }
 
     private getUnit() {

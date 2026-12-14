@@ -21,6 +21,7 @@ import * as ptBr from "./languages/pt-BR.json";
 import * as ro from "./languages/ro.json";
 import * as ru from "./languages/ru.json";
 import * as sk from "./languages/sk.json";
+import * as sl from "./languages/sl.json";
 import * as sv from "./languages/sv.json";
 import * as tr from "./languages/tr.json";
 import * as uk from "./languages/uk.json";
@@ -57,6 +58,7 @@ const languages: Record<string, unknown> = {
     ro: ro,
     ru: ru,
     sk: sk,
+    sl: sl,
     sv: sv,
     tr: tr,
     uk: uk,
@@ -129,7 +131,8 @@ export function localizeEntity(hass: HomeAssistantFixed, config: EntityConfig, e
     return "attribute" in config && config.attribute !== undefined
         ? entity.attributes[config.attribute] !== undefined
             ? formatAttributeValue(hass, entity, config.attribute)
-            : hass.localize("state.default.unknown")
+            : // Home Assistant drops the attributes of an unavailable entity; say why it is missing.
+              hass.localize(entity.state === "unavailable" ? "state.default.unavailable" : "state.default.unknown")
         : computeStateDisplay(hass.localize, entity, hass.locale, hass.entities);
 }
 
