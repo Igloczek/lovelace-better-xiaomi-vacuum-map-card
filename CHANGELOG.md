@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.24.0
+
+### Added
+
+- The card and its editor are available in Slovenian, thanks to @vednolacni. The Chinese editor
+  now also translates its action buttons and messages ("Copy service call", "Set static config"
+  and the rest), thanks to @felix-windsor.
+
+### Fixed
+
+- A tile for an unavailable or unknown entity no longer shows its unit after the value, for example
+  "Unavailable %" on the battery tile of an offline vacuum. A tile that shows an attribute of an
+  unavailable entity reads "Unavailable" instead of "Unknown". Thanks to @benrafshoon for reporting
+  it.
+
 ## 1.23.0
 
 ### Added
