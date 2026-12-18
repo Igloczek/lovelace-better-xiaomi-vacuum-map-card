@@ -24,7 +24,8 @@ This file adds only what is specific to Better Xiaomi Vacuum Map Card.
   anything on `PiotrMachowski/lovelace-xiaomi-vacuum-map-card`; its owner removes comments that point
   to the fork. Upstream reporters hear about fork fixes only through the tracking issue
   [#170](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/170), which is
-  the maintainer's own and gets no triage.
+  the maintainer's own and gets no triage; agents post there only in the release step, through the
+  `oss-issue` gate ([`RELEASING.md`](../RELEASING.md)).
 
 ## What to ask reporters for
 
