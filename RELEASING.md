@@ -46,14 +46,15 @@ Check that workflow when changing release packaging. `Validate HACS` fails while
 8. **Upstream tracking issue:** when the release fixes an upstream issue or pull request, add its
    row (full upstream URL, the problem, the stable release, the author's name without `@`) to the
    table in [#170](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/170)
-   and post one short comment there. Only stable releases count. The comment is the only place a
-   person is @-mentioned: at most once, ever, and only next to a direct link to their original
-   report and what the release does about it. Mentioning anyone a second time, in #170 or anywhere
-   else, is spam; so is any other unusual action toward upstream reporters. Post through the
-   `oss-issue` workflow's gate, never around it. Check earlier #170 comments first: anyone already
-   @-mentioned there is named without `@`. The gate refuses mentions of people who never wrote in
-   the thread; the release still ships, but the comment waits, not sent to the gate, until the
-   vendored `.agent/oss/topics/issue-ledger.md` lets `post` accept it. Note the waiting comment and
-   its people in the release hand-off. If the gate refuses it for any other reason (such as too many
-   mentions), stop and ask the maintainer; never split it, drop people or post around the gate.
+   and post one short comment there. Only stable releases count. The comment goes through the
+   gate, never around it: the `oss-issue` workflow run for #170 posts it from its code step with
+   `bun .agent/oss/bin/oss_issue.ts post 170 --as workflow:<run id> --body-file <file>`. A person
+   who never wrote in #170 is @-mentioned once, ever, and only when the comment links their own
+   report and says what the release does about it; the gate checks that link's author and refuses
+   anyone the maintainer's account mentioned before anywhere on GitHub (the machine-wide claim log,
+   then a GitHub search). Everyone else is named without `@`: anyone mentioned before, including
+   the people @-mentioned in the 2026-12-15 #170 comment, and anyone beyond the gate's cap of two
+   mentions per comment. Mentioning anyone a second time, in #170 or anywhere else, is spam; so is
+   any other unusual action toward upstream reporters. If the gate refuses the comment for any
+   other reason, stop and ask the maintainer; never split it, drop people or post around the gate.
    #170 is the only channel to upstream reporters: never write anything upstream.
