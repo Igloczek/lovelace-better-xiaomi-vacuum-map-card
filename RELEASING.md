@@ -28,13 +28,15 @@ Check that workflow when changing release packaging. `Validate HACS` fails while
 2. **Security:** `npm audit`, and no secrets in the bundle or the repository.
 3. **Tests on the final head:** `scripts/verify --ci --with-e2e` (the visual suite in the CI image,
    WebKit included, and the real-Home-Assistant e2e suite) and `scripts/guard <last tag>`.
-4. **Demo video:** a release that changes anything the card shows or how it moves (layout,
-   controls, colours, icons, wording, overlays, animations) ships a re-recorded README demo video.
-   Rebuild from the commit being released, re-record `docs/media/demo.mp4` and regenerate
-   `docs/media/demo.webp` ([`scripts/demo-video/README.md`](scripts/demo-video/README.md)), check the
-   frames, and commit both to `master`. `npm run check:demo-video` fails while `src/` has changed
-   since the last release tag and the video has not; pass `-- --no-ui-change` only when no listed
-   change is visible in the card, and say why in the release log. When in doubt, re-record.
+4. **Demo video:** re-record the README demo video when the release changes something the video
+   itself shows: its layout, controls, colours, icons, wording, overlays or animations. A change the
+   video never shows (an option it does not use, a dialog it does not open) does not need it. When a
+   change might show in the video, re-record. Rebuild from the commit being released, re-record
+   `docs/media/demo.mp4` and regenerate `docs/media/demo.webp`
+   ([`scripts/demo-video/README.md`](scripts/demo-video/README.md)), check the frames, and commit
+   both to `master`. `npm run check:demo-video` fails while `src/` has changed since the last release
+   tag and the video has not; when no change shows in the video, pass `-- --no-ui-change` and say why
+   in the release hand-off.
 5. **Version:** the next minor (`vX.Y+1.0`), as the playbook's `ha` channel says. Check the tag is
    free first: on an existing tag `gh release create` publishes that old commit and no release
    workflow run follows. A stale tag in the way is deleted, never skipped around.
@@ -42,7 +44,16 @@ Check that workflow when changing release packaging. `Validate HACS` fails while
 7. **Confirm** the uploaded `xiaomi-vacuum-map-card.js` and that `Validate HACS` and the rest of
    `master` CI pass.
 8. **Upstream tracking issue:** when the release fixes an upstream issue or pull request, add its
-   row (full upstream URL, the problem, the stable release, `@author`) to the table in
-   [#170](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/170) and post one
-   short comment there that @-mentions the new authors. Only stable releases count. It is the only
-   channel to upstream reporters: never write anything upstream.
+   row (full upstream URL, the problem, the stable release, the author's name without `@`) to the
+   table in [#170](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/170)
+   and post one short comment there. Only stable releases count. The comment is the only place a
+   person is @-mentioned: at most once, ever, and only next to a direct link to their original
+   report and what the release does about it. Mentioning anyone a second time, in #170 or anywhere
+   else, is spam; so is any other unusual action toward upstream reporters. Post through the
+   `oss-issue` workflow's gate, never around it. Check earlier #170 comments first: anyone already
+   @-mentioned there is named without `@`. The gate refuses mentions of people who never wrote in
+   the thread; the release still ships, but the comment waits, not sent to the gate, until the
+   vendored `.agent/oss/topics/issue-ledger.md` lets `post` accept it. Note the waiting comment and
+   its people in the release hand-off. If the gate refuses it for any other reason (such as too many
+   mentions), stop and ask the maintainer; never split it, drop people or post around the gate.
+   #170 is the only channel to upstream reporters: never write anything upstream.

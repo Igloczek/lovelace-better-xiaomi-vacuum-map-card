@@ -2,14 +2,15 @@
 /*
  * Release gate for the README demo video.
  *
- * A release whose changes touch the card's UI must ship a re-recorded `docs/media/demo.mp4` and
- * `docs/media/demo.webp` (see scripts/demo-video/README.md). This compares the commit being released
- * with the last stable release tag: when anything under `src/` changed and the video did not, it
- * fails and lists the changed files.
+ * A release that changes something the demo video itself shows must ship a re-recorded
+ * `docs/media/demo.mp4` and `docs/media/demo.webp` (RELEASING.md step 4,
+ * scripts/demo-video/README.md). This compares the commit being released with the last stable
+ * release tag: when anything under `src/` changed and the video did not, it fails and lists the
+ * changed files.
  *
- * `--no-ui-change` passes anyway. Use it only when every listed change provably leaves what the card
- * shows and how it moves untouched (a service payload, a validator), and say so in the release
- * hand-off. When in doubt, re-record.
+ * `--no-ui-change` passes anyway. Use it when no listed change shows in the demo video (a service
+ * payload, a validator, an option or dialog the video never uses), and say why in the release hand-off.
+ * When a change might show in the video, re-record.
  *
  * Usage: node scripts/check-demo-video.cjs [--no-ui-change] [ref]   (ref defaults to HEAD)
  */
@@ -75,6 +76,6 @@ if (!ui.length) {
             : "but docs/media/demo.mp4 and demo.webp were not re-recorded.",
     );
     console.error("Re-record them (scripts/demo-video/README.md) and commit before tagging the release,");
-    console.error("or pass --no-ui-change if none of these changes is visible in the card.");
+    console.error("or pass --no-ui-change if none of these changes shows in the demo video.");
     process.exit(1);
 }
