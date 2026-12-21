@@ -122,6 +122,14 @@ describe("tiles with a unit and no number processing", () => {
         expect(rendered.value).toBe("Unknown");
     });
 
+    it("an attribute that holds the word unknown is its value and keeps the unit", async () => {
+        const hass = withState(fixtureHass(loadSyntheticFixture()), VACUUM, {
+            attributes: { friendly_name: "Roborock S7", error_code: "unknown" },
+        }).hass;
+        const rendered = await renderTile({ entity: VACUUM, attribute: "error_code", unit: "%" }, hass);
+        expect(rendered.value).toMatch(/%$/);
+    });
+
     it("a value keeps the unit", async () => {
         const rendered = await renderTile({ entity: SENSOR, unit: "%" }, hassWithSensor("80", "%"));
         expect(rendered.value).toMatch(/^80\s?%$/);
