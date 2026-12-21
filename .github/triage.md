@@ -41,13 +41,16 @@ This file adds only what is specific to Better Xiaomi Vacuum Map Card.
   setup and what the request still needs.
 - **Data requests:** issues the maintainer opened to collect data from users (#48, #50–#53) wait for
   outside comments. Record data that arrives in the ledger and tell `Chief of staff` so it can pick
-  up the unblocked work.
+  up the unblocked work. A new data-request issue or doc leads with one short prompt for the user's AI
+  agent that links the issue and does not restate it or explain access tokens (example: #50); the
+  manual steps follow as "Or collect it by hand".
 
 ## Labels
 
 The playbook's labels (`triaged`, `awaiting-confirmation`, `wontfix`, `duplicate`, `invalid`), plus
 `agent-report` for a complete agent report and `triage-test` for the triage end-to-end fixtures
 (filed by `.github/workflows/triage-e2e-file.yml`; cases in `.github/triage-e2e/`).
+Every case costs an agent run: after a prompt or wiring change run one case, not the whole set.
 
 ## Reproducing
 

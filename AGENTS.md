@@ -28,7 +28,8 @@ Search them before guessing (`memory_search`); add notes in the same pull reques
 
 - **Upstream is read-only**: never push, open issues or PRs, comment, react or trigger anything on
   it. Every `gh pr|run|issue|release` passes `-R Igloczek/lovelace-better-xiaomi-vacuum-map-card`.
-- Fork-only behaviour is listed in `FORK.md`; add every intentional difference there. Syncing:
+- Fork-only behaviour is listed in `FORK.md`; add every intentional difference there: what changed
+  and why, never how it was decided. Syncing:
   [`.agents/skills/sync-upstream/SKILL.md`](.agents/skills/sync-upstream/SKILL.md) and its
   fork-differences checklist; never delete a fork test, `FORK.md` row or doc anchor to make an import pass.
 - Upstream reporters hear about fixes only through
