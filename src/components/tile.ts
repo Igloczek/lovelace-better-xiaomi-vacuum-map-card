@@ -145,18 +145,15 @@ export class Tile extends RootlessLitElement {
         // Home Assistant shows the state, without the unit.
         let numeric = false;
         if (this.config.entity && stateObject) {
+            const raw = this.config.attribute ? stateObject.attributes[this.config.attribute] : stateObject.state;
             if (processNumber) {
-                const raw = this.config.attribute ? stateObject.attributes[this.config.attribute] : stateObject.state;
                 numeric = Tile.isNumeric(raw);
                 value = numeric
                     ? (raw as ReplacedKey)
                     : localizeEntity(this.hass, this.config as EntityConfig, stateObject);
             } else {
                 value = localizeEntity(this.hass, this.config as EntityConfig, stateObject);
-                const raw = this.config.attribute ? stateObject.attributes[this.config.attribute] : stateObject.state;
-                if (raw === undefined || raw === null || (!this.config.attribute && Tile.isNotAValue(raw))) {
-                    unit = "";
-                }
+                if (!this.hasValue(raw)) unit = "";
                 const originalUnit = stateObject.attributes.unit_of_measurement;
                 if (unit !== "" && originalUnit && value.endsWith(originalUnit)) {
                     value = value.substring(0, value.length - originalUnit.length).trimEnd();
@@ -242,9 +239,14 @@ export class Tile extends RootlessLitElement {
         return this.config.icon;
     }
 
-    /** The states Home Assistant reports for an entity that has no value. */
-    private static isNotAValue(state: unknown): boolean {
-        return state === "unavailable" || state === "unknown";
+    /**
+     * Whether the tile's raw value is a value at all: a missing or null attribute is not, and
+     * neither is the `unavailable` or `unknown` state Home Assistant reports for an entity without
+     * one. An attribute that holds such a word is the attribute's value.
+     */
+    private hasValue(raw: unknown): boolean {
+        if (raw === undefined || raw === null) return false;
+        return Boolean(this.config.attribute) || (raw !== "unavailable" && raw !== "unknown");
     }
 
     private getUnit() {
