@@ -106,7 +106,10 @@ export class ControlFeedback {
 
     /** Changes what the result says, keeping it on screen for at least its full time from now. */
     update(message: FeedbackMessage): void {
-        if (!this.shown) return this.show(message);
+        if (!this.shown) {
+            this.show(message);
+            return;
+        }
         this.clearTimer();
         this.shown.message = message;
         // An opened reason stays open only if the new message has one: otherwise nothing would show

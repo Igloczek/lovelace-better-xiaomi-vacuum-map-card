@@ -29,24 +29,24 @@
     "dependencies": {
         "change-perspective": "^1.0.1",
         "custom-card-helpers": "^2.2.1",
-        "home-assistant-js-websocket": "^9.10.0",
+        "home-assistant-js-websocket": "^9.11.0",
         "lit": "^3.3.3",
         "pointer-tracker": "^2.5.3",
         "transformation-matrix": "^3.1.0"
     },
     "devDependencies": {
-        "@playwright/test": "1.66.0",
+        "@playwright/test": "1.66.1",
         "@types/node": "^26.6.12",
         "@types/pngjs": "^6.0.5",
         "@vitest/coverage-v8": "^5.1.2",
         "happy-dom": "^21.0.4",
-        "oxfmt": "^0.82.0",
-        "oxlint": "^1.97.0",
-        "oxlint-tsgolint": "^7.0.2009",
+        "oxfmt": "^0.83.0",
+        "oxlint": "^1.98.0",
+        "oxlint-tsgolint": "^7.1.2000",
         "pngjs": "^7.0.0",
-        "rolldown": "^1.5.0",
-        "rollup-plugin-serve": "^3.0.0",
-        "typescript": "^7.0.2",
+        "rolldown": "^1.5.1",
+        "rollup-plugin-serve": "^3.0.2",
+        "typescript": "^7.1.2",
         "vitest": "^5.1.2"
     },
     "scripts": {

@@ -228,7 +228,7 @@ export const actionHandlerBind = (
 export const actionHandler = directive(
     class extends Directive {
         override update(part: AttributePart, [options]: DirectiveParameters<this>): typeof noChange {
-            actionHandlerBind(part.element as XiaomiVacuumMapCardActionHandlerElement, options);
+            actionHandlerBind(part.element, options);
             return noChange;
         }
 

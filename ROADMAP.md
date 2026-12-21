@@ -111,6 +111,6 @@ Accepted in the 1.0 line, each with what would fix it:
   walks `hui-card[preview]`, `hui-section[preview]` and `hui-card-preview`, configuration errors
   render `hui-error-card`, the hold ripple is `ha-ripple`, and toasts use `hass-notification`. The
   pinned end-to-end suite catches a rename when the image is bumped.
-- **Test environment drift.** The end-to-end suite pins Home Assistant 2026.12.2, and 2026.11.0 (the
+- **Test environment drift.** The end-to-end suite pins Home Assistant 2026.12.3, and 2026.11.0 (the
   oldest supported release) must keep passing it; new frontend releases can remove elements or change
   layouts, so re-run the suite on both when bumping the image.
