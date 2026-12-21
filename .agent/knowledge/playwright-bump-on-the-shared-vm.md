@@ -14,6 +14,10 @@ Recorded: 2026-12-14.
   update. Rerun the failing files alone before you regenerate a baseline, and use
   `VERIFY_VISUAL_SHARDS=2` for the final `--ci` run when the VM is busy.
 - A Playwright bump needs new baselines only where `toHaveScreenshot` reports a diff; 1.66.0
-  (Chromium 160, WebKit 27.2) changed none.
+  (Chromium 160, WebKit 27.2) changed none, nor did 1.66.1 (2026-12-21).
+- Four places move together: `@playwright/test` (exact), the job image tag and `PLAYWRIGHT_VERSION`
+  in `visual.yml`, and the image named in `playwright.config.ts` and both READMEs. A missed
+  `PLAYWRIGHT_VERSION` stops `scripts/verify --ci` in its visual leg ("the image and the baselines
+  are pinned to …") before any test runs.
 
-Sources: the 2026-12-14 dependencies pull request ("Dependencies: weekly update 2026-12-14").
+Sources: the 2026-12-14 and 2026-12-21 dependencies pull requests ("Dependencies: weekly update").
