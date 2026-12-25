@@ -10,7 +10,7 @@
     <text x="18" y="24" fill="#1f2328" font-size="13.5" font-weight="600">Installs per release</text>
     <text x="18" y="40" fill="#656d76" font-size="11">Stable releases live ≥ 24h · updated daily</text>
     <rect x="507.2" y="13" width="164.8" height="22" rx="11" fill="#f6f8fa" stroke="#d0d7de" />
-    <text x="589.6" y="27.5" text-anchor="middle" fill="#0969da" font-size="11" font-weight="600">4,269 total downloads</text>
+    <text x="589.6" y="27.5" text-anchor="middle" fill="#0969da" font-size="11" font-weight="600">4,315 total downloads</text>
     <line x1="46" y1="178.0" x2="662" y2="178.0" stroke="#eaeef2" stroke-width="1" />
     <text x="38" y="181.5" text-anchor="end" fill="#656d76" font-size="10.5">0</text>
     <line x1="46" y1="153.2" x2="662" y2="153.2" stroke="#eaeef2" stroke-width="1" />
@@ -23,8 +23,8 @@
     <text x="38" y="82.3" text-anchor="end" fill="#656d76" font-size="10.5">800</text>
     <line x1="46" y1="54.0" x2="662" y2="54.0" stroke="#eaeef2" stroke-width="1" />
     <text x="38" y="57.5" text-anchor="end" fill="#656d76" font-size="10.5">1000</text>
-    <path d="M66.0,174.4 C74.7,173.5 100.9,170.9 118.4,168.7 C135.8,166.5 153.3,163.6 170.7,161.0 C188.2,158.4 205.6,155.5 223.1,153.3 C240.5,151.1 258.0,149.9 275.5,147.7 C292.9,145.6 310.4,141.1 327.8,140.2 C345.3,139.3 362.7,141.9 380.2,142.3 C397.6,142.7 415.1,145.6 432.5,142.8 C450.0,139.9 467.5,128.6 484.9,125.2 C502.4,121.7 519.8,122.2 537.3,122.2 C554.7,122.2 572.2,132.0 589.6,124.9 C607.1,117.9 633.3,87.3 642.0,79.8 L642.0,178.0 L66.0,178.0 Z" fill="url(#installs-grad-light)" />
-    <path d="M66.0,174.4 C74.7,173.5 100.9,170.9 118.4,168.7 C135.8,166.5 153.3,163.6 170.7,161.0 C188.2,158.4 205.6,155.5 223.1,153.3 C240.5,151.1 258.0,149.9 275.5,147.7 C292.9,145.6 310.4,141.1 327.8,140.2 C345.3,139.3 362.7,141.9 380.2,142.3 C397.6,142.7 415.1,145.6 432.5,142.8 C450.0,139.9 467.5,128.6 484.9,125.2 C502.4,121.7 519.8,122.2 537.3,122.2 C554.7,122.2 572.2,132.0 589.6,124.9 C607.1,117.9 633.3,87.3 642.0,79.8" fill="none" stroke="#0969da" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M66.0,174.4 C74.7,173.5 100.9,170.9 118.4,168.7 C135.8,166.5 153.3,163.6 170.7,161.0 C188.2,158.4 205.6,155.5 223.1,153.3 C240.5,151.1 258.0,149.9 275.5,147.7 C292.9,145.6 310.4,141.1 327.8,140.2 C345.3,139.3 362.7,141.9 380.2,142.3 C397.6,142.7 415.1,145.6 432.5,142.8 C450.0,139.9 467.5,128.6 484.9,125.2 C502.4,121.7 519.8,122.2 537.3,122.2 C554.7,122.2 572.2,132.9 589.6,124.9 C607.1,116.9 633.3,82.6 642.0,74.1 L642.0,178.0 L66.0,178.0 Z" fill="url(#installs-grad-light)" />
+    <path d="M66.0,174.4 C74.7,173.5 100.9,170.9 118.4,168.7 C135.8,166.5 153.3,163.6 170.7,161.0 C188.2,158.4 205.6,155.5 223.1,153.3 C240.5,151.1 258.0,149.9 275.5,147.7 C292.9,145.6 310.4,141.1 327.8,140.2 C345.3,139.3 362.7,141.9 380.2,142.3 C397.6,142.7 415.1,145.6 432.5,142.8 C450.0,139.9 467.5,128.6 484.9,125.2 C502.4,121.7 519.8,122.2 537.3,122.2 C554.7,122.2 572.2,132.9 589.6,124.9 C607.1,116.9 633.3,82.6 642.0,74.1" fill="none" stroke="#0969da" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
     <circle cx="66.0" cy="174.4" r="4.2" fill="#0969da" stroke="#ffffff" stroke-width="1.8" />
     <text x="66.0" y="165.4" text-anchor="middle" fill="#1f2328" font-size="11" font-weight="600">29</text>
     <circle cx="118.4" cy="168.7" r="4.2" fill="#0969da" stroke="#ffffff" stroke-width="1.8" />
@@ -47,8 +47,8 @@
     <text x="537.3" y="113.2" text-anchor="middle" fill="#1f2328" font-size="11" font-weight="600">450</text>
     <circle cx="589.6" cy="124.9" r="4.2" fill="#0969da" stroke="#ffffff" stroke-width="1.8" />
     <text x="589.6" y="115.9" text-anchor="middle" fill="#1f2328" font-size="11" font-weight="600">428</text>
-    <circle cx="642.0" cy="79.8" r="4.2" fill="#0969da" stroke="#ffffff" stroke-width="1.8" />
-    <text x="642.0" y="70.8" text-anchor="middle" fill="#1f2328" font-size="11" font-weight="600">792</text>
+    <circle cx="642.0" cy="74.1" r="4.2" fill="#0969da" stroke="#ffffff" stroke-width="1.8" />
+    <text x="642.0" y="65.1" text-anchor="middle" fill="#1f2328" font-size="11" font-weight="600">838</text>
     <text x="66.0" y="195.0" text-anchor="middle" fill="#656d76" font-size="10.5">v1.10.0</text>
     <text x="170.7" y="195.0" text-anchor="middle" fill="#656d76" font-size="10.5">v1.16.1</text>
     <text x="275.5" y="195.0" text-anchor="middle" fill="#656d76" font-size="10.5">v1.18.0</text>
