@@ -21,7 +21,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-26T14:41:15Z",
+      "by": "workflow:1d727e218f0ca4a48c4713e547fa03cb",
+      "text": "Keep the contributor’s reciprocal wheel scaling. Replace the shared rounding tolerance with exact wheel scale limits while preserving pointer anchoring. Include regression coverage for both limits from intermediate scales. No action is needed from the contributor.",
+      "evidence": "In isolated Chromium and WebKit probes on b62d6cc3, a 300 px wheel step from 1× reached 0.5×. After a 13 px step from 1×, the same 300 px step left the scale at 0.95847×. A −100 px step from 95× also stalled."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -40,6 +47,11 @@
       "at": "2026-12-26T14:37:29Z",
       "by": "workflow:1d727e218f0ca4a48c4713e547fa03cb",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T14:41:15Z",
+      "by": "workflow:1d727e218f0ca4a48c4713e547fa03cb",
+      "action": "position"
     }
   ]
 }
