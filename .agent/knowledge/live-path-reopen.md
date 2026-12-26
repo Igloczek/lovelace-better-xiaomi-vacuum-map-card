@@ -1,0 +1,5 @@
+# A change to cleaning does not identify a new run
+
+Recorded 2026-12-26. [PR #235](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/235).
+
+The same saved and current vacuum snapshots can bracket docking, a pause or a connection loss. In `test/regressions/live-path-new-run.test.ts`, a 15-minute cutoff joins runs two minutes apart and drops a path after a long interruption. Even a saved pause can precede docking. Only the vacuum's state history can distinguish those cases from these snapshots. Look between the saved vacuum update and the current state change, excluding both endpoints. A newer camera timestamp can hide a missed transition. Without trustworthy history or a saved timestamp, continuing protects paused runs but can join separate runs.

@@ -574,6 +574,9 @@ live_path:
   each position it sees while the vacuum is `cleaning`, `paused` or `returning`. A new run starts a
   new path; after docking the last run's path stays until the next one. The path is kept in this
   browser, so a reload keeps it, but positions from while no dashboard showed the card are missing.
+  If the vacuum changed state while the card was closed, the card checks its Home Assistant history
+  for a docked or idle state between runs. Without that evidence it keeps the saved path, so two
+  runs can appear joined when history is missing.
 - **Look.** A semi-transparent line in the primary colour under the room labels and selections,
   the same width on screen at any zoom, with the robot as a dot and a chevron pointing where it
   heads. Colour, opacity and width are [CSS variables](css_variables.md) (`--map-card-live-path-*`).

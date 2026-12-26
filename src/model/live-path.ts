@@ -26,19 +26,21 @@ export interface LivePathTrack {
     readonly seenAt?: number;
 }
 
-/** Home Assistant's timestamps for an update, so the browser's clock does not matter. */
-export interface LivePathTimes {
-    /** When the vacuum or its position last updated, in ms. */
-    readonly seenAt?: number;
-    /** When the vacuum entered its current state, in ms. */
-    readonly changedAt?: number;
+/** Only a recorded end between the saved observation and the current state separates two runs. */
+export function recordedRunEnd(history: unknown, entity: string, start: number, end: number): boolean {
+    return (
+        Array.isArray(history) &&
+        history.some(
+            group =>
+                Array.isArray(group) &&
+                group.some(row => {
+                    if (row?.entity_id !== entity || (row.state !== "docked" && row.state !== "idle")) return false;
+                    const time = Date.parse(row.last_changed);
+                    return time > start && time < end;
+                }),
+        )
+    );
 }
-
-/**
- * A vacuum that entered `cleaning` this long after the track last advanced is on another run. Shorter
- * gaps are an integration's dropout, or a trip to the dock to wash the mop.
- */
-export const LIVE_PATH_NEW_RUN_GAP_MS = 15 * 60 * 1000;
 
 /** Vacuum states in which the robot is on a run: the track grows. */
 const RUN_STATES = new Set(["cleaning", "returning", "paused"]);
@@ -89,8 +91,6 @@ function thin(points: [number, number][]): [number, number][] {
  * - A change of the vacuum state into a run (`cleaning`, or `returning`/`paused` seen without the
  *   cleaning before it) from any other state starts a new track at the current position; so does
  *   the first look at a vacuum that is already on a run and has no track.
- * - So does `cleaning` entered long after the track last advanced: the card was closed when the run
- *   before it ended. A paused track continues, however long the pause was.
  * - While the vacuum is on a run, every new position is appended; a repeat of the last position is
  *   not.
  * - Outside a run the track is kept unchanged, so the last run's path stays on the map until the
@@ -102,7 +102,7 @@ export function advanceLivePath(
     track: LivePathTrack | undefined,
     position: VacuumPosition | undefined,
     vacuumState: string | undefined,
-    { seenAt, changedAt }: LivePathTimes = {},
+    seenAt?: number,
 ): LivePathTrack | undefined {
     const onRun = isRunState(vacuumState);
     const wasOnRun = isRunState(track?.vacuumState);
@@ -110,13 +110,7 @@ export function advanceLivePath(
     const stateKnown = vacuumState !== undefined && vacuumState !== "unavailable" && vacuumState !== "unknown";
     if (!stateKnown) return track;
     const time = seenAt !== undefined ? { seenAt } : {};
-    const missedNewRun =
-        vacuumState === "cleaning" &&
-        track?.vacuumState !== "paused" &&
-        track?.seenAt !== undefined &&
-        changedAt !== undefined &&
-        changedAt - track.seenAt > LIVE_PATH_NEW_RUN_GAP_MS;
-    if (onRun && (!track || !wasOnRun || missedNewRun)) {
+    if (onRun && (!track || !wasOnRun)) {
         return { points: position ? [[position.x, position.y]] : [], vacuumState, ...time };
     }
     if (!track) return undefined;
@@ -127,7 +121,12 @@ export function advanceLivePath(
             points = thin([...points, [position.x, position.y]]);
         }
     }
-    if (points === track.points && track.vacuumState === vacuumState) return track;
+    if (
+        points === track.points &&
+        track.vacuumState === vacuumState &&
+        (track.seenAt !== undefined || seenAt === undefined)
+    )
+        return track;
     return { points, vacuumState, ...time };
 }
 
@@ -158,7 +157,7 @@ function isTrack(value: unknown): value is LivePathTrack {
         Array.isArray(track.points) &&
         track.points.every(p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1])) &&
         (track.vacuumState === undefined || typeof track.vacuumState === "string") &&
-        (track.seenAt === undefined || Number.isFinite(track.seenAt))
+        (track.seenAt === undefined || (Number.isFinite(track.seenAt) && track.seenAt >= 0))
     );
 }
 

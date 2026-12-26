@@ -8,6 +8,7 @@ import {
     LivePathTrack,
     loadLivePath,
     readVacuumPosition,
+    recordedRunEnd,
     saveLivePath,
 } from "../src/model/live-path";
 import { CoordinatesConverter } from "../src/model/map_objects/coordinates-converter";
@@ -142,32 +143,28 @@ describe("storing the track", () => {
 
 describe("a run that started while the card was closed", () => {
     const START = Date.parse("2026-11-01T10:00:00Z");
-    const at = (minutes: number) => ({
-        seenAt: START + minutes * 60_000,
-        changedAt: START + minutes * 60_000,
+    const end = START + 300 * 60_000;
+    const entity = "vacuum.robot";
+    const row = { entity_id: entity, state: "idle", last_changed: new Date(START + 1000).toISOString() };
+    it("requires a recorded end in the gap for this vacuum", () => {
+        expect(recordedRunEnd([[row]], entity, START, end)).toBe(true);
+        for (const history of [
+            null,
+            [],
+            [[null]],
+            [[{ ...row, entity_id: "vacuum.other" }]],
+            [[{ ...row, state: "unknown" }]],
+            [[{ ...row, last_changed: "invalid" }]],
+            [[{ ...row, last_changed: new Date(START).toISOString() }]],
+            [[{ ...row, last_changed: new Date(end).toISOString() }]],
+        ]) {
+            expect(recordedRunEnd(history, entity, START, end)).toBe(false);
+        }
     });
-    const stored = advanceLivePath(undefined, { x: 1, y: 1 }, "cleaning", at(0));
-
-    it("starts a new track", () => {
-        expect(advanceLivePath(stored, { x: 900, y: 900 }, "cleaning", at(300))?.points).toEqual([[900, 900]]);
-    });
-
-    it("continues the track when the vacuum never left the run", () => {
-        const times = { seenAt: at(300).seenAt, changedAt: at(0).changedAt };
-        expect(advanceLivePath(stored, { x: 2, y: 2 }, "cleaning", times)?.points).toHaveLength(2);
-    });
-
-    it("continues the track after a short dropout of the integration", () => {
-        expect(advanceLivePath(stored, { x: 2, y: 2 }, "cleaning", at(5))?.points).toHaveLength(2);
-    });
-
-    it("continues a track stored without a time", () => {
-        const old = { points: stored!.points, vacuumState: "cleaning" };
-        expect(advanceLivePath(old, { x: 2, y: 2 }, "cleaning", at(300))?.points).toHaveLength(2);
-    });
-
-    it("continues a paused run however long the pause was", () => {
-        const paused = advanceLivePath(stored, { x: 1, y: 1 }, "paused", at(1));
-        expect(advanceLivePath(paused, { x: 2, y: 2 }, "cleaning", at(300))?.points).toHaveLength(2);
+    it("continues a legacy track and records a time even at the same position", () => {
+        const old = { points: [[1, 1] as [number, number]], vacuumState: "cleaning" };
+        const next = advanceLivePath(old, { x: 1, y: 1 }, "cleaning", START);
+        expect(next).toEqual({ ...old, seenAt: START });
+        expect(advanceLivePath(next, { x: 2, y: 2 }, "cleaning", end)?.points).toHaveLength(2);
     });
 });
