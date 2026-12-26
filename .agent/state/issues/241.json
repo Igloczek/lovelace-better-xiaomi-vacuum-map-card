@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+  "issue": 241,
+  "title": "The release upload action uses a movable tag. The contributor requests pinning it to the commit for the same version, 2.11.5.",
+  "kind": "pr",
+  "reporter": "IoannisArmamentos",
+  "affectedUsers": [],
+  "owner": null,
+  "resolution": "fix",
+  "problem": "The release upload action uses a movable tag. The contributor requests pinning it to the commit for the same version, 2.11.5.",
+  "acceptance": "Release uploads use the same upstream 2.11.5 code even if the tag moves, with the existing upload settings unchanged.",
+  "items": [
+    {
+      "id": "original",
+      "summary": "The release upload action uses a movable tag. The contributor requests pinning it to the commit for the same version, 2.11.5.",
+      "status": "open"
+    }
+  ],
+  "positions": [],
+  "flags": [],
+  "comments": [],
+  "closed": null,
+  "history": [
+    {
+      "at": "2026-12-26T14:52:18Z",
+      "by": "workflow:a71e1015e281c034a69515c811713337/agent",
+      "action": "init"
+    }
+  ]
+}
