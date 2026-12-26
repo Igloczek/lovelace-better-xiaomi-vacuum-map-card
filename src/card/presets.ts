@@ -14,6 +14,9 @@ import { sortByOrder } from "../model/generators/override-list";
 import { CoordinatesConverter } from "../model/map_objects/coordinates-converter";
 import { CalibrationResult, normalizeCalibration } from "../model/map_objects/calibration";
 import { ServiceCallSchema } from "../model/map_mode/service-call-schema";
+import type { ServiceCall } from "../model/map_mode/service-call";
+import { renderServiceCall } from "../model/map_mode/render-service-call";
+import { errorMessage } from "../utils";
 import { isCameraRoomsKnown } from "../model/source-availability";
 import { isUnavailableState } from "../localize/hass/entity";
 import { SelectionType } from "../model/map_mode/selection-type";
@@ -344,24 +347,13 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
     const schema = new ServiceCallSchema(preset.activate);
     const serviceCall = schema.apply(preset.entity, [], 0, {});
     const name = preset.preset_name ?? "";
-    const unchanged = unchangedTitle(card, serviceCall.domain, serviceCall.serviceData, serviceCall.target);
     const activity = beginActivity(card, PRESET_PLACE, {
         variant: "control",
         action: "tap",
         name: name || undefined,
         runs: serviceCall.domain === "script",
     });
-    void callServiceForReason(
-        card,
-        serviceCall.domain,
-        serviceCall.service,
-        serviceCall.serviceData,
-        serviceCall.target,
-    ).then(failure => {
-        if (failure === undefined) {
-            activity.accepted(unchanged);
-            return;
-        }
+    const failed = (reason: string): void => {
         activity.failed();
         reportFailure(
             card,
@@ -369,9 +361,20 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
                 place: PRESET_PLACE,
                 title: card._localize(["feedback.activation_failed", "{0}", name]),
             },
-            failure,
+            reason,
         );
-    });
+    };
+    const send = async ({ domain, service, serviceData, target }: ServiceCall): Promise<void> => {
+        const unchanged = unchangedTitle(card, domain, serviceData, target);
+        const failure = await callServiceForReason(card, domain, service, serviceData, target);
+        if (failure === undefined) activity.accepted(unchanged);
+        else failed(failure);
+    };
+    if (schema.evaluateDataAsTemplate && serviceCall.serviceData && card.hass) {
+        renderServiceCall(card.hass, serviceCall).then(send, (e: unknown) => failed(errorMessage(e)));
+    } else {
+        void send(serviceCall);
+    }
 }
 
 export function setPreset(card: XiaomiVacuumMapCard, config: CardPresetConfig): void {
