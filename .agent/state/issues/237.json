@@ -70,6 +70,17 @@
       "at": "2026-12-26T13:59:14Z",
       "by": "workflow:f85328b949a7b4957eb9bad8f5b00f46/agent",
       "action": "item set original"
+    },
+    {
+      "at": "2026-12-26T14:01:16Z",
+      "by": "workflow:f85328b949a7b4957eb9bad8f5b00f46",
+      "action": "about to post post"
     }
-  ]
+  ],
+  "pending": {
+    "f85328b949a7b4957eb9bad8f5b00f46:post": {
+      "hash": "552ae8dd9dac6880",
+      "at": "2026-12-26T14:01:15Z"
+    }
+  }
 }
