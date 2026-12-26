@@ -18,7 +18,20 @@
     {
       "id": "original",
       "summary": "Large zoom-out steps on the map (trackpad pinch from 100 px, wheel from 300 px) are ignored, and normal wheel steps stop before the minimum scale. The author submits a pull request for this and asks for it to be merged.",
-      "status": "open"
+      "status": "test-passing",
+      "evidence": {
+        "at": "2026-12-26T15:38:49Z",
+        "by": "workflow:ec95f9cbddef096c94838625fac43c16/agent",
+        "test": "test/visual/zoom-anchor.spec.ts — wheel zoom limits, Ctrl +100/+120, wheel +300/+400, ordinary steps reaching exactly 0.5 and +13 then +300 on a rotated map. Red on 868e9993 and green on isolated aedca73e in Chromium and WebKit."
+      },
+      "log": [
+        {
+          "status": "test-passing",
+          "at": "2026-12-26T15:38:49Z",
+          "by": "workflow:ec95f9cbddef096c94838625fac43c16/agent",
+          "test": "test/visual/zoom-anchor.spec.ts — wheel zoom limits, Ctrl +100/+120, wheel +300/+400, ordinary steps reaching exactly 0.5 and +13 then +300 on a rotated map. Red on 868e9993 and green on isolated aedca73e in Chromium and WebKit."
+        }
+      ]
     }
   ],
   "positions": [
@@ -95,6 +108,11 @@
       "at": "2026-12-26T15:38:19Z",
       "by": "workflow:ec95f9cbddef096c94838625fac43c16",
       "action": "position"
+    },
+    {
+      "at": "2026-12-26T15:38:49Z",
+      "by": "workflow:ec95f9cbddef096c94838625fac43c16/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
