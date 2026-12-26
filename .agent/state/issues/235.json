@@ -7,9 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:d2ba1d6a7cea170ae35d56167c35ba5e",
-    "since": "2026-12-26T14:45:55Z",
-    "from": "workflow:bb65cfd78491fc3229500b1bc7fe194e"
+    "name": "workflow:2be8bb773b26e295717ae5f183ffc3d6",
+    "since": "2026-12-26T15:40:17Z",
+    "from": "workflow:d2ba1d6a7cea170ae35d56167c35ba5e"
   },
   "resolution": "fix",
   "problem": "If a vacuum run ended and another one started while the card was closed, `live_path` joined both runs into one path.",
@@ -52,6 +52,11 @@
       "at": "2026-12-26T14:49:49Z",
       "by": "workflow:d2ba1d6a7cea170ae35d56167c35ba5e",
       "action": "position"
+    },
+    {
+      "at": "2026-12-26T15:40:17Z",
+      "by": "workflow:2be8bb773b26e295717ae5f183ffc3d6",
+      "action": "claim"
     }
   ]
 }
