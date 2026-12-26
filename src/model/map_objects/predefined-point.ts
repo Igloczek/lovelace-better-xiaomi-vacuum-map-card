@@ -4,7 +4,7 @@ import { forwardHaptic } from "custom-card-helpers";
 
 import { Context } from "./context";
 import { IconConfig, PointType, PointWithRepeatsType, PredefinedPointConfig } from "../../types/types";
-import { deleteFromArray, getDynamicPredefinedSelectionItems } from "../../utils";
+import { deleteFromArray, getDynamicPredefinedSelectionItems, hasCoordinates } from "../../utils";
 import { MapMode } from "../map_mode/map-mode";
 import { HomeAssistantFixed } from "../../types/fixes";
 import { PredefinedMapObject } from "./predefined-map-object";
@@ -34,7 +34,8 @@ export class PredefinedPoint extends PredefinedMapObject {
             .map(ps => ps as PredefinedPointConfig)
             .filter(pzc => typeof pzc.position === "string")
             .map(pzc => (pzc.position as string).split(".attributes."))
-            .flatMap(p => getDynamicPredefinedSelectionItems(hass, p) as PointType[])
+            .flatMap(p => getDynamicPredefinedSelectionItems(hass, p))
+            .filter((p): p is PointType => hasCoordinates(p, 2))
             .map(
                 p =>
                     new PredefinedPoint(

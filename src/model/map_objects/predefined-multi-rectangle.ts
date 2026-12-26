@@ -5,7 +5,7 @@ import { forwardHaptic } from "custom-card-helpers";
 
 import { Context } from "./context";
 import { PredefinedZoneConfig, ZoneType, ZoneWithRepeatsType } from "../../types/types";
-import { deleteFromArray, getDynamicPredefinedSelectionItems } from "../../utils";
+import { deleteFromArray, getDynamicPredefinedSelectionItems, hasCoordinates } from "../../utils";
 import { MapMode } from "../map_mode/map-mode";
 import { HomeAssistantFixed } from "../../types/fixes";
 import { PredefinedMapObject } from "./predefined-map-object";
@@ -27,7 +27,8 @@ export class PredefinedMultiRectangle extends PredefinedMapObject {
             .map(ps => ps as PredefinedZoneConfig)
             .filter(pzc => typeof pzc.zones === "string")
             .map(pzc => (pzc.zones as string).split(".attributes."))
-            .flatMap(z => getDynamicPredefinedSelectionItems(hass, z) as ZoneType[])
+            .flatMap(z => getDynamicPredefinedSelectionItems(hass, z))
+            .filter((z): z is ZoneType => hasCoordinates(z, 4))
             .map(
                 z =>
                     new PredefinedMultiRectangle(
@@ -35,8 +36,8 @@ export class PredefinedMultiRectangle extends PredefinedMapObject {
                             zones: [z],
                             label: undefined,
                             icon: {
-                                x: (z[0] + z[2]) / 2,
-                                y: (z[1] + z[3]) / 2,
+                                x: (Number(z[0]) + Number(z[2])) / 2,
+                                y: (Number(z[1]) + Number(z[3])) / 2,
                                 name: "mdi:broom",
                             },
                         },
