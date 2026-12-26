@@ -20,7 +20,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-26T14:55:08Z",
+      "by": "workflow:a71e1015e281c034a69515c811713337",
+      "text": "Accept the one-line pin of the release upload action to the upstream 2.11.5 commit as proposed. No contributor changes are needed.",
+      "evidence": "The upstream 2.11.5 tag resolves to 29e53e917877a24fad85510ded594ab3c9ca12de, exactly the proposed SHA. The diff changes only the action reference, so moving the tag would no longer change the selected code. All upload settings remain unchanged."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -34,6 +41,11 @@
       "at": "2026-12-26T14:52:36Z",
       "by": "workflow:a71e1015e281c034a69515c811713337",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T14:55:08Z",
+      "by": "workflow:a71e1015e281c034a69515c811713337",
+      "action": "position"
     }
   ]
 }
