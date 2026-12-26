@@ -20,9 +20,9 @@
       "summary": "After switching to a preset with another camera, rooms with the same ids were drawn with the previous camera's outlines until the new image was processed.",
       "status": "test-passing",
       "evidence": {
-        "at": "2026-12-26T15:17:37Z",
-        "by": "workflow:6ccb3a8f4b21c0d1b1bbdb46242e9dac/agent",
-        "test": "test/regressions/preset-switch-room-outlines.test.ts — drops the old outline and colour hit test before loading the floor with swapped ids, plus the equal-geometry blank-image case. Both failed on origin/master and passed on bfe9ef6cc505. Pixel coverage in test/visual/preset-switch.spec.ts."
+        "at": "2026-12-26T17:00:03Z",
+        "by": "workflow:21448d58237be8281e24315c98a6a33c/agent",
+        "test": "test/regressions/preset-switch-room-outlines.test.ts — drops the old outline and colour hit test before loading the floor with swapped ids, and traces equal geometry afresh even when the new camera returns a blank image. Both failed on origin/master and passed on c7a5bf81."
       },
       "log": [
         {
@@ -30,6 +30,12 @@
           "at": "2026-12-26T15:17:37Z",
           "by": "workflow:6ccb3a8f4b21c0d1b1bbdb46242e9dac/agent",
           "test": "test/regressions/preset-switch-room-outlines.test.ts — drops the old outline and colour hit test before loading the floor with swapped ids, plus the equal-geometry blank-image case. Both failed on origin/master and passed on bfe9ef6cc505. Pixel coverage in test/visual/preset-switch.spec.ts."
+        },
+        {
+          "status": "test-passing",
+          "at": "2026-12-26T17:00:03Z",
+          "by": "workflow:21448d58237be8281e24315c98a6a33c/agent",
+          "test": "test/regressions/preset-switch-room-outlines.test.ts — drops the old outline and colour hit test before loading the floor with swapped ids, and traces equal geometry afresh even when the new camera returns a blank image. Both failed on origin/master and passed on c7a5bf81."
         }
       ]
     }
@@ -144,6 +150,11 @@
       "at": "2026-12-26T16:59:32Z",
       "by": "workflow:21448d58237be8281e24315c98a6a33c",
       "action": "position"
+    },
+    {
+      "at": "2026-12-26T17:00:03Z",
+      "by": "workflow:21448d58237be8281e24315c98a6a33c/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
