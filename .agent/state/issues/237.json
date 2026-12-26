@@ -20,9 +20,9 @@
       "summary": "With an additional preset open, a change in another preset's `conditions` did not refresh the card, so the preset list stayed outdated.",
       "status": "test-passing",
       "evidence": {
-        "at": "2026-12-26T13:59:14Z",
-        "by": "workflow:f85328b949a7b4957eb9bad8f5b00f46/agent",
-        "test": "Temporary Vitest DOM probe237.test.ts, “B open with C initially off” and “B open with C initially on”, using the contributor’s fixture and switch. Both failed on bd81bf53 and passed on 721722f. Only appearance is committed in the PR."
+        "at": "2026-12-26T14:02:30Z",
+        "by": "Build #237",
+        "test": "test/regressions/preset-availability-refresh.test.ts — with B selected, showing and hiding C both failed on master 53338bd1 and passed on 721722f7 with the extended suite. All 5 passed, including selection stability, C falling back to A and no render for an unrelated update."
       },
       "log": [
         {
@@ -30,6 +30,12 @@
           "at": "2026-12-26T13:59:14Z",
           "by": "workflow:f85328b949a7b4957eb9bad8f5b00f46/agent",
           "test": "Temporary Vitest DOM probe237.test.ts, “B open with C initially off” and “B open with C initially on”, using the contributor’s fixture and switch. Both failed on bd81bf53 and passed on 721722f. Only appearance is committed in the PR."
+        },
+        {
+          "status": "test-passing",
+          "at": "2026-12-26T14:02:30Z",
+          "by": "Build #237",
+          "test": "test/regressions/preset-availability-refresh.test.ts — with B selected, showing and hiding C both failed on master 53338bd1 and passed on 721722f7 with the extended suite. All 5 passed, including selection stability, C falling back to A and no render for an unrelated update."
         }
       ]
     }
@@ -86,6 +92,11 @@
       "at": "2026-12-26T14:01:20Z",
       "by": "workflow:f85328b949a7b4957eb9bad8f5b00f46",
       "action": "post"
+    },
+    {
+      "at": "2026-12-26T14:02:30Z",
+      "by": "Build #237",
+      "action": "item set original"
     }
   ],
   "pending": {
