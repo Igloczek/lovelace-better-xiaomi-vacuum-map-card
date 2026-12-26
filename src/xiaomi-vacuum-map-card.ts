@@ -100,6 +100,7 @@ import {
     getPreviousPresetIndex,
     openNextPreset,
     openPreviousPreset,
+    presetConditionsChanged,
     refreshDefaultModes,
     setPresetIndex,
     updateCalibration,
@@ -639,6 +640,9 @@ export class XiaomiVacuumMapCard extends LitElement {
         // The discovered map refresh button is no configured entity: unavailable while the
         // extractor reloads, back afterwards.
         if (mapRefreshButtonChanged(this, oldHass)) {
+            return true;
+        }
+        if (presetConditionsChanged(this, oldHass)) {
             return true;
         }
         return hasConfigOrAnyEntityChanged(this.watchedEntities, changedProps, false, this.hass);
