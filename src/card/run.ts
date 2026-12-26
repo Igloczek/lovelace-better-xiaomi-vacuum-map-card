@@ -4,7 +4,7 @@ import type { HomeAssistantFixed } from "../types/fixes";
 import type { MapMode } from "../model/map_mode/map-mode";
 import { EVENT_SERVICE_CALL, EVENT_SERVICE_CALL_GET } from "../const";
 import { dispatchEditorEvent, isRequestFor, readEditorEvent } from "./editor-protocol";
-import { prepareActiveRoomRun, startActiveRoomRun } from "./active-run";
+import { getShownMap, prepareActiveRoomRun, startActiveRoomRun } from "./active-run";
 import type { ServiceCall } from "../model/map_mode/service-call";
 import { SelectionType } from "../model/map_mode/selection-type";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
@@ -132,6 +132,7 @@ export async function handleServiceCallGet(card: XiaomiVacuumMapCard, e?: Event)
 export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): Promise<void> {
     const currentPreset = card._getCurrentPreset();
     const currentMode = card._getCurrentMode();
+    const { presetIndex, selectedMode } = card;
     // One run at a time, from the first tap until Home Assistant answered: a templated mode
     // renders through the websocket first, so a guard placed after the render would let a quick
     // second tap render and send the same run again once the first call finished. The spinning
@@ -200,7 +201,9 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
             });
         }
     }
-    if (currentPreset?.clean_selection_on_start ?? true) {
+    // A mode or preset opened while the call was out has a selection of its own, which was not sent.
+    const sameMode = card.presetIndex === presetIndex && card.selectedMode === selectedMode;
+    if (sameMode && (currentPreset?.clean_selection_on_start ?? true)) {
         setCurrentMode(card, card.selectedMode);
     }
     selectionChanged(card);
@@ -235,6 +238,8 @@ async function sendSelection(
         currentMode.isManualRectangleSelection() && (preset.clean_selection_on_start ?? true)
             ? card.selectedManualRectangles.map(r => ({ zone: r.vacuumZone, angle: r.angle }))
             : [];
+    // Another preset can be opened during the template render; the run belongs to this map.
+    const shownMap = getShownMap(card);
     let serviceCalls: ServiceCall[];
     try {
         serviceCalls = await currentMode.getServiceCalls(hass, entity, selection, card.repeats, {
@@ -252,9 +257,9 @@ async function sendSelection(
     // The run's baseline is the state shown when the call goes out, not when it is answered.
     const run =
         runRoomIds.length > 0
-            ? prepareActiveRoomRun(card, entity, runRoomIds, currentMode)
+            ? prepareActiveRoomRun(card, entity, runRoomIds, currentMode, undefined, shownMap)
             : runZones.length > 0
-              ? prepareActiveRoomRun(card, entity, [], currentMode, runZones)
+              ? prepareActiveRoomRun(card, entity, [], currentMode, runZones, shownMap)
               : undefined;
     // A sequence goes out one call at a time, each after Home Assistant accepted the one before; a
     // failed step stops the rest, so a vacuum never gets a start without the zone it was given.
