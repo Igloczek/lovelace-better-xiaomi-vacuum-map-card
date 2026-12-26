@@ -6,7 +6,10 @@
   "kind": "pr",
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:68c862d15eb4c7720f1a1087407d0cc5",
+    "since": "2026-12-26T12:00:41Z"
+  },
   "resolution": "fix",
   "problem": "Pull request from an outside contributor (no linked issue or user report). In their terms: (1) one malformed item in an entity's list of zones or points broke the whole mode; (2) values containing `$` patterns (like `$&`) were changed when inserted into templates and messages. Explicit request: merge a change that fixes both.",
   "acceptance": "With a predefined zone or point mode whose list comes from an entity attribute, a malformed item in that list does not break the mode and the valid items stay selectable; and a value containing `$` patterns (like `$&`) appears unchanged in filled templates and in card messages.",
@@ -26,6 +29,11 @@
       "at": "2026-12-26T12:00:21Z",
       "by": "workflow:68c862d15eb4c7720f1a1087407d0cc5/agent",
       "action": "init"
+    },
+    {
+      "at": "2026-12-26T12:00:41Z",
+      "by": "workflow:68c862d15eb4c7720f1a1087407d0cc5",
+      "action": "claim"
     }
   ]
 }
