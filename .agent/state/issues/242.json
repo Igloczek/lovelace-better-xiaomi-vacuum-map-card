@@ -14,7 +14,20 @@
     {
       "id": "original",
       "summary": "Dollar sequences change when inserted into templates and messages",
-      "status": "open"
+      "status": "test-passing",
+      "evidence": {
+        "at": "2026-12-26T19:21:50Z",
+        "by": "build-236",
+        "test": "test/regressions/malformed-dynamic-values.test.ts"
+      },
+      "log": [
+        {
+          "status": "test-passing",
+          "at": "2026-12-26T19:21:50Z",
+          "by": "build-236",
+          "test": "test/regressions/malformed-dynamic-values.test.ts"
+        }
+      ]
     }
   ],
   "positions": [],
@@ -26,6 +39,11 @@
       "at": "2026-12-26T14:35:57Z",
       "by": "workflow:246eb3c3a1e41705c1d5ab9c412ca4b8",
       "action": "init"
+    },
+    {
+      "at": "2026-12-26T19:21:50Z",
+      "by": "build-236",
+      "action": "item set original"
     }
   ]
 }
