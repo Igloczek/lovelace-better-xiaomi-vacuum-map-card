@@ -226,7 +226,8 @@ export function setCurrentMode(
     if (card.selectedMode !== newModeIndex && manual) forwardHaptic("selection");
     card.selectedMode = newModeIndex;
     placeDefaultRectangle(card);
-    selectionChanged(card);
+    if (snapshot) notifySelection(card);
+    else selectionChanged(card);
     // The selected objects were replaced; without this the map keeps drawing the old ones until
     // an unrelated update arrives.
     card.requestUpdate();
@@ -450,6 +451,11 @@ function dropKeptUnavailableRooms(card: XiaomiVacuumMapCard): void {
 }
 
 export function selectionChanged(card: XiaomiVacuumMapCard): void {
+    card.selectionRevision++;
+    notifySelection(card);
+}
+
+function notifySelection(card: XiaomiVacuumMapCard): void {
     dropKeptUnavailableRooms(card);
     selectionChangedFeedback(card);
 

@@ -389,8 +389,6 @@ describe("the run on the map after Start", () => {
     });
 
     it("shows the rooms that were sent, even when the user taps a room while the call is in flight", async () => {
-        // A tap during the call changes the on-screen selection, which the accepted call then clears.
-        // The map must still show the run of the rooms actually sent, not an empty map.
         useHarnessClock();
         const hass = fixtureHass(loadSyntheticFixture());
         let resolveCall!: () => void;
@@ -403,6 +401,8 @@ describe("the run on the map after Start", () => {
 
         resolveCall();
         await settle(card.element);
+        expect(selectedRoomIds(card)).toEqual(["2", "0", "1"]);
+        expect(card.shadowRoot.querySelector(".room-1-wrapper .room-check")).not.toBeNull();
         expect(badges(card)).toEqual({ "2": "1", "0": "2" });
         expect(loadActiveRoomRun(VACUUM)?.roomIds).toEqual(["2", "0"]);
     });

@@ -132,7 +132,7 @@ export async function handleServiceCallGet(card: XiaomiVacuumMapCard, e?: Event)
 export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): Promise<void> {
     const currentPreset = card._getCurrentPreset();
     const currentMode = card._getCurrentMode();
-    const { presetIndex, selectedMode } = card;
+    const { presetIndex, selectedMode, selectionRevision } = card;
     // One run at a time, from the first tap until Home Assistant answered: a templated mode
     // renders through the websocket first, so a guard placed after the render would let a quick
     // second tap render and send the same run again once the first call finished. The spinning
@@ -201,9 +201,14 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
             });
         }
     }
-    // A mode or preset opened while the call was out has a selection of its own, which was not sent.
+    // A rebuild can replace the objects without a user edit, or drop a room that disappeared.
     const sameMode = card.presetIndex === presetIndex && card.selectedMode === selectedMode;
-    if (sameMode && (currentPreset?.clean_selection_on_start ?? true)) {
+    if (
+        sameMode &&
+        card.selectionRevision === selectionRevision &&
+        (currentPreset?.clean_selection_on_start ?? true) &&
+        (nothingSelected || JSON.stringify(selection) === JSON.stringify(card._getSelection(currentMode).selection))
+    ) {
         setCurrentMode(card, card.selectedMode);
     }
     selectionChanged(card);

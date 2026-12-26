@@ -1,9 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 
 import { setPresetIndex } from "../../src/card/presets";
-import { setCurrentMode } from "../../src/card/selection";
+import { rebuildSelection, setCurrentMode } from "../../src/card/selection";
 import { ACTIVE_ROOM_RUN_STORE_KEY } from "../../src/const";
-import { loadActiveRoomRun } from "../../src/model/active-room-run";
+import { loadActiveRoomRun, roomRunModeKey } from "../../src/model/active-room-run";
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import type { CardHandle } from "../harness";
 import {
@@ -15,6 +15,7 @@ import {
     settle,
     useHarnessClock,
     withSecondCamera,
+    withState,
 } from "../harness";
 
 /** A run can take seconds to answer; the user may switch mode or preset meanwhile. */
@@ -45,15 +46,20 @@ async function click(card: CardHandle, selector: string): Promise<void> {
 
 const selectedRooms = (card: CardHandle) => card.element.selectedRooms.map(room => String(room.toVacuum()));
 
+function delayService(hass: ReturnType<typeof fixtureHass>): () => void {
+    let answer!: () => void;
+    vi.mocked(hass.callService).mockImplementation(
+        () => new Promise<undefined>(resolve => (answer = () => resolve(undefined))),
+    );
+    return () => answer();
+}
+
 afterEach(() => window.localStorage.removeItem(ACTIVE_ROOM_RUN_STORE_KEY));
 
 it("keeps a selection made in another mode while the call is in flight", async () => {
     useHarnessClock();
     const hass = fixtureHass(loadSyntheticFixture());
-    let answer!: () => void;
-    vi.mocked(hass.callService).mockImplementation(
-        () => new Promise<undefined>(resolve => (answer = () => resolve(undefined))),
-    );
+    const answer = delayService(hass);
     const card = await mountCard(config({ map_modes: [roomMode("A"), roomMode("B")] }), hass);
     await card.fireMapLoad();
     await click(card, ".room-0-wrapper .room-outline");
@@ -67,45 +73,101 @@ it("keeps a selection made in another mode while the call is in flight", async (
     expect(selectedRooms(card)).toEqual(["1"]);
 });
 
-it("records the run on the map it was started from when the preset changes during the template render", async () => {
+async function switchFloor(card: CardHandle, index: number): Promise<void> {
+    setPresetIndex(card.element, index, true);
+    await settle(card.element);
+    await card.fireMapLoad();
+}
+
+function twoFloors(mode: ReturnType<typeof roomMode>) {
+    return config({
+        preset_name: "First",
+        map_modes: [mode],
+        additional_presets: [
+            { ...config(), preset_name: "Second", map_source: { camera: SECOND_CAMERA }, map_modes: [mode] },
+        ],
+    });
+}
+
+it.each([
+    { scenario: "same mode", taps: [0, 1], expected: ["1"] },
+    { scenario: "return to first preset", taps: [1], expected: ["1"] },
+    { scenario: "reselect identical rooms", taps: [0, 0], expected: ["0"] },
+    { scenario: "unchanged", taps: [], expected: [] },
+    { scenario: "unchanged after rebuild", taps: [], expected: [] },
+    { scenario: "opt out", taps: [], expected: ["0"] },
+])("clears only the unchanged submitted selection ($scenario)", async ({ scenario, taps, expected }) => {
     useHarnessClock();
-    const runMap = async (switchPreset: boolean): Promise<string | undefined> => {
-        const hass = withSecondCamera(fixtureHass(loadSyntheticFixture()));
-        let answer!: (message: unknown) => void;
-        hass.connection.subscribeMessage = vi.fn(async (callback: (message: unknown) => void) => {
-            answer = callback;
-            return () => undefined;
-        }) as never;
-        const mode = roomMode("Templated", {
+    const hass = withSecondCamera(fixtureHass(loadSyntheticFixture()));
+    const answer = delayService(hass);
+    const floors = twoFloors(roomMode("Rooms"));
+    const settings = scenario === "opt out" ? { ...floors, clean_selection_on_start: false } : floors;
+    const card = await mountCard(settings, hass);
+    await card.fireMapLoad();
+    await click(card, ".room-0-wrapper .room-outline");
+    await click(card, ".map-actions-item.main");
+    if (scenario === "return to first preset") {
+        await switchFloor(card, 1);
+        await switchFloor(card, 0);
+    }
+    if (scenario === "unchanged after rebuild") rebuildSelection(card.element);
+    for (const id of taps) await click(card, `.room-${id}-wrapper .room-outline`);
+    expect(selectedRooms(card)).toEqual(taps.length ? expected : ["0"]);
+    answer();
+    await settle(card.element);
+    expect(selectedRooms(card)).toEqual(expected);
+});
+
+it("shows a templated run only on its original floor and keeps the new floor's selection", async () => {
+    useHarnessClock();
+    const hass = withSecondCamera(fixtureHass(loadSyntheticFixture()));
+    const settings = twoFloors(
+        roomMode("Templated", {
+            cleaning_order: true,
             service_call_schema: {
                 service: "test.run",
                 service_data: { rooms: "[[selection]]" },
                 evaluate_data_as_template: true,
             },
-        });
-        const card = await mountCard(
-            config({
-                preset_name: "First",
-                map_modes: [mode],
-                additional_presets: [
-                    { ...config(), preset_name: "Second", map_source: { camera: SECOND_CAMERA }, map_modes: [mode] },
-                ],
-            }),
-            hass,
-        );
-        await card.fireMapLoad();
-        await click(card, ".room-0-wrapper .room-outline");
-        await click(card, ".map-actions-item.main");
-        if (switchPreset) setPresetIndex(card.element, 1, true);
-        await settle(card.element);
-        answer({ result: { rooms: ["0"] } });
-        await settle(card.element);
-        const run = loadActiveRoomRun(card.element.config!.entity);
-        window.localStorage.removeItem(ACTIVE_ROOM_RUN_STORE_KEY);
-        await card.cleanup();
-        return run?.map;
-    };
-    const expected = await runMap(false);
-    expect(expected).toBeDefined();
-    expect(await runMap(true)).toBe(expected);
+        }),
+    );
+    hass.states[SECOND_CAMERA].attributes.rooms = hass.states[settings.map_source.camera!].attributes.rooms;
+    let answer!: (message: unknown) => void;
+    hass.connection.subscribeMessage = vi.fn(async (callback: (message: unknown) => void) => {
+        answer = callback;
+        return () => undefined;
+    }) as never;
+    const accept = delayService(hass);
+    const card = await mountCard(settings, hass);
+    await card.fireMapLoad();
+    await click(card, ".room-0-wrapper .room-outline");
+    await click(card, ".room-2-wrapper .room-outline");
+    await click(card, ".map-actions-item.main");
+    expect(hass.callService).not.toHaveBeenCalled();
+    await switchFloor(card, 1);
+    await click(card, ".room-1-wrapper .room-outline");
+    expect(selectedRooms(card)).toEqual(["1"]);
+    const changedAt = "2026-11-01T10:00:10.000Z";
+    await card.updateHass(withState(hass, settings.entity, { state: "idle", last_changed: changedAt }).hass);
+    answer({ result: { rooms: ["0", "2"] } });
+    await settle(card.element);
+    expect(hass.callService).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(hass.callService).mock.calls[0][2]).toEqual({ rooms: ["0", "2"] });
+    await card.updateHass(
+        withState(card.hass, settings.entity, { state: "cleaning", last_changed: "2026-11-01T10:00:11.000Z" }).hass,
+    );
+    accept();
+    await settle(card.element);
+    expect(loadActiveRoomRun(settings.entity)).toMatchObject({
+        map: roomRunModeKey(["camera", settings.map_source.camera]),
+        roomIds: ["0", "2"],
+        reportedChangedAt: changedAt,
+        seenActive: true,
+    });
+    const badge = (room: number) =>
+        card.shadowRoot.querySelector(`.room-${room}-wrapper .room-order`)?.textContent?.trim();
+    expect.soft(selectedRooms(card)).toEqual(["1"]);
+    expect.soft([badge(0), badge(2)]).toEqual([undefined, undefined]);
+    await switchFloor(card, 0);
+    expect([badge(0), badge(2)]).toEqual(["1", "2"]);
 });
