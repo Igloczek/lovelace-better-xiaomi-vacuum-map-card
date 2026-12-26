@@ -46,6 +46,12 @@
       "by": "workflow:246eb3c3a1e41705c1d5ab9c412ca4b8",
       "text": "Keep both changes in PR #236. Skip malformed entries individually so valid zones and points remain selectable, and insert dollar sequences literally in templates and messages. Include selection and service payload regression coverage for entity attributes and JSON states. Correct numeric-string zone midpoint arithmetic for display while preserving the original coordinates and repeats sent to services. No changes are needed from the contributor.",
       "evidence": "Focused checks reproduced both failures on master. On the PR, valid entries remained selectable from both sources, service data retained numeric strings and trailing repeats, and dollar patterns stayed literal. Both revisions calculated a zone icon’s x coordinate as 55130 instead of 185 for endpoints \"110\" and 260."
+    },
+    {
+      "at": "2026-12-26T15:29:34Z",
+      "by": "workflow:160185e40a9238a810661e25a20472bf",
+      "text": "Keep both changes in PR #236. Skip malformed entries individually so valid zones and points remain selectable, and insert dollar sequences literally in templates and messages. Include selection and service payload regression coverage for entity attributes and JSON states. Correct numeric-string zone midpoint arithmetic for display while preserving the original coordinates and repeats sent to services. No changes are needed from the contributor.",
+      "evidence": "All seven regression cases failed on master. Only the two zone midpoint checks failed on the PR head. All seven passed locally after the display correction, covering selection from both sources, unchanged service payloads and literal dollar sequences."
     }
   ],
   "flags": [],
@@ -101,6 +107,11 @@
       "at": "2026-12-26T15:26:23Z",
       "by": "workflow:160185e40a9238a810661e25a20472bf",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T15:29:34Z",
+      "by": "workflow:160185e40a9238a810661e25a20472bf",
+      "action": "position"
     }
   ],
   "pending": {
