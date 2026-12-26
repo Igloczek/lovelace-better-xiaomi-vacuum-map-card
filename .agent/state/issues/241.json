@@ -6,7 +6,10 @@
   "kind": "pr",
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:a71e1015e281c034a69515c811713337",
+    "since": "2026-12-26T14:52:36Z"
+  },
   "resolution": "fix",
   "problem": "The release upload action uses a movable tag. The contributor requests pinning it to the commit for the same version, 2.11.5.",
   "acceptance": "Release uploads use the same upstream 2.11.5 code even if the tag moves, with the existing upload settings unchanged.",
@@ -26,6 +29,11 @@
       "at": "2026-12-26T14:52:18Z",
       "by": "workflow:a71e1015e281c034a69515c811713337/agent",
       "action": "init"
+    },
+    {
+      "at": "2026-12-26T14:52:36Z",
+      "by": "workflow:a71e1015e281c034a69515c811713337",
+      "action": "claim"
     }
   ]
 }
