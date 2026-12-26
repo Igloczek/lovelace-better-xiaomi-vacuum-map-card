@@ -21,7 +21,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-26T13:35:25Z",
+      "by": "workflow:cfccb91f793461ba4dbb88ed9ce7323d",
+      "text": "Accept the contributor’s approach. When the editor selects a camera, keep compatible map_source options and remove image because the two sources are mutually exclusive. Include regression coverage for clearing and reselecting a camera and validating the resulting configuration. No action is needed from the contributor.",
+      "evidence": "The editor replaces map_source with the camera alone. In focused picker tests, the patch preserved crop, room_outlines and room_labels after selection, and the emitted configuration passed validation."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -40,6 +47,11 @@
       "at": "2026-12-26T13:32:16Z",
       "by": "workflow:cfccb91f793461ba4dbb88ed9ce7323d",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T13:35:25Z",
+      "by": "workflow:cfccb91f793461ba4dbb88ed9ce7323d",
+      "action": "position"
     }
   ]
 }
