@@ -360,7 +360,6 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
     });
     activations.set(card, activity);
     const failed = (reason: string): void => {
-        if (activations.get(card) !== activity) return;
         activity.failed();
         reportFailure(
             card,
@@ -375,12 +374,13 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
         if (activations.get(card) !== activity) return;
         const unchanged = unchangedTitle(card, domain, serviceData, target);
         const failure = await callServiceForReason(card, domain, service, serviceData, target);
-        if (activations.get(card) !== activity) return;
-        if (failure === undefined) activity.accepted(unchanged);
-        else failed(failure);
+        if (failure !== undefined) failed(failure);
+        else if (activations.get(card) === activity) activity.accepted(unchanged);
     };
     if (schema.evaluateDataAsTemplate && serviceCall.serviceData && card.hass) {
-        renderServiceCall(card.hass, serviceCall).then(send, (e: unknown) => failed(errorMessage(e)));
+        renderServiceCall(card.hass, serviceCall).then(send, (e: unknown) => {
+            if (activations.get(card) === activity) failed(errorMessage(e));
+        });
     } else {
         void send(serviceCall);
     }

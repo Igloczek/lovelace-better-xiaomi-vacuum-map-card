@@ -129,3 +129,54 @@ it("discards the first render even when switching back without another activatio
     await settle(card.element);
     expect(hass.callService).not.toHaveBeenCalled();
 });
+
+it.each([false, true])(
+    "reports a dispatched call's failure after switching presets (templated: %s)",
+    async templated => {
+        useHarnessClock();
+        const hass = fixtureHass(loadSyntheticFixture());
+        hass.connection.subscribeMessage = vi.fn(async callback => {
+            callback({ result: { floor: 1 } });
+            return () => undefined;
+        }) as never;
+        let rejectFirst!: (error: Error) => void;
+        vi.mocked(hass.callService).mockImplementationOnce(
+            () =>
+                new Promise<never>((_, reject) => {
+                    rejectFirst = reject;
+                }),
+        );
+        const card = await mountCard(
+            config({
+                preset_name: "First",
+                activate: {
+                    service: "test.first",
+                    evaluate_data_as_template: templated,
+                    service_data: { floor: templated ? "{{ 1 }}" : 1 },
+                },
+                additional_presets: [
+                    config({
+                        preset_name: "Second",
+                        activate_on_switch: true,
+                        activate: { service: "test.second" },
+                    }),
+                ],
+            }),
+            hass,
+        );
+        executePresetsActivation(card.element);
+        await settle(card.element);
+        const calls = vi.mocked(hass.callService).mock.calls;
+        expect(calls[0].slice(0, 3)).toEqual(["test", "first", { floor: 1 }]);
+        openNextPreset(card.element);
+        await settle(card.element);
+        expect(calls.map(call => call[1])).toEqual(["first", "second"]);
+        rejectFirst(new Error("Floor unavailable"));
+        await settle(card.element);
+        expect(card.element.actionFeedback.message).toMatchObject({
+            tone: "failure",
+            title: "Couldn't activate First",
+            reason: "Floor unavailable",
+        });
+    },
+);
