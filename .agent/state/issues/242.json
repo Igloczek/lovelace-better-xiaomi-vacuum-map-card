@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+  "issue": 242,
+  "title": "Dollar sequences change when inserted into templates and messages",
+  "kind": "issue",
+  "reporter": "IoannisArmamentos",
+  "affectedUsers": [],
+  "owner": null,
+  "resolution": "fix",
+  "problem": "Dollar sequences change when inserted into templates and messages",
+  "acceptance": "Dollar sequences including $& stay literal in filled templates, embedded service data and localized messages.",
+  "items": [
+    {
+      "id": "original",
+      "summary": "Dollar sequences change when inserted into templates and messages",
+      "status": "open"
+    }
+  ],
+  "positions": [],
+  "flags": [],
+  "comments": [],
+  "closed": null,
+  "history": [
+    {
+      "at": "2026-12-26T14:35:57Z",
+      "by": "workflow:246eb3c3a1e41705c1d5ab9c412ca4b8",
+      "action": "init"
+    }
+  ]
+}
