@@ -64,6 +64,12 @@
       "by": "workflow:35a8550c8acd584dad62546187d816ba",
       "text": "Accept #237’s approach of checking condition entities across all presets. Keep the appearance test and extend coverage to disappearance, selection fallback and unrelated state updates. No changes are needed from the contributor now.",
       "evidence": "With B selected, changing only C’s switch left the list stale in both directions on master. With the fix, C appeared and disappeared immediately while B stayed selected. All five focused DOM tests passed, including fallback and unrelated updates."
+    },
+    {
+      "at": "2026-12-26T20:06:39Z",
+      "by": "workflow:dbbb0aa41238a4667a93d3131d6f9ee2",
+      "text": "Accept #237’s approach of checking condition entities across all presets. Keep the appearance test and extend coverage to disappearance, selection fallback and unrelated state updates. No changes are needed from the contributor now.",
+      "evidence": "With B selected, both visibility checks failed on master. All nine focused tests passed on the alpha commit, including C appearing and disappearing immediately while B stayed selected."
     }
   ],
   "flags": [],
@@ -140,6 +146,11 @@
       "at": "2026-12-26T20:03:56Z",
       "by": "workflow:dbbb0aa41238a4667a93d3131d6f9ee2",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T20:06:39Z",
+      "by": "workflow:dbbb0aa41238a4667a93d3131d6f9ee2",
+      "action": "position"
     }
   ],
   "pending": {
