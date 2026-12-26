@@ -27,6 +27,14 @@
       "by": "workflow:bcc5292ec48d2b1a915fd1a906df33d7",
       "text": "Keep the proposed reset when the camera changes. Preserve detection when presets share a camera because the image may not reload. Strengthen coverage with two cameras that actually share room IDs, checking outlines and taps before and after the new image loads, including identical room geometry. No action is needed from the contributor now.",
       "evidence": "In the apartment probe, the previous outline remained and a tap selected room 10 before the second image loaded. With the reset, the stale tap selected nothing and the same point selected room 11 after loading. With identical geometry, the old detection survived even a blank second image on master. The proposed test injects room 7 although the first camera lists only 0–2."
+    },
+    {
+      "at": "2026-12-26T14:25:34Z",
+      "by": "Build #238",
+      "text": "Keep the camera identity reset and retain the canvas scale across camera presets until an image load or resize recalculates it. Local batch work only, awaiting review and the usual alpha confirmation.",
+      "evidence": "Local bfe9ef6cc505, preset-switch-room-outlines.test.ts and preset-switch.spec.ts. Master bd81bf53 retained A on a delayed switch and a blank equal-geometry image. On the local change, both Chromium and WebKit painted the new floor during the delay and after loading. Real kitchen taps selected 11 both times. Same-camera paint stayed identical. Seven targeted Vitest tests and four browser cases passed.",
+      "newEvidence": "In Chromium and WebKit the reset alone shrank the same-camera overlay because realScale returned to 1 without a new load. Retaining canvas scale removed the drift.",
+      "replaces": "Keep the proposed reset when the camera changes. Preserve detection when presets share a camera because the image may not reload. Strengthen coverage with two cameras that actually share room IDs, checking outlines and taps before and after the new image loads, including identical room geometry. No action is needed from the contributor now."
     }
   ],
   "flags": [],
@@ -68,6 +76,11 @@
       "at": "2026-12-26T13:50:43Z",
       "by": "workflow:bcc5292ec48d2b1a915fd1a906df33d7",
       "action": "post"
+    },
+    {
+      "at": "2026-12-26T14:25:34Z",
+      "by": "Build #238",
+      "action": "position"
     }
   ],
   "pending": {
