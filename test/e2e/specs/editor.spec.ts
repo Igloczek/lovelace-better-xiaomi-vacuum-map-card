@@ -148,19 +148,35 @@ test("card editor renders, edits the title and generates rooms", async ({ logged
     // so the entity the room generation was scoped to stays the one the mounted card answers for.
     const newEntity = initialPickers.entity?.values.find(value => value !== initialPickers.entity?.value);
     expect(newEntity, "the entity picker lists another vacuum").toBeTruthy();
-    await editor.evaluate((element: any, value: string) => {
-        const picker = [...element.shadowRoot.querySelectorAll("ha-select, select")].find(
-            (candidate: any) => candidate.configValue === "entity",
-        ) as any;
-        if (picker.tagName.toLowerCase() === "ha-select") {
-            picker.dispatchEvent(new CustomEvent("selected", { detail: { value } }));
-        } else {
-            picker.value = value;
-            picker.dispatchEvent(new Event("change"));
-        }
-    }, newEntity);
+    const choose = (key: string, value: string) =>
+        editor.evaluate(
+            (element: any, { key, value }) => {
+                const picker = [...element.shadowRoot.querySelectorAll("ha-select, select")].find(
+                    (candidate: any) => candidate.configValue === key,
+                ) as any;
+                if (picker.tagName.toLowerCase() === "ha-select") {
+                    picker.dispatchEvent(new CustomEvent("selected", { detail: { value } }));
+                } else {
+                    picker.value = value;
+                    picker.dispatchEvent(new Event("change"));
+                }
+            },
+            { key, value },
+        );
+    await choose("entity", newEntity);
     await expect.poll(async () => (await dialogConfig())?.entity).toBe(newEntity);
     await shot(page, "15-editor-picker-change");
+    const camera = "camera.apartment_map";
+    expect(initialPickers.camera?.values).toContain(camera);
+    await choose("camera", camera);
+    await expect
+        .poll(async () => (await dialogConfig())?.map_source)
+        .toEqual({
+            camera,
+            crop: { top: 10 },
+            room_outlines: "selected",
+            room_labels: false,
+        });
 
     // The frozen-config regression from #956 threw from the editor's event handler.
     expect(pageErrors).toEqual([]);
