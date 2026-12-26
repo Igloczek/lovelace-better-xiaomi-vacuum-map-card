@@ -22,7 +22,23 @@ export interface LivePathTrack {
     readonly points: [number, number][];
     /** The vacuum state when the track last advanced; a change into a run starts a new track. */
     readonly vacuumState?: string;
+    /** When the track last advanced (ms, Home Assistant's clock); missing on tracks stored before it was kept. */
+    readonly seenAt?: number;
 }
+
+/** Home Assistant's timestamps for an update, so the browser's clock does not matter. */
+export interface LivePathTimes {
+    /** When the vacuum or its position last updated, in ms. */
+    readonly seenAt?: number;
+    /** When the vacuum entered its current state, in ms. */
+    readonly changedAt?: number;
+}
+
+/**
+ * A vacuum that entered `cleaning` this long after the track last advanced is on another run. Shorter
+ * gaps are an integration's dropout, or a trip to the dock to wash the mop.
+ */
+export const LIVE_PATH_NEW_RUN_GAP_MS = 15 * 60 * 1000;
 
 /** Vacuum states in which the robot is on a run: the track grows. */
 const RUN_STATES = new Set(["cleaning", "returning", "paused"]);
@@ -73,6 +89,8 @@ function thin(points: [number, number][]): [number, number][] {
  * - A change of the vacuum state into a run (`cleaning`, or `returning`/`paused` seen without the
  *   cleaning before it) from any other state starts a new track at the current position; so does
  *   the first look at a vacuum that is already on a run and has no track.
+ * - So does `cleaning` entered long after the track last advanced: the card was closed when the run
+ *   before it ended. A paused track continues, however long the pause was.
  * - While the vacuum is on a run, every new position is appended; a repeat of the last position is
  *   not.
  * - Outside a run the track is kept unchanged, so the last run's path stays on the map until the
@@ -84,14 +102,22 @@ export function advanceLivePath(
     track: LivePathTrack | undefined,
     position: VacuumPosition | undefined,
     vacuumState: string | undefined,
+    { seenAt, changedAt }: LivePathTimes = {},
 ): LivePathTrack | undefined {
     const onRun = isRunState(vacuumState);
     const wasOnRun = isRunState(track?.vacuumState);
     // `unavailable`/`unknown` say nothing about the run: a polling integration drops out mid-clean.
     const stateKnown = vacuumState !== undefined && vacuumState !== "unavailable" && vacuumState !== "unknown";
     if (!stateKnown) return track;
-    if (onRun && (!track || !wasOnRun)) {
-        return { points: position ? [[position.x, position.y]] : [], vacuumState };
+    const time = seenAt !== undefined ? { seenAt } : {};
+    const missedNewRun =
+        vacuumState === "cleaning" &&
+        track?.vacuumState !== "paused" &&
+        track?.seenAt !== undefined &&
+        changedAt !== undefined &&
+        changedAt - track.seenAt > LIVE_PATH_NEW_RUN_GAP_MS;
+    if (onRun && (!track || !wasOnRun || missedNewRun)) {
+        return { points: position ? [[position.x, position.y]] : [], vacuumState, ...time };
     }
     if (!track) return undefined;
     let points = track.points;
@@ -102,7 +128,7 @@ export function advanceLivePath(
         }
     }
     if (points === track.points && track.vacuumState === vacuumState) return track;
-    return { points, vacuumState };
+    return { points, vacuumState, ...time };
 }
 
 export const LIVE_PATH_STORE_KEY = "better-xiaomi-vacuum-map-card-live-path";
@@ -131,7 +157,8 @@ function isTrack(value: unknown): value is LivePathTrack {
         !!track &&
         Array.isArray(track.points) &&
         track.points.every(p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1])) &&
-        (track.vacuumState === undefined || typeof track.vacuumState === "string")
+        (track.vacuumState === undefined || typeof track.vacuumState === "string") &&
+        (track.seenAt === undefined || Number.isFinite(track.seenAt))
     );
 }
 
