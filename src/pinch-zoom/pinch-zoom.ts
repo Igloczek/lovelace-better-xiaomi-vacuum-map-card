@@ -20,6 +20,7 @@ interface ApplyChangeOpts extends ChangeOptions {
     panX?: number;
     panY?: number;
     scaleDiff?: number;
+    targetScale?: number;
     originX?: number;
     originY?: number;
 }
@@ -461,10 +462,13 @@ export default class PinchZoom extends HTMLElement {
 
         // ctrlKey is true when pinch-zooming on a trackpad.
         const divisor = ctrlKey ? 100 : 300;
-        const scaleDiff = 1 - deltaY / divisor;
+        // Zooming out divides by the factor zooming in multiplies by: `1 - deltaY / divisor` reached
+        // zero or less for a large step, which was then ignored.
+        const step = 1 + Math.abs(deltaY) / divisor;
+        const scale = deltaY > 0 ? this.scale / step : this.scale * step;
 
         this._applyChange({
-            scaleDiff,
+            targetScale: Math.min(Math.max(scale, this.minScale), this.maxScale),
             originX: event.clientX - contentOrigin.x,
             originY: event.clientY - contentOrigin.y,
             allowChangeEvent: true,
@@ -552,7 +556,8 @@ export default class PinchZoom extends HTMLElement {
 
     /** Transform the view & fire a change event */
     private _applyChange(opts: ApplyChangeOpts = {}) {
-        const { panX = 0, panY = 0, originX = 0, originY = 0, scaleDiff = 1, allowChangeEvent = false } = opts;
+        const { panX = 0, panY = 0, originX = 0, originY = 0, targetScale, allowChangeEvent = false } = opts;
+        const scaleDiff = targetScale === undefined ? (opts.scaleDiff ?? 1) : targetScale / this.scale;
 
         const matrix = createMatrix()
             // Translate according to panning.
@@ -566,10 +571,10 @@ export default class PinchZoom extends HTMLElement {
             // Apply current scale.
             .scale(this.scale);
 
-        // Convert the transform into basic translate & scale.
+        // SVGMatrix rounds the ratio, so its scale can fall outside an exact wheel limit.
         this.setTransform({
             allowChangeEvent,
-            scale: matrix.a,
+            scale: targetScale ?? matrix.a,
             x: matrix.e,
             y: matrix.f,
         });
