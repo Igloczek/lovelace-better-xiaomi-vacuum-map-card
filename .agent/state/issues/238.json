@@ -35,6 +35,12 @@
       "evidence": "Local bfe9ef6cc505, preset-switch-room-outlines.test.ts and preset-switch.spec.ts. Master bd81bf53 retained A on a delayed switch and a blank equal-geometry image. On the local change, both Chromium and WebKit painted the new floor during the delay and after loading. Real kitchen taps selected 11 both times. Same-camera paint stayed identical. Seven targeted Vitest tests and four browser cases passed.",
       "newEvidence": "In Chromium and WebKit the reset alone shrank the same-camera overlay because realScale returned to 1 without a new load. Retaining canvas scale removed the drift.",
       "replaces": "Keep the proposed reset when the camera changes. Preserve detection when presets share a camera because the image may not reload. Strengthen coverage with two cameras that actually share room IDs, checking outlines and taps before and after the new image loads, including identical room geometry. No action is needed from the contributor now."
+    },
+    {
+      "at": "2026-12-26T15:17:09Z",
+      "by": "workflow:6ccb3a8f4b21c0d1b1bbdb46242e9dac",
+      "text": "Keep the camera identity reset and retain the canvas scale across camera presets until an image load or resize recalculates it. Local batch work only, awaiting review and the usual alpha confirmation.",
+      "evidence": "The delayed and blank-image camera switches failed on master and passed locally on bfe9ef6cc505. Chromium and WebKit showed the correct outlines before and after loading, with unchanged paint when reusing the same camera."
     }
   ],
   "flags": [],
@@ -86,6 +92,11 @@
       "at": "2026-12-26T15:14:04Z",
       "by": "workflow:6ccb3a8f4b21c0d1b1bbdb46242e9dac",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T15:17:09Z",
+      "by": "workflow:6ccb3a8f4b21c0d1b1bbdb46242e9dac",
+      "action": "position"
     }
   ],
   "pending": {
