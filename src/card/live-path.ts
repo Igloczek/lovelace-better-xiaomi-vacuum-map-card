@@ -5,6 +5,7 @@ import {
     isRunState,
     LIVE_PATH_STORE_KEY,
     loadLivePath,
+    recordedRunEnd,
     LivePathTrack,
     readVacuumPosition,
     saveLivePath,
@@ -43,6 +44,64 @@ function currentPosition(card: XiaomiVacuumMapCard, preset: CardPresetConfig): V
     return readVacuumPosition(card._hass?.states[entity]?.attributes?.[attribute]);
 }
 
+/** A Home Assistant timestamp in ms, or undefined when there is none. */
+function timestamp(value: string | undefined): number | undefined {
+    const time = Date.parse(value ?? "");
+    return Number.isNaN(time) ? undefined : time;
+}
+
+// A write for any vacuum reparses every track in the shared storage entry.
+function sameTrack(a: LivePathTrack | undefined, b: LivePathTrack | undefined): boolean {
+    if (a === b) return true;
+    if (!a || !b || a.vacuumState !== b.vacuumState || a.seenAt !== b.seenAt) return false;
+    return (
+        a.points.length === b.points.length &&
+        a.points.every(([x, y], i) => x === b.points[i][0] && y === b.points[i][1])
+    );
+}
+
+interface PendingHistory {
+    key: string;
+    stored: LivePathTrack;
+    continued?: LivePathTrack;
+    fresh?: LivePathTrack;
+}
+
+const pendingHistory = new WeakMap<XiaomiVacuumMapCard, PendingHistory>();
+
+async function vacuumHistory(card: XiaomiVacuumMapCard, entity: string, start: number, end: number): Promise<unknown> {
+    const query = new URLSearchParams({ filter_entity_id: entity, end_time: new Date(end).toISOString() });
+    const path = `history/period/${new Date(start).toISOString()}?${query}&no_attributes&skip_initial_state`;
+    try {
+        return await card._hass?.callApi("GET", path);
+    } catch {
+        // Recorder can be disabled or inaccessible. A gap alone cannot distinguish a pause from a new run.
+        return undefined;
+    }
+}
+
+async function resolveHistory(
+    card: XiaomiVacuumMapCard,
+    pending: PendingHistory,
+    entity: string,
+    start: number,
+    end: number,
+): Promise<void> {
+    const history = await vacuumHistory(card, entity, start, end);
+    if (pendingHistory.get(card) !== pending) return;
+    pendingHistory.delete(card);
+    const current = loadLivePath(pending.key);
+    if (!sameTrack(current, pending.stored)) {
+        card.livePath = current;
+        card.requestUpdate();
+        return;
+    }
+    const track = recordedRunEnd(history, entity, start, end) ? pending.fresh : pending.continued;
+    saveLivePath(pending.key, track);
+    card.livePath = track;
+    card.requestUpdate();
+}
+
 /**
  * Records the current position into the preset's track. Called on Home Assistant updates that
  * change the vacuum or the position entity (see `advanceCardLivePathOnUpdate`); stores the track
@@ -52,6 +111,7 @@ export function advanceCardLivePath(card: XiaomiVacuumMapCard): void {
     const preset = card._getCurrentPreset?.();
     const entity = getLivePathEntity(preset);
     if (!preset || !entity) {
+        pendingHistory.delete(card);
         card.livePathReadFor = undefined;
         if (card.livePath || card.livePosition) {
             card.livePath = undefined;
@@ -62,14 +122,43 @@ export function advanceCardLivePath(card: XiaomiVacuumMapCard): void {
     }
     const key = storeKey(preset, entity);
     const stored = loadLivePath(key);
-    card.livePathReadFor = {
-        key,
-        vacuum: card._hass?.states[preset.entity],
-        position: card._hass?.states[entity],
-    };
+    const vacuum = card._hass?.states[preset.entity];
+    const source = card._hass?.states[entity];
+    const previous = card.livePathReadFor;
+    card.livePathReadFor = { key, vacuum, position: source };
     const position = currentPosition(card, preset);
-    const next = advanceLivePath(stored, position, card._hass?.states[preset.entity]?.state);
-    if (next !== stored) saveLivePath(key, next);
+    const seenAt = timestamp(vacuum?.last_updated);
+    const changedAt = timestamp(vacuum?.last_changed);
+    let pending = pendingHistory.get(card);
+    if (pending && (pending.key !== key || !sameTrack(pending.stored, stored))) {
+        pendingHistory.delete(card);
+        pending = undefined;
+    }
+    const reopened = previous?.key !== key || !isRunState(previous.vacuum?.state);
+    if (
+        !pending &&
+        reopened &&
+        card._hass?.callApi &&
+        isRunState(vacuum?.state) &&
+        isRunState(stored?.vacuumState) &&
+        stored?.seenAt !== undefined &&
+        changedAt !== undefined &&
+        changedAt > stored.seenAt
+    ) {
+        pending = { key, stored };
+        pendingHistory.set(card, pending);
+        void resolveHistory(card, pending, preset.entity, stored.seenAt, changedAt);
+    }
+    // Keep both possibilities current while history loads. Never draw a speculative connecting line.
+    const next = advanceLivePath(pending ? pending.fresh : stored, position, vacuum?.state, seenAt);
+    if (pending?.fresh && !isRunState(pending.fresh.vacuumState) && isRunState(vacuum?.state)) {
+        pendingHistory.delete(card);
+        pending = undefined;
+    }
+    if (pending) {
+        pending.fresh = next;
+        pending.continued = advanceLivePath(pending.continued ?? stored, position, vacuum?.state, seenAt);
+    } else if (next !== stored) saveLivePath(key, next);
     const changed =
         next !== card.livePath ||
         position?.x !== card.livePosition?.x ||
@@ -113,7 +202,8 @@ export function handleLivePathStorage(card: XiaomiVacuumMapCard, event: StorageE
     const key = card.livePathReadFor?.key;
     if (key === undefined) return;
     const stored = loadLivePath(key);
-    if (stored === card.livePath) return;
+    if (sameTrack(stored, pendingHistory.get(card)?.stored ?? card.livePath)) return;
+    pendingHistory.delete(card);
     card.livePath = stored;
     card.requestUpdate();
 }
@@ -123,6 +213,7 @@ export function connectLivePath(card: XiaomiVacuumMapCard): void {
 }
 
 export function disconnectLivePath(card: XiaomiVacuumMapCard): void {
+    pendingHistory.delete(card);
     window.removeEventListener("storage", card._handleLivePathStorage);
     // A track stored while detached raises no event here, so the next update reads the store again.
     card.livePathReadFor = undefined;

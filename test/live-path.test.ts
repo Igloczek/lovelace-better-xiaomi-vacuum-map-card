@@ -8,6 +8,7 @@ import {
     LivePathTrack,
     loadLivePath,
     readVacuumPosition,
+    recordedRunEnd,
     saveLivePath,
 } from "../src/model/live-path";
 import { CoordinatesConverter } from "../src/model/map_objects/coordinates-converter";
@@ -137,5 +138,33 @@ describe("storing the track", () => {
         expect(loadLivePath("vacuum.a|camera.a")).toBeUndefined();
         saveLivePath("vacuum.a|camera.a", undefined);
         expect(window.localStorage.getItem("better-xiaomi-vacuum-map-card-live-path")).toBeNull();
+    });
+});
+
+describe("a run that started while the card was closed", () => {
+    const START = Date.parse("2026-11-01T10:00:00Z");
+    const end = START + 300 * 60_000;
+    const entity = "vacuum.robot";
+    const row = { entity_id: entity, state: "idle", last_changed: new Date(START + 1000).toISOString() };
+    it("requires a recorded end in the gap for this vacuum", () => {
+        expect(recordedRunEnd([[row]], entity, START, end)).toBe(true);
+        for (const history of [
+            null,
+            [],
+            [[null]],
+            [[{ ...row, entity_id: "vacuum.other" }]],
+            [[{ ...row, state: "unknown" }]],
+            [[{ ...row, last_changed: "invalid" }]],
+            [[{ ...row, last_changed: new Date(START).toISOString() }]],
+            [[{ ...row, last_changed: new Date(end).toISOString() }]],
+        ]) {
+            expect(recordedRunEnd(history, entity, START, end)).toBe(false);
+        }
+    });
+    it("continues a legacy track and records a time even at the same position", () => {
+        const old = { points: [[1, 1] as [number, number]], vacuumState: "cleaning" };
+        const next = advanceLivePath(old, { x: 1, y: 1 }, "cleaning", START);
+        expect(next).toEqual({ ...old, seenAt: START });
+        expect(advanceLivePath(next, { x: 2, y: 2 }, "cleaning", end)?.points).toHaveLength(2);
     });
 });

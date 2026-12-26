@@ -22,6 +22,24 @@ export interface LivePathTrack {
     readonly points: [number, number][];
     /** The vacuum state when the track last advanced; a change into a run starts a new track. */
     readonly vacuumState?: string;
+    /** When the track last advanced (ms, Home Assistant's clock); missing on tracks stored before it was kept. */
+    readonly seenAt?: number;
+}
+
+/** Only a recorded end between the saved observation and the current state separates two runs. */
+export function recordedRunEnd(history: unknown, entity: string, start: number, end: number): boolean {
+    return (
+        Array.isArray(history) &&
+        history.some(
+            group =>
+                Array.isArray(group) &&
+                group.some(row => {
+                    if (row?.entity_id !== entity || (row.state !== "docked" && row.state !== "idle")) return false;
+                    const time = Date.parse(row.last_changed);
+                    return time > start && time < end;
+                }),
+        )
+    );
 }
 
 /** Vacuum states in which the robot is on a run: the track grows. */
@@ -84,14 +102,16 @@ export function advanceLivePath(
     track: LivePathTrack | undefined,
     position: VacuumPosition | undefined,
     vacuumState: string | undefined,
+    seenAt?: number,
 ): LivePathTrack | undefined {
     const onRun = isRunState(vacuumState);
     const wasOnRun = isRunState(track?.vacuumState);
     // `unavailable`/`unknown` say nothing about the run: a polling integration drops out mid-clean.
     const stateKnown = vacuumState !== undefined && vacuumState !== "unavailable" && vacuumState !== "unknown";
     if (!stateKnown) return track;
+    const time = seenAt !== undefined ? { seenAt } : {};
     if (onRun && (!track || !wasOnRun)) {
-        return { points: position ? [[position.x, position.y]] : [], vacuumState };
+        return { points: position ? [[position.x, position.y]] : [], vacuumState, ...time };
     }
     if (!track) return undefined;
     let points = track.points;
@@ -101,8 +121,13 @@ export function advanceLivePath(
             points = thin([...points, [position.x, position.y]]);
         }
     }
-    if (points === track.points && track.vacuumState === vacuumState) return track;
-    return { points, vacuumState };
+    if (
+        points === track.points &&
+        track.vacuumState === vacuumState &&
+        (track.seenAt !== undefined || seenAt === undefined)
+    )
+        return track;
+    return { points, vacuumState, ...time };
 }
 
 export const LIVE_PATH_STORE_KEY = "better-xiaomi-vacuum-map-card-live-path";
@@ -131,7 +156,8 @@ function isTrack(value: unknown): value is LivePathTrack {
         !!track &&
         Array.isArray(track.points) &&
         track.points.every(p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1])) &&
-        (track.vacuumState === undefined || typeof track.vacuumState === "string")
+        (track.vacuumState === undefined || typeof track.vacuumState === "string") &&
+        (track.seenAt === undefined || (Number.isFinite(track.seenAt) && track.seenAt >= 0))
     );
 }
 
