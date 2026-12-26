@@ -40,6 +40,12 @@
       "by": "workflow:8184a05435994115574f36c891d9d4cf",
       "text": "Keep the contributor’s repeat cap and extend it to apply as soon as a preset or configuration reload selects a mode, before icons and tiles finish loading. Preserve valid counts and leave explicit limits for NONE unchanged. No changes are needed from the author.",
       "evidence": "With 3 repeats selected and a new limit of 2, the PR sent 2 after loading but still sent 3 when Run was pressed while preset icons and tiles were loading. The same gap appeared on configuration reload."
+    },
+    {
+      "at": "2026-12-26T15:11:07Z",
+      "by": "workflow:92dbe33961c77c80ca42fb7ce6405461",
+      "text": "Keep the contributor’s repeat cap and extend it to apply as soon as a preset or configuration reload selects a mode, before icons and tiles finish loading. Preserve valid counts and leave explicit limits for NONE unchanged. No changes are needed from the author.",
+      "evidence": "With 3 repeats selected and a new limit of 2, the PR sent 2 after loading but still sent 3 when Run was pressed while preset icons and tiles were loading. The same gap appeared on configuration reload."
     }
   ],
   "flags": [],
@@ -75,6 +81,11 @@
       "at": "2026-12-26T15:08:25Z",
       "by": "workflow:92dbe33961c77c80ca42fb7ce6405461",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T15:11:07Z",
+      "by": "workflow:92dbe33961c77c80ca42fb7ce6405461",
+      "action": "position"
     }
   ]
 }
