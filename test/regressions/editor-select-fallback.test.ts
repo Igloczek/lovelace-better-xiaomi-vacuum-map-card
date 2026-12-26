@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { validateConfig } from "../../src/config-validators";
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import {
     fixtureConfig,
@@ -87,6 +88,31 @@ async function expectEveryPickerWritesConfig(editor: EditorHandle): Promise<void
 
     expect(changes).toHaveLength(3);
 }
+
+describe("editor camera picker", () => {
+    const options = { crop: { top: 10 }, room_outlines: "selected", room_labels: false } as const;
+
+    it.each(["replace", "clear and reselect", "convert image"])("keeps map_source options on %s", async action => {
+        useHarnessClock();
+        const fixture = loadSyntheticFixture();
+        const config = fixtureConfig(fixture);
+        const source = action === "convert image" ? { image: "/local/map.png" } : config.map_source;
+        const map_source = Object.freeze({ ...source, ...options });
+        const editor = await mountEditor({ ...config, map_source }, hassWithChoices(fixture));
+        const changes = recordConfigChanges(editor);
+
+        if (action === "clear and reselect") {
+            await choose(editor, "camera", "");
+            expect(changes).toHaveLength(1);
+            expect(changes[0].map_source).toEqual({ camera: "", ...options });
+        }
+        await choose(editor, "camera", "camera.second_map");
+        expect(changes).toHaveLength(action === "clear and reselect" ? 2 : 1);
+        const changed = changes.at(-1)!;
+        expect(changed.map_source).toStrictEqual({ camera: "camera.second_map", ...options });
+        expect(validateConfig(changed)).toEqual([]);
+    });
+});
 
 describe("editor picker element fallback", () => {
     it("renders ha-select pickers with the configured values when the frontend defines it", async () => {
