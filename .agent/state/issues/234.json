@@ -18,7 +18,20 @@
     {
       "id": "original",
       "summary": "Home Assistant uses the language codes nb, zh-Hans and es-419, which the card did not recognise, so the card was shown in English for those languages.",
-      "status": "open"
+      "status": "test-passing",
+      "evidence": {
+        "at": "2026-12-26T14:31:21Z",
+        "by": "build-234",
+        "test": "test/regressions/card-language.test.ts > Home Assistant locale codes > renders %s without a card override (nb, zh-Hans, es-419)"
+      },
+      "log": [
+        {
+          "status": "test-passing",
+          "at": "2026-12-26T14:31:21Z",
+          "by": "build-234",
+          "test": "test/regressions/card-language.test.ts > Home Assistant locale codes > renders %s without a card override (nb, zh-Hans, es-419)"
+        }
+      ]
     }
   ],
   "positions": [
@@ -52,6 +65,11 @@
       "at": "2026-12-26T14:26:58Z",
       "by": "workflow:f1eb1e029336b6bf4f446501d1b4153f",
       "action": "position"
+    },
+    {
+      "at": "2026-12-26T14:31:21Z",
+      "by": "build-234",
+      "action": "item set original"
     }
   ]
 }
