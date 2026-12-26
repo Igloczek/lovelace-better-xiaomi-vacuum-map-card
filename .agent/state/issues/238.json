@@ -7,8 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:68fe5b5059ebb491abee92068834bc86",
-    "since": "2026-12-26T12:01:24Z"
+    "name": "workflow:bcc5292ec48d2b1a915fd1a906df33d7",
+    "since": "2026-12-26T13:38:51Z",
+    "from": "workflow:68fe5b5059ebb491abee92068834bc86"
   },
   "resolution": "fix",
   "problem": "After switching to a preset with another camera, rooms with the same ids were drawn with the previous camera's outlines until the new image was processed.",
@@ -33,6 +34,11 @@
     {
       "at": "2026-12-26T12:01:24Z",
       "by": "workflow:68fe5b5059ebb491abee92068834bc86",
+      "action": "claim"
+    },
+    {
+      "at": "2026-12-26T13:38:51Z",
+      "by": "workflow:bcc5292ec48d2b1a915fd1a906df33d7",
       "action": "claim"
     }
   ]
