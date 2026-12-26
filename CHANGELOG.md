@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.24.1
+
+### Fixed
+
+- Choosing another camera in the visual editor now keeps your other map settings, including the
+  crop, room outlines and room labels. Thanks to IoannisArmamentos for the fix.
+
 ## 1.24.0
 
 ### Added

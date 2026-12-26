@@ -812,7 +812,10 @@ export class XiaomiVacuumMapCardEditor extends LitElement implements Omit<Lovela
         const value = ev.detail?.value ?? ev.target.value;
         if (this._camera === value) return;
         const tmpConfig = { ...this._config };
-        tmpConfig["map_source"] = { camera: value };
+        // The other options (`crop`, `room_outlines`, ...) stay; an image cannot be used with a camera.
+        const mapSource = { ...tmpConfig["map_source"], camera: value };
+        delete mapSource.image;
+        tmpConfig["map_source"] = mapSource;
         if (
             !PlatformGenerator.getCalibration(this._config.vacuum_platform) &&
             !tmpConfig["calibration_source"] &&
