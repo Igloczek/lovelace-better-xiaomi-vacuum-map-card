@@ -21,7 +21,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-26T14:19:34Z",
+      "by": "workflow:2ea8a970729c0434d227958b80d25e9c",
+      "text": "Keep the PR’s capture of the originating map before template rendering. Extend cleanup so it clears only the submitted selection when unchanged and automatic clearing is enabled. Cover reselection in the same mode and switching away and back. No changes are needed from the contributor.",
+      "evidence": "In delayed-response tests, the patch kept the run on the original floor and preserved the selection after a one-way switch. It still cleared a new room choice when the mode and preset indices matched again."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -40,6 +47,11 @@
       "at": "2026-12-26T14:15:41Z",
       "by": "workflow:2ea8a970729c0434d227958b80d25e9c",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T14:19:34Z",
+      "by": "workflow:2ea8a970729c0434d227958b80d25e9c",
+      "action": "position"
     }
   ]
 }
