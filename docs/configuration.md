@@ -1645,4 +1645,6 @@ Currently, this card contains translations for following languages:
 * `zh` - Chinese (中文)
 * `zh-Hant` - Traditional Chinese (正體中文)
 
+Home Assistant and the card’s `language` setting also accept `nb` for Norwegian Bokmål (`nb-NO`), `zh-Hans` for Simplified Chinese (`zh`) and `es-419` for the general Spanish translation (`es`).
+
 [Adding a new language](../CONTRIBUTING.md#adding-new-translations)

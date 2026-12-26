@@ -19,6 +19,28 @@ describe("translations", () => {
     });
 });
 
+describe("Home Assistant language codes", () => {
+    it("uses the stored Home Assistant code before a card has hass", ({ onTestFinished }) => {
+        localStorage.setItem("selectedLanguage", JSON.stringify("nb"));
+        onTestFinished(() => localStorage.removeItem("selectedLanguage"));
+        expect(localize("common.description")).toBe("Et kort som lar deg kontrollere støvsugeren din");
+    });
+
+    // Home Assistant's own codes for languages the card names differently, or only has a base of.
+    it.each([
+        ["nb", "nb-NO"],
+        ["zh-Hans", "zh"],
+        ["es-419", "es"],
+        ["en-GB", "en"],
+        ["zh-Hant", "zh-Hant"],
+        ["pt-BR", "pt-BR"],
+        ["xx", "en"],
+    ])("%s uses the %s translation", (code, file) => {
+        const translations = JSON.parse(readFileSync(join(LANGUAGES_DIR, `${file}.json`), "utf8"));
+        expect(localize("common.description", code)).toBe(translations.common.description);
+    });
+});
+
 /**
  * The keys an object in `text` repeats, as `path.key`. `JSON.parse` keeps the last of two equal
  * keys and says nothing, so a translation pasted in twice replaces the first one silently.
