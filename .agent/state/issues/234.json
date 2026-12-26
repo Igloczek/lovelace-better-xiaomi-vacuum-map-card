@@ -48,6 +48,14 @@
       "evidence": "Without an override, mounted cards showed English for all three codes on master. With the aliases, all 78 focused tests passed, including translated mode names, battery labels and locate tooltips, stored language, override precedence and fallback controls.",
       "newEvidence": "Council review resolved the open question by approving all three aliases for explicit overrides as well as automatic and stored language selection. Mounted-card tests now cover the full original acceptance.",
       "replaces": "The card should use its existing Norwegian Bokmål, Simplified Chinese and Spanish translations when Home Assistant supplies nb, zh-Hans or es-419 and the card has no language override. Whether to extend explicit language overrides as well remains open pending council review."
+    },
+    {
+      "at": "2026-12-26T17:25:36Z",
+      "by": "workflow:74448df037ecd8f7795d8dec319d73b8",
+      "text": "Keep the contributor’s exact aliases for Home Assistant’s active language, the stored language used by the card picker and explicit card language overrides. Map nb to Norwegian Bokmål, zh-Hans to Simplified Chinese and es-419 to general Spanish. Clarify the shared translations in the docs and add mounted-card, fallback and override tests. No new setting is needed. A generic regional fallback could select the wrong Chinese script. Carry the contributor’s reviewed commit, tests and documentation together in a replacement PR in this repository based on current master. Keep #234 open for testing. The contributor needs to take no action now.",
+      "evidence": "Mounted tests cover all three locales without an override. The local merge preserves the contributor’s commit and includes the editor and CI changes needed for an alpha.",
+      "newEvidence": "The previous reply said we would add tests and docs on the contributor’s branch. GitHub returned HTTP 403 on a dry-run push despite maintainer edits being enabled. The branch lacks editor and CI changes from master required for the alpha, so it cannot be used as submitted.",
+      "replaces": "Keep the contributor’s exact aliases for Home Assistant’s active language, the stored language used by the card picker and explicit card language overrides. Map nb to Norwegian Bokmål, zh-Hans to Simplified Chinese and es-419 to general Spanish. Clarify the shared translations in the docs and add mounted-card, fallback and override tests. No new setting is needed. A generic regional fallback could select the wrong Chinese script."
     }
   ],
   "flags": [],
@@ -109,6 +117,11 @@
       "at": "2026-12-26T17:22:33Z",
       "by": "workflow:74448df037ecd8f7795d8dec319d73b8",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T17:25:36Z",
+      "by": "workflow:74448df037ecd8f7795d8dec319d73b8",
+      "action": "position"
     }
   ],
   "pending": {
