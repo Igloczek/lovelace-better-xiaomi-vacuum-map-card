@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 
-import { executePresetsActivation } from "../../src/card/presets";
+import { executePresetsActivation, openNextPreset, openPreviousPreset } from "../../src/card/presets";
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import { fixtureConfig, fixtureHass, loadSyntheticFixture, mountCard, settle, useHarnessClock } from "../harness";
 
@@ -41,4 +41,91 @@ it("sends nothing and reports a template that fails to render", async () => {
     const { card, calls } = await activate({ error: "bad template", level: "ERROR" });
     expect(calls).toHaveLength(0);
     expect(card.element.actionFeedback.message).toMatchObject({ tone: "failure", reason: "bad template" });
+});
+
+it("reports malformed rendered JSON without dispatching", async () => {
+    const { card, calls } = await activate({ result: '{"floor":' });
+    expect(calls).toHaveLength(0);
+    expect(card.element.actionFeedback.message?.tone).toBe("failure");
+});
+
+it.each([{ result: { floor: 1 } }, { error: "late failure", level: "ERROR" }])(
+    "activates the new preset once and ignores the previous render (%j)",
+    async late => {
+        useHarnessClock();
+        const hass = fixtureHass(loadSyntheticFixture());
+        const renders: { reply: (message: unknown) => void; template: string }[] = [];
+        hass.connection.subscribeMessage = vi.fn(async (reply, { template }) => {
+            renders.push({ reply, template });
+            return () => undefined;
+        }) as never;
+        const activation = {
+            service: "test.activate",
+            evaluate_data_as_template: true,
+            service_data: { floor: "{{ states('[[entity_id]]') }}" },
+            target: { entity_id: "[[entity_id]]" },
+        };
+        const second = config({
+            preset_name: "Second",
+            entity: "vacuum.second",
+            activate_on_switch: true,
+            activate: activation,
+        });
+        const card = await mountCard(
+            config({
+                preset_name: "First",
+                activate: activation,
+                additional_presets: [second],
+            }),
+            hass,
+        );
+        executePresetsActivation(card.element);
+        executePresetsActivation(card.element);
+        expect(renders).toHaveLength(1);
+        openNextPreset(card.element);
+        expect(renders).toHaveLength(2);
+        executePresetsActivation(card.element);
+        expect(renders).toHaveLength(2);
+        expect(renders[1].template).toContain("{{ states('vacuum.second') }}");
+        renders[1].reply({ result: '{"floor":2}' });
+        await settle(card.element);
+        expect(hass.callService).toHaveBeenCalledWith(
+            "test",
+            "activate",
+            { floor: 2 },
+            { entity_id: "vacuum.second" },
+            false,
+        );
+        const announcement = card.element.activityAnnouncement;
+        expect(announcement).toContain("Second");
+        renders[0].reply(late);
+        await settle(card.element);
+        expect(hass.callService).toHaveBeenCalledTimes(1);
+        expect(card.element.activityAnnouncement).toBe(announcement);
+        expect(card.element.actionFeedback.message).toBeFalsy();
+    },
+);
+
+it("discards the first render even when switching back without another activation", async () => {
+    useHarnessClock();
+    const hass = fixtureHass(loadSyntheticFixture());
+    let reply!: (message: unknown) => void;
+    hass.connection.subscribeMessage = vi.fn(async callback => {
+        reply = callback;
+        return () => undefined;
+    }) as never;
+    const card = await mountCard(
+        config({
+            preset_name: "First",
+            activate: { service: "test.activate", evaluate_data_as_template: true, service_data: { floor: "{{ 1 }}" } },
+            additional_presets: [config({ preset_name: "Second" })],
+        }),
+        hass,
+    );
+    executePresetsActivation(card.element);
+    openNextPreset(card.element);
+    openPreviousPreset(card.element);
+    reply({ result: { floor: 1 } });
+    await settle(card.element);
+    expect(hass.callService).not.toHaveBeenCalled();
 });

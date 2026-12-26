@@ -1,0 +1,5 @@
+# A preset activation belongs to one visit
+
+Recorded 2026-12-26 from [#231](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/231).
+
+All presets share the same activation control. Release it on a preset switch, even when the next preset has no activation. Check the activation handle before dispatch and feedback. Comparing preset indices lets a delayed render through after switching away and back, and comparing preset objects breaks when generated icons and tiles replace the object. See `test/regressions/preset-activate-template.test.ts`.
