@@ -18,11 +18,11 @@
     {
       "id": "original",
       "summary": "Picking another camera in the visual editor replaces the whole map_source, so crop, room_outlines and other options are lost. The contributor's pull request asks to keep them.",
-      "status": "test-passing",
+      "status": "fix-in-build",
       "evidence": {
-        "at": "2026-12-26T14:09:03Z",
-        "by": "Build #233",
-        "test": "test/e2e/specs/editor.spec.ts and test/regressions/editor-select-fallback.test.ts. On bd81bf53 the Home Assistant dialog kept only camera.apartment_map, dropping crop.top 10, room_outlines selected and room_labels false. On d9521d1934b2d447aa6c19f1df21def0923a754e the dialog kept all three in Chromium and WebKit (172/172 e2e). All three rendered picker cases went red to green including clear/reselect, image conversion and validateConfig after selection."
+        "at": "2026-12-26T16:41:52Z",
+        "by": "workflow:c1353ff40e68a2988c86f9c8c330c301/agent",
+        "version": "v1.24.1"
       },
       "log": [
         {
@@ -42,6 +42,12 @@
           "at": "2026-12-26T14:09:03Z",
           "by": "Build #233",
           "test": "test/e2e/specs/editor.spec.ts and test/regressions/editor-select-fallback.test.ts. On bd81bf53 the Home Assistant dialog kept only camera.apartment_map, dropping crop.top 10, room_outlines selected and room_labels false. On d9521d1934b2d447aa6c19f1df21def0923a754e the dialog kept all three in Chromium and WebKit (172/172 e2e). All three rendered picker cases went red to green including clear/reselect, image conversion and validateConfig after selection."
+        },
+        {
+          "status": "fix-in-build",
+          "at": "2026-12-26T16:41:52Z",
+          "by": "workflow:c1353ff40e68a2988c86f9c8c330c301/agent",
+          "version": "v1.24.1"
         }
       ],
       "commit": "b85527dba39384381e3c17d536a3f0747286df4d"
@@ -178,6 +184,11 @@
       "at": "2026-12-26T16:41:18Z",
       "by": "workflow:c1353ff40e68a2988c86f9c8c330c301",
       "action": "position"
+    },
+    {
+      "at": "2026-12-26T16:41:52Z",
+      "by": "workflow:c1353ff40e68a2988c86f9c8c330c301/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
