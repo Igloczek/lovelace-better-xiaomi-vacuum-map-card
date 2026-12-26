@@ -100,6 +100,14 @@
       "by": "workflow:9ad84e47b31013a2ecff8edc9def8748",
       "text": "Keep the camera reset and refresh fallback outlines on a new snapshot when detection fails. PR #245 still needs review of the new head and an alpha before confirmation.",
       "evidence": "Master retained the previous camera’s outline during loading and reused detection on a blank second image. Both fallback bounds tests failed on c7a5bf81. All five regression cases passed on bee002b9."
+    },
+    {
+      "at": "2026-12-26T19:10:16Z",
+      "by": "workflow:03f5c758f2eb21ca53b082cc263f9447",
+      "text": "Keep the camera reset and refresh fallback outlines on a new snapshot when detection fails. PR #245 is now available for testing as v1.25.0-alpha.238.1. Keep both pull requests open pending contributor confirmation on #238.",
+      "evidence": "The shared-ID switch and blank-image regressions failed on master and passed on bee002b9. The published alpha tag matches that commit, and the downloadable card carries the alpha version.",
+      "newEvidence": "Review of #245 at bee002b9 cleared, all eight checks passed, and v1.25.0-alpha.238.1 was published and verified.",
+      "replaces": "Keep the camera reset and refresh fallback outlines on a new snapshot when detection fails. PR #245 still needs review of the new head and an alpha before confirmation."
     }
   ],
   "flags": [],
@@ -226,6 +234,11 @@
       "at": "2026-12-26T19:07:52Z",
       "by": "workflow:03f5c758f2eb21ca53b082cc263f9447",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T19:10:16Z",
+      "by": "workflow:03f5c758f2eb21ca53b082cc263f9447",
+      "action": "position"
     }
   ],
   "pending": {
