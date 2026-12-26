@@ -21,7 +21,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-26T13:46:48Z",
+      "by": "workflow:bcc5292ec48d2b1a915fd1a906df33d7",
+      "text": "Keep the proposed reset when the camera changes. Preserve detection when presets share a camera because the image may not reload. Strengthen coverage with two cameras that actually share room IDs, checking outlines and taps before and after the new image loads, including identical room geometry. No action is needed from the contributor now.",
+      "evidence": "In the apartment probe, the previous outline remained and a tap selected room 10 before the second image loaded. With the reset, the stale tap selected nothing and the same point selected room 11 after loading. With identical geometry, the old detection survived even a blank second image on master. The proposed test injects room 7 although the first camera lists only 0–2."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -40,6 +47,11 @@
       "at": "2026-12-26T13:38:51Z",
       "by": "workflow:bcc5292ec48d2b1a915fd1a906df33d7",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T13:46:48Z",
+      "by": "workflow:bcc5292ec48d2b1a915fd1a906df33d7",
+      "action": "position"
     }
   ]
 }
