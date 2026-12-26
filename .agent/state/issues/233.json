@@ -20,9 +20,9 @@
       "summary": "Picking another camera in the visual editor replaces the whole map_source, so crop, room_outlines and other options are lost. The contributor's pull request asks to keep them.",
       "status": "test-passing",
       "evidence": {
-        "at": "2026-12-26T13:39:52Z",
+        "at": "2026-12-26T14:09:03Z",
         "by": "Build #233",
-        "test": "test/regressions/editor-select-fallback.test.ts — editor camera picker: replacement, clearing and reselecting, image conversion. All three lost crop, room_outlines and room_labels on bd81bf53 and passed on d9521d19 including validateConfig after selection. Real HA Chromium editor.spec.ts also reproduced the loss on bd81bf53."
+        "test": "test/e2e/specs/editor.spec.ts and test/regressions/editor-select-fallback.test.ts. On bd81bf53 the Home Assistant dialog kept only camera.apartment_map, dropping crop.top 10, room_outlines selected and room_labels false. On d9521d1934b2d447aa6c19f1df21def0923a754e the dialog kept all three in Chromium and WebKit (172/172 e2e). All three rendered picker cases went red to green including clear/reselect, image conversion and validateConfig after selection."
       },
       "log": [
         {
@@ -36,6 +36,12 @@
           "at": "2026-12-26T13:39:52Z",
           "by": "Build #233",
           "test": "test/regressions/editor-select-fallback.test.ts — editor camera picker: replacement, clearing and reselecting, image conversion. All three lost crop, room_outlines and room_labels on bd81bf53 and passed on d9521d19 including validateConfig after selection. Real HA Chromium editor.spec.ts also reproduced the loss on bd81bf53."
+        },
+        {
+          "status": "test-passing",
+          "at": "2026-12-26T14:09:03Z",
+          "by": "Build #233",
+          "test": "test/e2e/specs/editor.spec.ts and test/regressions/editor-select-fallback.test.ts. On bd81bf53 the Home Assistant dialog kept only camera.apartment_map, dropping crop.top 10, room_outlines selected and room_labels false. On d9521d1934b2d447aa6c19f1df21def0923a754e the dialog kept all three in Chromium and WebKit (172/172 e2e). All three rendered picker cases went red to green including clear/reselect, image conversion and validateConfig after selection."
         }
       ]
     }
@@ -95,6 +101,11 @@
     },
     {
       "at": "2026-12-26T13:39:52Z",
+      "by": "Build #233",
+      "action": "item set original"
+    },
+    {
+      "at": "2026-12-26T14:09:03Z",
       "by": "Build #233",
       "action": "item set original"
     }
