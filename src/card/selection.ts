@@ -120,6 +120,12 @@ export function clearRoomSelection(card: XiaomiVacuumMapCard): void {
     if (card.heldSelection?.selectionType === SelectionType.ROOM) card.heldSelection = undefined;
 }
 
+export function setSelectedModeIndex(card: XiaomiVacuumMapCard, index: number): void {
+    card.selectedMode = index;
+    const mode = card.modes[index];
+    if (mode) card.repeats = Math.min(card.repeats, mode.maxRepeats);
+}
+
 /**
  * Shows the mode at `newModeIndex` and builds its selectable objects.
  *
@@ -136,8 +142,6 @@ export function setCurrentMode(
     keep?: SelectionSnapshot,
 ): void {
     const newMode = card.modes[newModeIndex];
-    // Repeats picked in another mode never exceed what this one allows.
-    if (newMode) card.repeats = Math.min(card.repeats, newMode.maxRepeats);
     const snapshot = keep && keep.selectionType === newMode?.selectionType ? keep : undefined;
     // The rooms the user had selected before a rebuild, in click order. A selected room the camera no
     // longer reports is kept aside (ROOM branch) instead of vanishing silently.
@@ -226,7 +230,7 @@ export function setCurrentMode(
     card.builtRoomIdsKey = getLiveRoomIdsKey(card, newMode);
     if (card.builtRoomIdsKey !== undefined) card.roomMetadataSeen = true;
     if (card.selectedMode !== newModeIndex && manual) forwardHaptic("selection");
-    card.selectedMode = newModeIndex;
+    setSelectedModeIndex(card, newModeIndex);
     placeDefaultRectangle(card);
     selectionChanged(card);
     // The selected objects were replaced; without this the map keeps drawing the old ones until

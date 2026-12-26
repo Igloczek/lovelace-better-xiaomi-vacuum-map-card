@@ -20,7 +20,13 @@ import { SelectionType } from "../model/map_mode/selection-type";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { getConfiguredRotation } from "./map-view";
 import { selectionChanged } from "./selection";
-import { captureCurrentSelection, clearPresetSelection, clearRoomSelection, setCurrentMode } from "./selection";
+import {
+    captureCurrentSelection,
+    clearPresetSelection,
+    clearRoomSelection,
+    setCurrentMode,
+    setSelectedModeIndex,
+} from "./selection";
 import { callServiceForReason } from "./run";
 import { PRESET_PLACE, reportFailure } from "./action-feedback";
 import { beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
@@ -198,7 +204,7 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
     card.modes = getModes(card, config);
     const keepMode = keptType !== undefined && card.modes[keptModeIndex]?.selectionType === keptType;
     const modeIndex = keepMode ? keptModeIndex : 0;
-    card.selectedMode = modeIndex;
+    setSelectedModeIndex(card, modeIndex);
     // A rebuilt ROOM selection cannot cross to another camera: ids of a re-mapped or different floor
     // mean other rooms. Keep it only when the preset and its camera stayed the same.
     const roomSelectionFromAnotherCamera =
