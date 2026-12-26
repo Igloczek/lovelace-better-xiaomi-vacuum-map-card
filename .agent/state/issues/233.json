@@ -43,7 +43,8 @@
           "by": "Build #233",
           "test": "test/e2e/specs/editor.spec.ts and test/regressions/editor-select-fallback.test.ts. On bd81bf53 the Home Assistant dialog kept only camera.apartment_map, dropping crop.top 10, room_outlines selected and room_labels false. On d9521d1934b2d447aa6c19f1df21def0923a754e the dialog kept all three in Chromium and WebKit (172/172 e2e). All three rendered picker cases went red to green including clear/reselect, image conversion and validateConfig after selection."
         }
-      ]
+      ],
+      "commit": "b85527dba39384381e3c17d536a3f0747286df4d"
     }
   ],
   "positions": [
@@ -124,6 +125,11 @@
       "at": "2026-12-26T15:01:35Z",
       "by": "workflow:c7f573760ebc3a4c76c0450779719484",
       "action": "position"
+    },
+    {
+      "at": "2026-12-26T15:46:09Z",
+      "by": "Build #233",
+      "action": "item commit original"
     }
   ],
   "pending": {
