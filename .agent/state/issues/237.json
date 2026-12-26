@@ -21,7 +21,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-26T13:58:25Z",
+      "by": "workflow:f85328b949a7b4957eb9bad8f5b00f46",
+      "text": "Accept #237’s approach of checking condition entities across all presets. Keep the appearance test and extend coverage to disappearance, selection fallback and unrelated state updates. No changes are needed from the contributor now.",
+      "evidence": "With B selected, toggling C’s condition left the list stale in both directions on master. In focused DOM tests on 721722f, C appeared and disappeared immediately while B stayed selected. Fallback and unrelated-update checks also passed. The committed test covers appearance only."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -40,6 +47,11 @@
       "at": "2026-12-26T13:52:55Z",
       "by": "workflow:f85328b949a7b4957eb9bad8f5b00f46",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T13:58:25Z",
+      "by": "workflow:f85328b949a7b4957eb9bad8f5b00f46",
+      "action": "position"
     }
   ]
 }
