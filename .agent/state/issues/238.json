@@ -74,6 +74,14 @@
       "by": "workflow:21448d58237be8281e24315c98a6a33c",
       "text": "Use replacement PR #245 with the original contribution and our follow-up changes. Keep #238 open for alpha confirmation on the contributor’s setup.",
       "evidence": "GitHub denied push access to the contributor’s fork. PR #245 contains the original commit deda82f2, the scale correction and expanded regression tests. Both camera-switch cases failed on master and passed on c7a5bf81."
+    },
+    {
+      "at": "2026-12-26T17:34:26Z",
+      "by": "Build #238",
+      "text": "Keep the camera reset and refresh fallback outlines on a new snapshot when detection fails. PR #245 still needs review of the new head and an alpha before confirmation.",
+      "evidence": "bee002b94c5e26d39f531c685433fb0221c8b204 passed 13 targeted tests, full CI locally and the guard. Two bounds changes with stable ids failed on c7a5bf81 and now preserve the selection and draw the updated polygon.",
+      "newEvidence": "Review 6515893626 reproduced for a second camera changing bounds during load with failed pixel detection. Uncalibrated cameras hide the layer. The same-camera variant also failed on master.",
+      "replaces": "Use replacement PR #245 with the original contribution and our follow-up changes. Keep #238 open for alpha confirmation on the contributor’s setup."
     }
   ],
   "flags": [],
@@ -170,6 +178,11 @@
       "at": "2026-12-26T17:01:14Z",
       "by": "workflow:21448d58237be8281e24315c98a6a33c",
       "action": "post"
+    },
+    {
+      "at": "2026-12-26T17:34:26Z",
+      "by": "Build #238",
+      "action": "position"
     }
   ],
   "pending": {
