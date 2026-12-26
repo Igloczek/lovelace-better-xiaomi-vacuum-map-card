@@ -20,9 +20,9 @@
       "summary": "With an additional preset open, a change in another preset's `conditions` did not refresh the card, so the preset list stayed outdated.",
       "status": "test-passing",
       "evidence": {
-        "at": "2026-12-26T14:02:30Z",
-        "by": "Build #237",
-        "test": "test/regressions/preset-availability-refresh.test.ts — with B selected, showing and hiding C both failed on master 53338bd1 and passed on 721722f7 with the extended suite. All 5 passed, including selection stability, C falling back to A and no render for an unrelated update."
+        "at": "2026-12-26T15:06:55Z",
+        "by": "workflow:35a8550c8acd584dad62546187d816ba/agent",
+        "test": "test/regressions/preset-availability-refresh.test.ts at 75da9e84 — with B selected, changing only C’s condition immediately shows or hides C while B remains selected. Both directions failed on master 868e9993 and passed on 75da9e84. All five tests passed, including fallback and unrelated updates."
       },
       "log": [
         {
@@ -36,6 +36,12 @@
           "at": "2026-12-26T14:02:30Z",
           "by": "Build #237",
           "test": "test/regressions/preset-availability-refresh.test.ts — with B selected, showing and hiding C both failed on master 53338bd1 and passed on 721722f7 with the extended suite. All 5 passed, including selection stability, C falling back to A and no render for an unrelated update."
+        },
+        {
+          "status": "test-passing",
+          "at": "2026-12-26T15:06:55Z",
+          "by": "workflow:35a8550c8acd584dad62546187d816ba/agent",
+          "test": "test/regressions/preset-availability-refresh.test.ts at 75da9e84 — with B selected, changing only C’s condition immediately shows or hides C while B remains selected. Both directions failed on master 868e9993 and passed on 75da9e84. All five tests passed, including fallback and unrelated updates."
         }
       ]
     }
@@ -113,6 +119,11 @@
       "at": "2026-12-26T15:06:28Z",
       "by": "workflow:35a8550c8acd584dad62546187d816ba",
       "action": "position"
+    },
+    {
+      "at": "2026-12-26T15:06:55Z",
+      "by": "workflow:35a8550c8acd584dad62546187d816ba/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
