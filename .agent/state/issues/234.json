@@ -21,7 +21,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-26T14:26:58Z",
+      "by": "workflow:f1eb1e029336b6bf4f446501d1b4153f",
+      "text": "The card should use its existing Norwegian Bokmål, Simplified Chinese and Spanish translations when Home Assistant supplies nb, zh-Hans or es-419 and the card has no language override. Whether to extend explicit language overrides as well remains open pending council review.",
+      "evidence": "With no override, the default branch returned English for all three locales. The PR returned the expected translated descriptions, battery labels and locate tooltips in a focused lookup check."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -40,6 +47,11 @@
       "at": "2026-12-26T14:23:44Z",
       "by": "workflow:f1eb1e029336b6bf4f446501d1b4153f",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T14:26:58Z",
+      "by": "workflow:f1eb1e029336b6bf4f446501d1b4153f",
+      "action": "position"
     }
   ]
 }
