@@ -84,8 +84,6 @@ export interface Activity extends ActivityOptions {
     answeredAt?: number;
     /** It returned to rest without an answer; when, to tell whether the card was used since. */
     detachedAt?: number;
-    /** What it last put in the live region, taken back when its success ends. */
-    announced?: string;
 }
 
 /** A call's activity on its control, for the caller to say how the call went. */
@@ -111,7 +109,7 @@ export class ActivityHandle {
         // used since and no newer call took the control, else only announced.
         if (activity.detachedAt === undefined || card.activities.has(activity.key)) return;
         if (card.lastInteraction > activity.detachedAt) {
-            announce(card, named(card, activity.name, unchanged ? undefined : "done"), unchanged);
+            announce(card, named(card, activity.name, unchanged ? undefined : "done") || unchanged || "");
             return;
         }
         if (activity.place.kind === "control" || activity.place.kind === "map") dismissFeedbackAt(card, activity.place);
@@ -124,6 +122,7 @@ export class ActivityHandle {
         if (!isCurrent(card, activity)) return;
         clearTimers(activity);
         card.activities.delete(activity.key);
+        clearAnnouncement(card, activity);
         publish(card);
     }
 }
@@ -162,15 +161,21 @@ export function beginActivity(
 ): ActivityHandle {
     const key = activityKey(place);
     const previous = card.activities.get(key);
-    if (previous) clearTimers(previous);
+    if (previous) {
+        clearTimers(previous);
+        clearAnnouncement(card, previous);
+    }
     const activity: Activity = { ...options, key, place, state: "pending", timers: [] };
     card.activities.set(key, activity);
     activity.timers.push(
         window.setTimeout(() => {
             if (!isCurrent(card, activity) || activity.state !== "pending") return;
             activity.state = "busy";
-            if (activity.variant === "run") announce(card, card._localize("feedback.sending"));
-            else announce(card, named(card, activity.name, "working"));
+            announce(
+                card,
+                activity.variant === "run" ? card._localize("feedback.sending") : named(card, activity.name, "working"),
+                activity,
+            );
             publish(card);
         }, ACTIVITY_BUSY_DELAY_MS),
         window.setTimeout(() => stillWaiting(card, activity), ACTIVITY_NO_ANSWER_MS),
@@ -218,9 +223,11 @@ function finish(card: XiaomiVacuumMapCard, activity: Activity, unchanged: string
     activity.answeredAt = Date.now();
     activity.timers = [];
     card.activities.set(activity.key, activity);
-    activity.announced =
-        activity.variant === "run" ? card._localize("feedback.sent") : named(card, activity.name, "done");
-    announce(card, activity.announced);
+    announce(
+        card,
+        activity.variant === "run" ? card._localize("feedback.sent") : named(card, activity.name, "done"),
+        activity,
+    );
     activity.timers.push(window.setTimeout(() => successOver(card, activity), ACTIVITY_SUCCESS_MS));
     publish(card);
 }
@@ -235,7 +242,7 @@ function successOver(card: XiaomiVacuumMapCard, activity: Activity): void {
         return;
     }
     card.activities.delete(activity.key);
-    if (card.activityAnnouncement === activity.announced) announce(card, "");
+    clearAnnouncement(card, activity);
     publish(card);
 }
 
@@ -267,12 +274,16 @@ function named(card: XiaomiVacuumMapCard, name: string | undefined, what: string
     return name ? card._localize([`feedback.${what}_named`, "{0}", name]) : card._localize(`feedback.${what}`);
 }
 
-/**
- * Puts words in the card's live region (`renderActionFeedbackStatus`), where a message with words,
- * when one is shown, takes precedence. `fallback` is said when `text` is empty.
- */
-function announce(card: XiaomiVacuumMapCard, text: string, fallback?: string): void {
-    card.activityAnnouncement = text || fallback || "";
+const announcementOwners = new WeakMap<XiaomiVacuumMapCard, Activity>();
+
+function clearAnnouncement(card: XiaomiVacuumMapCard, activity: Activity): void {
+    if (announcementOwners.get(card) === activity) announce(card, "");
+}
+
+function announce(card: XiaomiVacuumMapCard, text: string, owner?: Activity): void {
+    if (owner) announcementOwners.set(card, owner);
+    else announcementOwners.delete(card);
+    card.activityAnnouncement = text;
     card.requestUpdate();
 }
 
@@ -296,6 +307,7 @@ export function resetActivities(card: XiaomiVacuumMapCard): void {
     card.activities.forEach(clearTimers);
     card.activities.clear();
     card.activityStates = {};
+    announcementOwners.delete(card);
     card.activityAnnouncement = "";
 }
 

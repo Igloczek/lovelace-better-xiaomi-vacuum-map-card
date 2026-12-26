@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { ACTIVITY_BUSY_DELAY_MS, ACTIVITY_NO_ANSWER_MS, beginActivity } from "../../src/card/control-activity";
 
 import { executePresetsActivation, openNextPreset, openPreviousPreset } from "../../src/card/presets";
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
@@ -173,6 +174,7 @@ it.each([false, true])(
         expect(calls.map(call => call[1])).toEqual(["first", "second"]);
         rejectFirst(new Error("Floor unavailable"));
         await settle(card.element);
+        expect(card.element.actionFeedbackPlace).toEqual({ kind: "map" });
         expect(card.element.actionFeedback.message).toMatchObject({
             tone: "failure",
             title: "Couldn't activate First",
@@ -180,3 +182,74 @@ it.each([false, true])(
         });
     },
 );
+
+async function pendingActivation() {
+    useHarnessClock();
+    const hass = fixtureHass(loadSyntheticFixture());
+    let reply!: (message: unknown) => void;
+    hass.connection.subscribeMessage = vi.fn(async callback => {
+        reply = callback;
+        return () => undefined;
+    }) as never;
+    const first = config({
+        preset_name: "First",
+        activate: { service: "test.first", evaluate_data_as_template: true, service_data: { floor: "{{ 1 }}" } },
+        additional_presets: [config({ preset_name: "Second" })],
+    });
+    const { element } = await mountCard(first, hass);
+    executePresetsActivation(element);
+    return { element, hass, first, finish: () => reply({ result: { floor: 1 } }) };
+}
+
+it.each(["replace", "disconnect"])("drops a pending render on %s", async change => {
+    const { element, hass, first, finish } = await pendingActivation();
+    if (change === "replace") element.setConfig({ ...first, activate: { service: "test.replacement" } });
+    else element.remove();
+    finish();
+    await settle(element);
+    expect(hass.callService).not.toHaveBeenCalled();
+});
+
+it.each(["busy", "success"])("clears the old preset's %s announcement on switch", async state => {
+    const { element, finish } = await pendingActivation();
+    if (state === "success") finish();
+    else await vi.advanceTimersByTimeAsync(ACTIVITY_BUSY_DELAY_MS);
+    await settle(element);
+    expect(element.activityAnnouncement).toContain("First");
+    openNextPreset(element);
+    expect(element.activityAnnouncement).toBe("");
+});
+
+it("keeps a different control's identical announcement on switch", async () => {
+    const { element } = await pendingActivation();
+    await vi.advanceTimersByTimeAsync(ACTIVITY_BUSY_DELAY_MS);
+    beginActivity(element, { kind: "control", key: "another" }, { variant: "control", name: "First" });
+    await vi.advanceTimersByTimeAsync(ACTIVITY_BUSY_DELAY_MS);
+    openNextPreset(element);
+    expect(element.activityAnnouncement).toContain("First");
+});
+
+it("suppresses a dispatched activation on return until the no-answer timeout", async () => {
+    const { element, hass, finish } = await pendingActivation();
+    vi.mocked(hass.callService).mockImplementationOnce(() => new Promise<never>(() => undefined));
+    finish();
+    await settle(element);
+    expect(hass.callService).toHaveBeenCalledTimes(1);
+    openNextPreset(element);
+    openPreviousPreset(element);
+    executePresetsActivation(element);
+    expect(hass.connection.subscribeMessage).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(ACTIVITY_NO_ANSWER_MS);
+    executePresetsActivation(element);
+    expect(hass.connection.subscribeMessage).toHaveBeenCalledTimes(2);
+});
+
+it("retires the first success announcement when a retry is cancelled before the busy delay", async () => {
+    const { element, finish } = await pendingActivation();
+    finish();
+    await settle(element);
+    expect(element.activityAnnouncement).toContain("First");
+    executePresetsActivation(element);
+    openNextPreset(element);
+    expect(element.activityAnnouncement).toBe("");
+});

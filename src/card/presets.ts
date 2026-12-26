@@ -25,8 +25,14 @@ import { getConfiguredRotation } from "./map-view";
 import { selectionChanged } from "./selection";
 import { captureCurrentSelection, clearPresetSelection, clearRoomSelection, setCurrentMode } from "./selection";
 import { callServiceForReason } from "./run";
-import { PRESET_PLACE, reportFailure } from "./action-feedback";
-import { type ActivityHandle, beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
+import { MAP_PLACE, PRESET_PLACE, reportFailure } from "./action-feedback";
+import {
+    ACTIVITY_NO_ANSWER_MS,
+    type ActivityHandle,
+    beginActivity,
+    isActivityRunning,
+    unchangedTitle,
+} from "./control-activity";
 
 /**
  * Reads the preset's calibration from its source and normalises it (`normalizeCalibration`):
@@ -143,6 +149,18 @@ const presetGenerations = new WeakMap<XiaomiVacuumMapCard, number>();
 /** All presets share one control. Its handle distinguishes visits even after switching back. */
 const activations = new WeakMap<XiaomiVacuumMapCard, ActivityHandle>();
 
+/** Sent calls outlive the shared control when the user visits another preset. */
+const sentActivations = new WeakMap<XiaomiVacuumMapCard, Map<string, number>>();
+
+function activationKey(index: number | undefined, preset: CardPresetConfig | undefined): string {
+    return JSON.stringify([index, preset?.entity, preset?.activate]);
+}
+
+export function cancelPresetActivation(card: XiaomiVacuumMapCard): void {
+    activations.get(card)?.failed();
+    activations.delete(card);
+}
+
 /** Cards whose preset was set before hass: their mode is set up by the first hass, not kept. */
 const modeAwaitingHass = new WeakSet<XiaomiVacuumMapCard>();
 
@@ -183,8 +201,9 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
     // switch it would overwrite this preset's stored view instead.
     if (index !== card.presetIndex) {
         card.pendingMapViewReset = false;
-        activations.get(card)?.failed();
-        activations.delete(card);
+    }
+    if (activationKey(index, config) !== activationKey(card.presetIndex, card.currentPreset)) {
+        cancelPresetActivation(card);
     }
     // must happen before the reset below, so that the reset is not persisted for the preset we are leaving
     card.restoredMapViewKey = undefined;
@@ -349,6 +368,11 @@ export function refreshDefaultModes(card: XiaomiVacuumMapCard): void {
 export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
     const preset = card.currentPreset;
     if (!preset?.activate || isActivityRunning(card, PRESET_PLACE, "tap")) return;
+    const key = activationKey(card.presetIndex, preset);
+    const sent = sentActivations.get(card) ?? new Map<string, number>();
+    const now = Date.now();
+    if ((sent.get(key) ?? 0) > now) return;
+    sentActivations.set(card, sent);
     const schema = new ServiceCallSchema(preset.activate);
     const serviceCall = schema.apply(preset.entity, [], 0, {});
     const name = preset.preset_name ?? "";
@@ -364,7 +388,7 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
         reportFailure(
             card,
             {
-                place: PRESET_PLACE,
+                place: activations.get(card) === activity ? PRESET_PLACE : MAP_PLACE,
                 title: card._localize(["feedback.activation_failed", "{0}", name]),
             },
             reason,
@@ -373,7 +397,10 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
     const send = async ({ domain, service, serviceData, target }: ServiceCall): Promise<void> => {
         if (activations.get(card) !== activity) return;
         const unchanged = unchangedTitle(card, domain, serviceData, target);
+        const deadline = now + ACTIVITY_NO_ANSWER_MS;
+        sent.set(key, deadline);
         const failure = await callServiceForReason(card, domain, service, serviceData, target);
+        if (sent.get(key) === deadline) sent.delete(key);
         if (failure !== undefined) failed(failure);
         else if (activations.get(card) === activity) activity.accepted(unchanged);
     };
