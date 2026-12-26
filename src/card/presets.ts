@@ -196,8 +196,6 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
         forwardHaptic("selection");
     }
     card.mapLocked = config?.map_locked ?? false;
-    // The canvas keeps its layout scale until the next image loads. A shared camera may never reload.
-    if (!config.map_source?.camera || !card.currentPreset?.map_source?.camera) card.realScale = 1;
     card.mapScale = 1;
     card.mapX = 0;
     card.mapY = 0;

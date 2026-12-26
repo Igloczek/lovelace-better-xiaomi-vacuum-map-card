@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PNG } from "pngjs";
 
-import { floor, map, presets, secondFloor } from "../fixtures/apartment/presets";
+import { apartment, floor, map, presets, secondFloor } from "../fixtures/apartment/presets";
 import { settled } from "./support";
 
 const card = "better-xiaomi-vacuum-map-card";
@@ -93,3 +93,44 @@ for (const swap of [true, false]) {
         }
     });
 }
+
+test("two presets sharing a static image keep the painted room at the canvas scale", async ({ page }) => {
+    const { x0, x1, y0, y1 } = apartment.attributes.rooms[10];
+    const { additional_presets: _, ...base } = presets();
+    const preset = {
+        ...base,
+        map_source: { image: "/fixtures/apartment/map.png" },
+        calibration_source: { calibration_points: apartment.attributes.calibration_points },
+        map_modes: [
+            {
+                template: "vacuum_clean_segment",
+                predefined_selections: [
+                    {
+                        id: "10",
+                        outline: [
+                            [x0, y0],
+                            [x1, y0],
+                            [x1, y1],
+                            [x0, y1],
+                        ],
+                    },
+                ],
+            },
+        ],
+    };
+    await page.goto("/");
+    await page.waitForFunction(() => (window as any).visualHarness?.ready);
+    await page.evaluate(
+        async config => {
+            const harness = (window as any).visualHarness;
+            await harness.mount(config);
+            harness.card.style.setProperty("--map-card-room-outline-fill-color", "#ff00ff");
+        },
+        { ...preset, additional_presets: [{ ...preset, preset_name: "Same image" }] },
+    );
+    await settled(page);
+    const first = await paint(page);
+    expect(first.count).toBeGreaterThan(0);
+    await next(page);
+    expect(await paint(page)).toEqual(first);
+});
