@@ -7,8 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:2491f8e96dc8acc79e231e0ef33f25eb",
-    "since": "2026-12-26T11:36:42Z"
+    "name": "workflow:6d9d094da784a94a1a0b2c9e7ce1b029",
+    "since": "2026-12-26T14:09:26Z",
+    "from": "workflow:2491f8e96dc8acc79e231e0ef33f25eb"
   },
   "resolution": "fix",
   "problem": "Pull request from an external contributor. As reported there: `evaluate_data_as_template` was ignored in the `activate` call of a preset, so the raw template text was sent. Request: render templates in activate calls. Proposed behaviour in the pull request: render the data first; if rendering fails, send nothing and show the error.",
@@ -33,6 +34,11 @@
     {
       "at": "2026-12-26T11:36:42Z",
       "by": "workflow:2491f8e96dc8acc79e231e0ef33f25eb",
+      "action": "claim"
+    },
+    {
+      "at": "2026-12-26T14:09:26Z",
+      "by": "workflow:6d9d094da784a94a1a0b2c9e7ce1b029",
       "action": "claim"
     }
   ]
