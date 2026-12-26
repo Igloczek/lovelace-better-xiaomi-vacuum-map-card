@@ -54,6 +54,14 @@
       "by": "workflow:6ccb3a8f4b21c0d1b1bbdb46242e9dac",
       "text": "Keep the camera identity reset and retain the canvas scale across camera presets until an image load or resize recalculates it. Local batch work only, awaiting review and the usual alpha confirmation.",
       "evidence": "The delayed and blank-image camera switches failed on master and passed locally on bfe9ef6cc505. Chromium and WebKit showed the correct outlines before and after loading, with unchanged paint when reusing the same camera."
+    },
+    {
+      "at": "2026-12-26T16:55:05Z",
+      "by": "Build #238",
+      "text": "Use replacement PR #245 with the original contribution and our follow-up changes. Keep #238 open for alpha confirmation on the contributor’s setup.",
+      "evidence": "PR #245 at c7a5bf81d4d4d57878776b0a019ac8fe2a2911be contains deda82f2. Full local CI passed with all four visual shards, guard covered 8/8 changed lines. Shared static image paint shrank from 8276 to 4764 pixels in both engines before removing the scale reset. Both now preserve it.",
+      "newEvidence": "Dry-run push of the contributor head to the source branch returned HTTP 403 despite maintainer edits being enabled. The follow-up commits require the replacement branch.",
+      "replaces": "Keep the camera identity reset and retain the canvas scale across camera presets until an image load or resize recalculates it. Local batch work only, awaiting review and the usual alpha confirmation."
     }
   ],
   "flags": [],
@@ -115,6 +123,11 @@
       "at": "2026-12-26T15:17:37Z",
       "by": "workflow:6ccb3a8f4b21c0d1b1bbdb46242e9dac/agent",
       "action": "item set original"
+    },
+    {
+      "at": "2026-12-26T16:55:05Z",
+      "by": "Build #238",
+      "action": "position"
     }
   ],
   "pending": {
