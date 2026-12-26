@@ -7,8 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:3d04963466ff5329b983076275324750",
-    "since": "2026-12-26T11:37:22Z"
+    "name": "workflow:f1eb1e029336b6bf4f446501d1b4153f",
+    "since": "2026-12-26T14:23:44Z",
+    "from": "workflow:3d04963466ff5329b983076275324750"
   },
   "resolution": "fix",
   "problem": "Home Assistant uses the language codes nb, zh-Hans and es-419, which the card did not recognise, so the card was shown in English for those languages.",
@@ -33,6 +34,11 @@
     {
       "at": "2026-12-26T11:37:22Z",
       "by": "workflow:3d04963466ff5329b983076275324750",
+      "action": "claim"
+    },
+    {
+      "at": "2026-12-26T14:23:44Z",
+      "by": "workflow:f1eb1e029336b6bf4f446501d1b4153f",
       "action": "claim"
     }
   ]
