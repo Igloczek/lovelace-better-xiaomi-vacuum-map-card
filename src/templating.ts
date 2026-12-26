@@ -99,7 +99,7 @@ export function replaceInStr(
         if (typeof replaced === "object") {
             replaced = JSON.stringify(replaced);
         }
-        output = output.replaceAll(tv, `${replaced}`);
+        output = output.replaceAll(tv, () => `${replaced}`);
     });
     if (output.endsWith(Modifier.JSONIFY)) {
         const text = output.replace(Modifier.JSONIFY, "");

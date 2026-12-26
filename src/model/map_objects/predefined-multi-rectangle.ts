@@ -5,7 +5,7 @@ import { forwardHaptic } from "custom-card-helpers";
 
 import { Context } from "./context";
 import { PredefinedZoneConfig, ZoneType, ZoneWithRepeatsType } from "../../types/types";
-import { deleteFromArray, getDynamicPredefinedSelectionItems } from "../../utils";
+import { deleteFromArray, getDynamicPredefinedSelectionItems, hasCoordinates } from "../../utils";
 import { MapMode } from "../map_mode/map-mode";
 import { HomeAssistantFixed } from "../../types/fixes";
 import { PredefinedMapObject } from "./predefined-map-object";
@@ -27,7 +27,8 @@ export class PredefinedMultiRectangle extends PredefinedMapObject {
             .map(ps => ps as PredefinedZoneConfig)
             .filter(pzc => typeof pzc.zones === "string")
             .map(pzc => (pzc.zones as string).split(".attributes."))
-            .flatMap(z => getDynamicPredefinedSelectionItems(hass, z) as ZoneType[])
+            .flatMap(z => getDynamicPredefinedSelectionItems(hass, z))
+            .filter((z): z is ZoneType => hasCoordinates(z, 4))
             .map(
                 z =>
                     new PredefinedMultiRectangle(
