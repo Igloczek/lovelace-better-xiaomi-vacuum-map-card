@@ -7,9 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:246eb3c3a1e41705c1d5ab9c412ca4b8",
-    "since": "2026-12-26T14:29:46Z",
-    "from": "workflow:68c862d15eb4c7720f1a1087407d0cc5"
+    "name": "workflow:160185e40a9238a810661e25a20472bf",
+    "since": "2026-12-26T15:26:23Z",
+    "from": "workflow:246eb3c3a1e41705c1d5ab9c412ca4b8"
   },
   "resolution": "fix",
   "problem": "Pull request from an outside contributor (no linked issue or user report). In their terms: (1) one malformed item in an entity's list of zones or points broke the whole mode; (2) values containing `$` patterns (like `$&`) were changed when inserted into templates and messages. Explicit request: merge a change that fixes both.",
@@ -96,6 +96,11 @@
       "at": "2026-12-26T14:40:17Z",
       "by": "build-236",
       "action": "item set original"
+    },
+    {
+      "at": "2026-12-26T15:26:23Z",
+      "by": "workflow:160185e40a9238a810661e25a20472bf",
+      "action": "claim"
     }
   ],
   "pending": {
