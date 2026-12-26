@@ -33,6 +33,12 @@
       "by": "Build #240",
       "text": "Keep the contributor’s reciprocal wheel scaling. Replace the shared rounding tolerance with exact wheel scale limits while preserving pointer anchoring. Include regression coverage for both limits from intermediate scales. No action is needed from the contributor.",
       "evidence": "Local aedca73e, isolated test/visual/zoom-anchor.spec.ts in Chromium and WebKit. All 16 wheel limit cases failed on master 868e9993 (Ctrl +100/+120 and wheel +300/+400 stayed at 1, repeated +100 stalled at 0.66667). On b62d6cc3 both engines still returned 0.5000000037252903 after three +100 steps, 0.95846647 after +13 then +300, and 95 after −100 from 95. All 46 zoom tests passed locally with exact limits and rotated anchoring. No alpha or reporter confirmation. Batch verification pending."
+    },
+    {
+      "at": "2026-12-26T15:38:19Z",
+      "by": "workflow:ec95f9cbddef096c94838625fac43c16",
+      "text": "Keep the contributor’s reciprocal wheel scaling. Replace the shared rounding tolerance with exact wheel scale limits while preserving pointer anchoring. Include regression coverage for both limits from intermediate scales. No action is needed from the contributor.",
+      "evidence": "The PR still stalled after a 13 px step followed by 300 px and missed the exact minimum after three 100 px steps. With exact wheel targets, all 46 local Chromium and WebKit zoom tests passed, including rotated pointer anchoring."
     }
   ],
   "flags": [],
@@ -84,6 +90,11 @@
       "at": "2026-12-26T15:33:43Z",
       "by": "workflow:ec95f9cbddef096c94838625fac43c16",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T15:38:19Z",
+      "by": "workflow:ec95f9cbddef096c94838625fac43c16",
+      "action": "position"
     }
   ],
   "pending": {
