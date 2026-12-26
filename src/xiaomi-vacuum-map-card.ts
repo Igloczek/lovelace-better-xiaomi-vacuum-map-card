@@ -260,7 +260,7 @@ export class XiaomiVacuumMapCard extends LitElement {
      * icons re-render: they treat the vacuum as starting meanwhile (see `getIconHass`).
      */
     @state() serviceCallInFlight = false;
-    /** A new choice can have the same room ids as the one already sent. */
+    /** Identifies a fresh selection across edits and rebuilds that keep it. */
     selectionRevision = 0;
     /**
      * When the run button last sent a run (`Date.now()`), so the second tap of a double tap is not a

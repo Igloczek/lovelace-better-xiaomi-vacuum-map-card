@@ -97,6 +97,7 @@ function clearSelectionObjects(card: XiaomiVacuumMapCard): void {
  * not show the old preset's rooms, zones or points on the new preset's map.
  */
 export function clearPresetSelection(card: XiaomiVacuumMapCard): void {
+    card.selectionRevision++;
     card.selectedManualRectangles = [];
     card.selectedManualPoint = undefined;
     card.selectedManualPath.clear();
@@ -149,6 +150,7 @@ export function setCurrentMode(
     let held: SelectionSnapshot | undefined;
     const maxSelections = newMode?.maxSelections;
     if (!snapshot) {
+        card.selectionRevision++;
         card.selectedManualRectangles = [];
         card.selectedManualPoint = undefined;
         card.selectedManualPath.clear();
@@ -226,8 +228,7 @@ export function setCurrentMode(
     if (card.selectedMode !== newModeIndex && manual) forwardHaptic("selection");
     card.selectedMode = newModeIndex;
     placeDefaultRectangle(card);
-    if (snapshot) notifySelection(card);
-    else selectionChanged(card);
+    selectionChanged(card);
     // The selected objects were replaced; without this the map keeps drawing the old ones until
     // an unrelated update arrives.
     card.requestUpdate();
@@ -451,11 +452,6 @@ function dropKeptUnavailableRooms(card: XiaomiVacuumMapCard): void {
 }
 
 export function selectionChanged(card: XiaomiVacuumMapCard): void {
-    card.selectionRevision++;
-    notifySelection(card);
-}
-
-function notifySelection(card: XiaomiVacuumMapCard): void {
     dropKeptUnavailableRooms(card);
     selectionChangedFeedback(card);
 

@@ -125,6 +125,22 @@ function sentZones(card: CardHandle): number[][] {
 afterEach(() => window.localStorage.removeItem(ACTIVE_ROOM_RUN_STORE_KEY));
 
 describe("a started zone run on the map", () => {
+    it("clears editable zones added during dispatch and shows only the submitted zone", async () => {
+        const card = await mount();
+        let answer!: () => void;
+        vi.mocked(card.hass.callService).mockImplementation(
+            () => new Promise<undefined>(resolve => (answer = () => resolve(undefined))),
+        );
+        await run(card);
+        await plus(card);
+        expect(editableZones(card)).toHaveLength(2);
+        answer();
+        await settle(card.element);
+        expect(runZones(card)).toHaveLength(1);
+        expect(editableZones(card)).toHaveLength(0);
+        expect(card.element.selectedManualRectangles).toHaveLength(0);
+    });
+
     for (const selectionType of ["MANUAL_RECTANGLE", "MANUAL_ROTATABLE_RECTANGLE"]) {
         it(`${selectionType}: shows only the sent zones, without an editable zone or its controls`, async () => {
             const card = await mount([zoneMode(selectionType)]);

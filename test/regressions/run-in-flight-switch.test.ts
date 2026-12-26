@@ -90,33 +90,48 @@ function twoFloors(mode: ReturnType<typeof roomMode>) {
 }
 
 it.each([
-    { scenario: "same mode", taps: [0, 1], expected: ["1"] },
+    { scenario: "same mode", taps: [0, 1], expected: [] },
     { scenario: "return to first preset", taps: [1], expected: ["1"] },
-    { scenario: "reselect identical rooms", taps: [0, 0], expected: ["0"] },
+    { scenario: "reselect identical rooms", taps: [0, 0], expected: [] },
+    { scenario: "change repeats", taps: [], expected: [] },
+    { scenario: "same config", taps: [], expected: [] },
+    { scenario: "fresh selection in same mode", taps: [1], expected: ["1"] },
     { scenario: "unchanged", taps: [], expected: [] },
     { scenario: "unchanged after rebuild", taps: [], expected: [] },
     { scenario: "opt out", taps: [], expected: ["0"] },
-])("clears only the unchanged submitted selection ($scenario)", async ({ scenario, taps, expected }) => {
-    useHarnessClock();
-    const hass = withSecondCamera(fixtureHass(loadSyntheticFixture()));
-    const answer = delayService(hass);
-    const floors = twoFloors(roomMode("Rooms"));
-    const settings = scenario === "opt out" ? { ...floors, clean_selection_on_start: false } : floors;
-    const card = await mountCard(settings, hass);
-    await card.fireMapLoad();
-    await click(card, ".room-0-wrapper .room-outline");
-    await click(card, ".map-actions-item.main");
-    if (scenario === "return to first preset") {
-        await switchFloor(card, 1);
-        await switchFloor(card, 0);
-    }
-    if (scenario === "unchanged after rebuild") rebuildSelection(card.element);
-    for (const id of taps) await click(card, `.room-${id}-wrapper .room-outline`);
-    expect(selectedRooms(card)).toEqual(taps.length ? expected : ["0"]);
-    answer();
-    await settle(card.element);
-    expect(selectedRooms(card)).toEqual(expected);
-});
+])(
+    "clears the submitted selection unless a fresh one has started ($scenario)",
+    async ({ scenario, taps, expected }) => {
+        useHarnessClock();
+        const hass = withSecondCamera(fixtureHass(loadSyntheticFixture()));
+        const answer = delayService(hass);
+        const floors = twoFloors(roomMode("Rooms", { repeats_type: "EXTERNAL", max_repeats: 3 }));
+        const settings = scenario === "opt out" ? { ...floors, clean_selection_on_start: false } : floors;
+        const card = await mountCard(settings, hass);
+        await card.fireMapLoad();
+        await click(card, ".room-0-wrapper .room-outline");
+        await click(card, ".map-actions-item.main");
+        if (scenario === "return to first preset") {
+            await switchFloor(card, 1);
+            await switchFloor(card, 0);
+        }
+        if (scenario === "change repeats") {
+            await click(card, '.map-actions-item[aria-label="Repeats: 1"]');
+            expect(card.element.repeats).toBe(2);
+        }
+        if (scenario === "same config") {
+            card.element.setConfig({ ...settings });
+            await settle(card.element);
+        }
+        if (scenario === "fresh selection in same mode") setCurrentMode(card.element, 0);
+        if (scenario === "unchanged after rebuild") rebuildSelection(card.element);
+        for (const id of taps) await click(card, `.room-${id}-wrapper .room-outline`);
+        expect(selectedRooms(card)).toEqual([String(taps.at(-1) ?? 0)]);
+        answer();
+        await settle(card.element);
+        expect(selectedRooms(card)).toEqual(expected);
+    },
+);
 
 it("shows a templated run only on its original floor and keeps the new floor's selection", async () => {
     useHarnessClock();

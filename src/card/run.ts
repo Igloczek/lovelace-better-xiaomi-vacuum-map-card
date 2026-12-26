@@ -201,14 +201,9 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
             });
         }
     }
-    // A rebuild can replace the objects without a user edit, or drop a room that disappeared.
+    // Switching away and back starts a fresh selection even when both indices match again.
     const sameMode = card.presetIndex === presetIndex && card.selectedMode === selectedMode;
-    if (
-        sameMode &&
-        card.selectionRevision === selectionRevision &&
-        (currentPreset?.clean_selection_on_start ?? true) &&
-        (nothingSelected || JSON.stringify(selection) === JSON.stringify(card._getSelection(currentMode).selection))
-    ) {
+    if (sameMode && card.selectionRevision === selectionRevision && (currentPreset?.clean_selection_on_start ?? true)) {
         setCurrentMode(card, card.selectedMode);
     }
     selectionChanged(card);
