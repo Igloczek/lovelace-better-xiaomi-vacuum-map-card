@@ -6,7 +6,10 @@
   "kind": "pr",
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:3d04963466ff5329b983076275324750",
+    "since": "2026-12-26T11:37:22Z"
+  },
   "resolution": "fix",
   "problem": "Home Assistant uses the language codes nb, zh-Hans and es-419, which the card did not recognise, so the card was shown in English for those languages.",
   "acceptance": "With Home Assistant set to Norwegian Bokmål (nb), Simplified Chinese (zh-Hans) or Latin American Spanish (es-419) and no language set in the card, the card's texts appear in Norwegian, Chinese or Spanish instead of English.",
@@ -26,6 +29,11 @@
       "at": "2026-12-26T11:36:59Z",
       "by": "workflow:3d04963466ff5329b983076275324750/agent",
       "action": "init"
+    },
+    {
+      "at": "2026-12-26T11:37:22Z",
+      "by": "workflow:3d04963466ff5329b983076275324750",
+      "action": "claim"
     }
   ]
 }
