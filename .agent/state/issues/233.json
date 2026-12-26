@@ -18,7 +18,20 @@
     {
       "id": "original",
       "summary": "Picking another camera in the visual editor replaces the whole map_source, so crop, room_outlines and other options are lost. The contributor's pull request asks to keep them.",
-      "status": "open"
+      "status": "test-passing",
+      "evidence": {
+        "at": "2026-12-26T13:35:57Z",
+        "by": "workflow:cfccb91f793461ba4dbb88ed9ce7323d/agent",
+        "test": "test/regressions/editor-camera-map-source.test.ts — keeps the other map_source options when the camera changes; temporary editor-select-fallback.test.ts replace case also checked the rendered picker, config-changed and validateConfig. Both failed on bd81bf53 and passed with the 894a5288 editor diff."
+      },
+      "log": [
+        {
+          "status": "test-passing",
+          "at": "2026-12-26T13:35:57Z",
+          "by": "workflow:cfccb91f793461ba4dbb88ed9ce7323d/agent",
+          "test": "test/regressions/editor-camera-map-source.test.ts — keeps the other map_source options when the camera changes; temporary editor-select-fallback.test.ts replace case also checked the rendered picker, config-changed and validateConfig. Both failed on bd81bf53 and passed with the 894a5288 editor diff."
+        }
+      ]
     }
   ],
   "positions": [
@@ -52,6 +65,11 @@
       "at": "2026-12-26T13:35:25Z",
       "by": "workflow:cfccb91f793461ba4dbb88ed9ce7323d",
       "action": "position"
+    },
+    {
+      "at": "2026-12-26T13:35:57Z",
+      "by": "workflow:cfccb91f793461ba4dbb88ed9ce7323d/agent",
+      "action": "item set original"
     }
   ]
 }
