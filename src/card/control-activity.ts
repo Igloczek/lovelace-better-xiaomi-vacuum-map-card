@@ -73,6 +73,8 @@ export interface ActivityOptions {
      * bound it is "still running", not "still waiting".
      */
     runs?: boolean;
+    /** Show busy while rendering, but let the caller start the answer timer at dispatch. */
+    deferAnswerTimeout?: boolean;
 }
 
 export interface Activity extends ActivityOptions {
@@ -92,6 +94,13 @@ export class ActivityHandle {
         private readonly card: XiaomiVacuumMapCard,
         private readonly activity: Activity,
     ) {}
+
+    startAnswerTimeout(): number {
+        const { card, activity } = this;
+        const deadline = Date.now() + ACTIVITY_NO_ANSWER_MS;
+        activity.timers.push(window.setTimeout(() => stillWaiting(card, activity), ACTIVITY_NO_ANSWER_MS));
+        return deadline;
+    }
 
     /**
      * Home Assistant accepted the call. `unchanged` is the words that say it changed nothing (the
@@ -178,10 +187,11 @@ export function beginActivity(
             );
             publish(card);
         }, ACTIVITY_BUSY_DELAY_MS),
-        window.setTimeout(() => stillWaiting(card, activity), ACTIVITY_NO_ANSWER_MS),
     );
     if (previous) publish(card);
-    return new ActivityHandle(card, activity);
+    const handle = new ActivityHandle(card, activity);
+    if (!options.deferAnswerTimeout) handle.startAnswerTimeout();
+    return handle;
 }
 
 /** The call is still out at the bound: the control returns to rest and says so. */
@@ -253,6 +263,7 @@ function successOver(card: XiaomiVacuumMapCard, activity: Activity): void {
 function holdOver(card: XiaomiVacuumMapCard, activity: Activity): void {
     if (!isCurrent(card, activity)) return;
     card.activities.delete(activity.key);
+    clearAnnouncement(card, activity);
     const result = activity.reported?.();
     if (result && !result.reported && result.current) {
         showActionFeedback(

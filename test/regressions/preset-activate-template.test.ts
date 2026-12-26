@@ -174,7 +174,8 @@ it.each([false, true])(
         expect(calls.map(call => call[1])).toEqual(["first", "second"]);
         rejectFirst(new Error("Floor unavailable"));
         await settle(card.element);
-        expect(card.element.actionFeedbackPlace).toEqual({ kind: "map" });
+        expect(card.element.actionFeedbackPlace).toEqual({ kind: "previous-preset" });
+        expect(card.shadowRoot.querySelector(".map-feedback")?.textContent).toContain("Couldn't activate First");
         expect(card.element.actionFeedback.message).toMatchObject({
             tone: "failure",
             title: "Couldn't activate First",
@@ -252,4 +253,60 @@ it("retires the first success announcement when a retry is cancelled before the 
     executePresetsActivation(element);
     openNextPreset(element);
     expect(element.activityAnnouncement).toBe("");
+});
+
+it.each([false, true])(
+    "measures the no-answer window from dispatch after a slow render (switch: %s)",
+    async switched => {
+        const { element, hass, finish } = await pendingActivation();
+        vi.mocked(hass.callService).mockImplementationOnce(() => new Promise<never>(() => undefined));
+        await vi.advanceTimersByTimeAsync(5000);
+        finish();
+        await settle(element);
+        if (switched) {
+            openNextPreset(element);
+            openPreviousPreset(element);
+        }
+        await vi.advanceTimersByTimeAsync(ACTIVITY_NO_ANSWER_MS - 1000);
+        expect(element.actionFeedback.message).toBeFalsy();
+        executePresetsActivation(element);
+        expect(hass.connection.subscribeMessage).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(1000);
+        executePresetsActivation(element);
+        expect(hass.connection.subscribeMessage).toHaveBeenCalledTimes(2);
+    },
+);
+
+it.each(["map", "preset"])("keeps historical rejections independent of the current %s action", async action => {
+    const { element, hass, first, finish } = await pendingActivation();
+    let reject!: (error: Error) => void;
+    vi.mocked(hass.callService).mockImplementationOnce(
+        () =>
+            new Promise<never>((_, fail) => {
+                reject = fail;
+            }),
+    );
+    finish();
+    await settle(element);
+    element.setConfig({
+        ...first,
+        additional_presets: [config({ preset_name: "Second", activate: { service: "test.second" } })],
+    });
+    openNextPreset(element);
+    const run = action === "map" ? beginActivity(element, { kind: "map" }, { variant: "run" }) : undefined;
+    if (!run) {
+        vi.mocked(hass.callService).mockRejectedValueOnce(new Error("Second error"));
+        executePresetsActivation(element);
+        await settle(element);
+    }
+    reject(new Error("First error"));
+    await settle(element);
+    run?.accepted();
+    const message = element.actionFeedback.message;
+    expect(message?.reason).toContain("First error");
+    if (!run) {
+        expect(message?.title).toContain("Second");
+        expect(message?.reason).toContain("Second error");
+        expect(element.actionFeedbackPlace).toEqual({ kind: "control", key: "preset" });
+    }
 });

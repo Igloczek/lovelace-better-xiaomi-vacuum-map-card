@@ -25,14 +25,8 @@ import { getConfiguredRotation } from "./map-view";
 import { selectionChanged } from "./selection";
 import { captureCurrentSelection, clearPresetSelection, clearRoomSelection, setCurrentMode } from "./selection";
 import { callServiceForReason } from "./run";
-import { MAP_PLACE, PRESET_PLACE, reportFailure } from "./action-feedback";
-import {
-    ACTIVITY_NO_ANSWER_MS,
-    type ActivityHandle,
-    beginActivity,
-    isActivityRunning,
-    unchangedTitle,
-} from "./control-activity";
+import { feedbackAt, PRESET_PLACE, reportFailure } from "./action-feedback";
+import { type ActivityHandle, beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
 
 /**
  * Reads the preset's calibration from its source and normalises it (`normalizeCalibration`):
@@ -370,8 +364,7 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
     if (!preset?.activate || isActivityRunning(card, PRESET_PLACE, "tap")) return;
     const key = activationKey(card.presetIndex, preset);
     const sent = sentActivations.get(card) ?? new Map<string, number>();
-    const now = Date.now();
-    if ((sent.get(key) ?? 0) > now) return;
+    if ((sent.get(key) ?? 0) > Date.now()) return;
     sentActivations.set(card, sent);
     const schema = new ServiceCallSchema(preset.activate);
     const serviceCall = schema.apply(preset.entity, [], 0, {});
@@ -381,23 +374,27 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
         action: "tap",
         name: name || undefined,
         runs: serviceCall.domain === "script",
+        deferAnswerTimeout: true,
     });
     activations.set(card, activity);
     const failed = (reason: string): void => {
         activity.failed();
-        reportFailure(
-            card,
-            {
-                place: activations.get(card) === activity ? PRESET_PLACE : MAP_PLACE,
-                title: card._localize(["feedback.activation_failed", "{0}", name]),
-            },
-            reason,
-        );
+        const title = card._localize(["feedback.activation_failed", "{0}", name]);
+        const current = activations.get(card) === activity;
+        const visible = feedbackAt(card, PRESET_PLACE);
+        if (!current && visible?.tone === "failure") {
+            card.actionFeedback.update({
+                ...visible,
+                reason: [visible.reason, `${title}: ${reason}`].filter(Boolean).join("\n"),
+            });
+            return;
+        }
+        reportFailure(card, { place: current ? PRESET_PLACE : { kind: "previous-preset" }, title }, reason);
     };
     const send = async ({ domain, service, serviceData, target }: ServiceCall): Promise<void> => {
         if (activations.get(card) !== activity) return;
         const unchanged = unchangedTitle(card, domain, serviceData, target);
-        const deadline = now + ACTIVITY_NO_ANSWER_MS;
+        const deadline = activity.startAnswerTimeout();
         sent.set(key, deadline);
         const failure = await callServiceForReason(card, domain, service, serviceData, target);
         if (sent.get(key) === deadline) sent.delete(key);

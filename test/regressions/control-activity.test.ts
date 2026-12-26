@@ -456,6 +456,8 @@ describe("a dropdown icon shows the value that was chosen, never a check", () =>
         );
         await wait(card, 0);
         expect(glyph(trigger(card))).toBe("mdi:fan-speed-3");
+        await wait(card, DROPDOWN_HOLD_MS);
+        expect(card.element.activityAnnouncement).toBe("");
     });
 
     it("follows the vacuum again once 5 s passed without it reporting the chosen value", async () => {

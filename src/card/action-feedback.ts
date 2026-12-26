@@ -54,6 +54,8 @@ export type FeedbackPlace =
     | { kind: "run" }
     /** The map's own pill, for a tap on the map. */
     | { kind: "map" }
+    /** A previous activation shares the map pill, but no current action owns its failure. */
+    | { kind: "previous-preset" }
     /** An icon, a tile or the preset name, by its `feedbackKey`. */
     | { kind: "control"; key: string };
 
