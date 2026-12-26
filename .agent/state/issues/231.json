@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+  "issue": 231,
+  "title": "Pull request from an external contributor. As reported there: `evaluate_data_as_template` was ignored in the `activate` call of a preset, so the raw template text was sent. Request: render templates in activate calls. Proposed behaviour in the pull request: render the data first; if rendering fails, send nothing and show the error.",
+  "kind": "pr",
+  "reporter": "IoannisArmamentos",
+  "affectedUsers": [],
+  "owner": null,
+  "resolution": "fix",
+  "problem": "Pull request from an external contributor. As reported there: `evaluate_data_as_template` was ignored in the `activate` call of a preset, so the raw template text was sent. Request: render templates in activate calls. Proposed behaviour in the pull request: render the data first; if rendering fails, send nothing and show the error.",
+  "acceptance": "Activating a preset whose `activate` call has `evaluate_data_as_template: true` sends the service call with the rendered data, not the raw template text.",
+  "items": [
+    {
+      "id": "original",
+      "summary": "Pull request from an external contributor. As reported there: `evaluate_data_as_template` was ignored in the `activate` call of a preset, so the raw template text was sent. Request: render templates in activate calls. Proposed behaviour in the pull request: render the data first; if rendering fails, send nothing and show the error.",
+      "status": "open"
+    }
+  ],
+  "positions": [],
+  "flags": [],
+  "comments": [],
+  "closed": null,
+  "history": [
+    {
+      "at": "2026-12-26T11:36:18Z",
+      "by": "workflow:2491f8e96dc8acc79e231e0ef33f25eb/agent",
+      "action": "init"
+    }
+  ]
+}
