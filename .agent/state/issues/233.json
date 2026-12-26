@@ -71,6 +71,12 @@
       "by": "workflow:bd86987e9c75d47f178a219f40538ac3",
       "text": "Accept the contributor’s approach. When the editor selects a camera, keep compatible map_source options and remove image because the two sources are mutually exclusive. Include regression coverage for clearing and reselecting a camera and validating the resulting configuration. No action is needed from the contributor.",
       "evidence": "With the change merged in #244, Home Assistant retained the new camera, crop, room outlines and label settings in Chromium and WebKit. Picker tests also passed configuration validation after clearing and reselecting a camera."
+    },
+    {
+      "at": "2026-12-26T16:41:18Z",
+      "by": "workflow:c1353ff40e68a2988c86f9c8c330c301",
+      "text": "Accept the contributor’s approach. When the editor selects a camera, keep compatible map_source options and remove image because the two sources are mutually exclusive. Include regression coverage for clearing and reselecting a camera and validating the resulting configuration. No action is needed from the contributor.",
+      "evidence": "editor.spec.ts reproduced the loss. With #244, Home Assistant retained the new camera, crop, room outlines and label settings in Chromium and WebKit. Picker tests verified that the configuration passed validation after replacement and reselection."
     }
   ],
   "flags": [],
@@ -167,6 +173,11 @@
       "at": "2026-12-26T16:36:30Z",
       "by": "workflow:c1353ff40e68a2988c86f9c8c330c301",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T16:41:18Z",
+      "by": "workflow:c1353ff40e68a2988c86f9c8c330c301",
+      "action": "position"
     }
   ],
   "pending": {
