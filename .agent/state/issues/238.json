@@ -82,6 +82,12 @@
       "evidence": "bee002b94c5e26d39f531c685433fb0221c8b204 passed 13 targeted tests, full CI locally and the guard. Two bounds changes with stable ids failed on c7a5bf81 and now preserve the selection and draw the updated polygon.",
       "newEvidence": "Review 6515893626 reproduced for a second camera changing bounds during load with failed pixel detection. Uncalibrated cameras hide the layer. The same-camera variant also failed on master.",
       "replaces": "Use replacement PR #245 with the original contribution and our follow-up changes. Keep #238 open for alpha confirmation on the contributor’s setup."
+    },
+    {
+      "at": "2026-12-26T17:38:47Z",
+      "by": "workflow:9ad84e47b31013a2ecff8edc9def8748",
+      "text": "Keep the camera reset and refresh fallback outlines on a new snapshot when detection fails. PR #245 still needs review of the new head and an alpha before confirmation.",
+      "evidence": "Master retained the previous camera’s outline during loading and reused detection on a blank second image. Both fallback bounds tests failed on c7a5bf81. All five regression cases passed on bee002b9."
     }
   ],
   "flags": [],
@@ -188,6 +194,11 @@
       "at": "2026-12-26T17:35:53Z",
       "by": "workflow:9ad84e47b31013a2ecff8edc9def8748",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T17:38:47Z",
+      "by": "workflow:9ad84e47b31013a2ecff8edc9def8748",
+      "action": "position"
     }
   ],
   "pending": {
