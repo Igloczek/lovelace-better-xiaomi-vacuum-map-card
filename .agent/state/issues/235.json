@@ -21,7 +21,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-26T14:49:49Z",
+      "by": "workflow:d2ba1d6a7cea170ae35d56167c35ba5e",
+      "text": "Pursue the live_path fix in #235 independently of #239. Keep the reopen regression scenario and replace the 15-minute cutoff with evidence that the earlier run ended. Evaluate vacuum state history for ambiguous reopens. Without reliable evidence, preserving the path can still join separate runs, so full acceptance remains open. No changes are needed from the contributor now.",
+      "evidence": "In a model probe, the proposed rule joined separate runs 15 minutes apart and erased the earlier path after a 30-minute dropout. A missed pause and resume can produce the same timestamps as a new run. A saved paused state also kept the old path even when another run began."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -40,6 +47,11 @@
       "at": "2026-12-26T14:45:55Z",
       "by": "workflow:d2ba1d6a7cea170ae35d56167c35ba5e",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T14:49:49Z",
+      "by": "workflow:d2ba1d6a7cea170ae35d56167c35ba5e",
+      "action": "position"
     }
   ]
 }
