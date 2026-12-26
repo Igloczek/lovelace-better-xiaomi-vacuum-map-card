@@ -7,8 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:ae46b3e552355518a3ca9d35baf18ed6",
-    "since": "2026-12-26T11:37:12Z"
+    "name": "workflow:cfccb91f793461ba4dbb88ed9ce7323d",
+    "since": "2026-12-26T13:32:16Z",
+    "from": "workflow:ae46b3e552355518a3ca9d35baf18ed6"
   },
   "resolution": "fix",
   "problem": "Picking another camera in the visual editor replaces the whole map_source, so crop, room_outlines and other options are lost. The contributor's pull request asks to keep them.",
@@ -33,6 +34,11 @@
     {
       "at": "2026-12-26T11:37:12Z",
       "by": "workflow:ae46b3e552355518a3ca9d35baf18ed6",
+      "action": "claim"
+    },
+    {
+      "at": "2026-12-26T13:32:16Z",
+      "by": "workflow:cfccb91f793461ba4dbb88ed9ce7323d",
       "action": "claim"
     }
   ]
