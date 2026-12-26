@@ -27,6 +27,14 @@
       "by": "workflow:2ea8a970729c0434d227958b80d25e9c",
       "text": "Keep the PR’s capture of the originating map before template rendering. Extend cleanup so it clears only the submitted selection when unchanged and automatic clearing is enabled. Cover reselection in the same mode and switching away and back. No changes are needed from the contributor.",
       "evidence": "In delayed-response tests, the patch kept the run on the original floor and preserved the selection after a one-way switch. It still cleared a new room choice when the mode and preset indices matched again."
+    },
+    {
+      "at": "2026-12-26T15:53:18Z",
+      "by": "workflow:8aee7098c19c76c27a6721cb1fc3356e",
+      "text": "Keep the PR’s capture of the starting map before template rendering. With automatic clearing enabled, preserve only fresh selections made after Clear or a mode or preset switch, including switching away and back. When Home Assistant accepts the run, clear the submitted selection even after same-mode edits, repeat changes or a configuration refresh. No contributor action is needed.",
+      "evidence": "Local delayed-response tests preserved the new selection after a switch or round trip and showed the templated run only on its starting floor. All 21 focused room and zone tests passed with the revised cleanup.",
+      "newEvidence": "Five tests failed under the previously announced rule. Preserving every edit left submitted rooms selected and two editable zones visible after sending one, risking duplicate submissions. Repeat changes and reapplying the same configuration also prevented cleanup.",
+      "replaces": "Keep the PR’s capture of the originating map before template rendering. Extend cleanup so it clears only the submitted selection when unchanged and automatic clearing is enabled. Cover reselection in the same mode and switching away and back. No changes are needed from the contributor."
     }
   ],
   "flags": [],
@@ -73,6 +81,11 @@
       "at": "2026-12-26T15:50:10Z",
       "by": "workflow:8aee7098c19c76c27a6721cb1fc3356e",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T15:53:18Z",
+      "by": "workflow:8aee7098c19c76c27a6721cb1fc3356e",
+      "action": "position"
     }
   ],
   "pending": {
