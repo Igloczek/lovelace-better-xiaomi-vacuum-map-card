@@ -81,14 +81,34 @@ it("skips rendering when only an unrelated entity changes", async () => {
     expect(render).not.toHaveBeenCalled();
 });
 
-it.each([
+const malformedConditions = [
     { shape: "a null entry", conditions: [null] },
     { shape: "a mapping instead of a list", conditions: { entity: SWITCH, value: "on" } },
-])("keeps the config error visible after a hass update when conditions contain $shape", async ({ conditions }) => {
-    useHarnessClock();
-    const card = await mountCard(config({ conditions }), fixtureHass(loadSyntheticFixture()));
-    expect(card.shadowRoot.querySelector("hui-error-card, pre")).not.toBeNull();
+];
 
-    await card.updateHass(withState(card.hass, SWITCH, { state: "on" }).hass);
-    expect(card.shadowRoot.querySelector("hui-error-card, pre")).not.toBeNull();
-});
+it.each(malformedConditions)(
+    "keeps the config error visible after a hass update when conditions contain $shape",
+    async ({ conditions }) => {
+        useHarnessClock();
+        const card = await mountCard(config({ conditions }), fixtureHass(loadSyntheticFixture()));
+        expect(card.shadowRoot.querySelector("hui-error-card, pre")).not.toBeNull();
+
+        await card.updateHass(withState(card.hass, SWITCH, { state: "on" }).hass);
+        expect(card.shadowRoot.querySelector("hui-error-card, pre")).not.toBeNull();
+    },
+);
+
+it.each(malformedConditions)(
+    "keeps the old configuration warning after a hass update with $shape",
+    async ({ conditions }) => {
+        useHarnessClock();
+        const card = await mountCard(
+            config({ map_camera: "camera.vacuum_map", conditions }),
+            fixtureHass(loadSyntheticFixture()),
+        );
+        expect(card.shadowRoot.textContent).toMatch(/old configuration/i);
+
+        await card.updateHass(withState(card.hass, SWITCH, { state: "on" }).hass);
+        expect(card.shadowRoot.textContent).toMatch(/old configuration/i);
+    },
+);

@@ -100,7 +100,7 @@ export function getAllAvailablePresets(card: XiaomiVacuumMapCard): CardPresetCon
  * preset's entities, while the conditions of the others decide which presets are offered.
  */
 export function presetConditionsChanged(card: XiaomiVacuumMapCard, oldHass: HomeAssistantFixed | undefined): boolean {
-    if (card.configErrors.length > 0 || !oldHass || !card.hass) return false;
+    if (card.oldConfig || card.configErrors.length > 0 || !oldHass || !card.hass) return false;
     const entities = getAllPresets(card).flatMap(p => (p.conditions ?? []).flatMap(c => c.entity ?? []));
     return checkIfEntitiesChanged(entities, oldHass, card.hass);
 }
