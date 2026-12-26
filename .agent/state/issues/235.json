@@ -6,7 +6,10 @@
   "kind": "pr",
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:bb65cfd78491fc3229500b1bc7fe194e",
+    "since": "2026-12-26T12:00:33Z"
+  },
   "resolution": "fix",
   "problem": "If a vacuum run ended and another one started while the card was closed, `live_path` joined both runs into one path.",
   "acceptance": "With `live_path` on, when one run ends and another starts while the card is closed, reopening the card during the new run shows only the new run's path, not joined to the earlier one. Reopening the card during the same run, including one that was paused and resumed, still continues its path.",
@@ -26,6 +29,11 @@
       "at": "2026-12-26T12:00:09Z",
       "by": "workflow:bb65cfd78491fc3229500b1bc7fe194e/agent",
       "action": "init"
+    },
+    {
+      "at": "2026-12-26T12:00:33Z",
+      "by": "workflow:bb65cfd78491fc3229500b1bc7fe194e",
+      "action": "claim"
     }
   ]
 }
