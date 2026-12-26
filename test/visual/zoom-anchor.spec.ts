@@ -141,6 +141,45 @@ function expectAt(actual: Point, expected: Point, label: string): void {
     ).toBeLessThanOrEqual(TOLERANCE);
 }
 
+test.describe("zooming out with the wheel", () => {
+    test("undoes a zoom-in step of the same size", async ({ page }) => {
+        await mount(page, 0);
+        const start = await probe(page);
+        await page.mouse.move(start.x, start.y);
+        await page.mouse.wheel(0, -100);
+        await expect.poll(() => scale(page)).toBeCloseTo(WHEEL_STEP, 3);
+        await page.mouse.wheel(0, 100);
+        await expect.poll(() => scale(page)).toBeCloseTo(1, 3);
+        await nextLayout(page);
+        expectAt(await probe(page), start, "after zooming in and out");
+    });
+
+    // One step of a trackpad pinch (Control) or a fast wheel used to be ignored from 100 and 300 px.
+    for (const { control, deltaY } of [
+        { control: true, deltaY: 120 },
+        { control: false, deltaY: 400 },
+    ]) {
+        test(`${control ? "Control + " : ""}${deltaY} px stops at the smallest scale`, async ({ page }) => {
+            await mount(page, 0);
+            const centre = await mapCentre(page);
+            await page.mouse.move(centre.x, centre.y);
+            if (control) await page.keyboard.down("Control");
+            await page.mouse.wheel(0, deltaY);
+            await expect.poll(() => scale(page)).toBe(0.5);
+        });
+    }
+
+    test("ordinary steps reach the smallest scale", async ({ page }) => {
+        await mount(page, 0);
+        const centre = await mapCentre(page);
+        await page.mouse.move(centre.x, centre.y);
+        for (const expected of [0.75, 0.5625, 0.5]) {
+            await page.mouse.wheel(0, 100);
+            await expect.poll(() => scale(page)).toBeCloseTo(expected, 3);
+        }
+    });
+});
+
 for (const rotation of ROTATIONS) {
     test.describe(`map rotated ${rotation}°`, () => {
         test("the mouse wheel zooms about the point under the pointer", async ({ page }) => {
