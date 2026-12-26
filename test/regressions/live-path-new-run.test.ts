@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { loadLivePath, saveLivePath } from "../../src/model/live-path";
+import { LIVE_PATH_STORE_KEY, loadLivePath, saveLivePath } from "../../src/model/live-path";
 import { fixtureConfig, fixtureHass, loadSyntheticFixture, mountCard, useHarnessClock } from "../harness";
 
 const CAMERA = "camera.vacuum_map";
@@ -176,3 +176,27 @@ it("discards a detached card's reply and checks again on the next reopen", async
     await finish("docked");
     expect(loadLivePath(key)?.points).toEqual(path);
 });
+
+it.each(["before movement", "before reply", "storage event"])(
+    "keeps pending history when another vacuum saves its path (%s)",
+    async timing => {
+        const { card, finish } = await reopenPending();
+        const move = () => card.updateHass(snapshot(300, short, long));
+        if (timing === "before reply") await move();
+        const otherKey = "vacuum.other|camera.other";
+        saveLivePath(otherKey, { points: [[900, 900]], vacuumState: "cleaning" });
+        if (timing === "storage event") {
+            window.dispatchEvent(new StorageEvent("storage", { key: LIVE_PATH_STORE_KEY }));
+        }
+        if (timing !== "before reply") await move();
+        await finish("docked");
+        const expected = [
+            [200, 200],
+            [300, 300],
+        ];
+        expect(card.element.livePath?.points).toEqual(expected);
+        expect(loadLivePath(key)?.points).toEqual(expected);
+        expect(loadLivePath(otherKey)?.points).toEqual([[900, 900]]);
+        await card.cleanup();
+    },
+);

@@ -50,6 +50,16 @@ function timestamp(value: string | undefined): number | undefined {
     return Number.isNaN(time) ? undefined : time;
 }
 
+// A write for any vacuum reparses every track in the shared storage entry.
+function sameTrack(a: LivePathTrack | undefined, b: LivePathTrack | undefined): boolean {
+    if (a === b) return true;
+    if (!a || !b || a.vacuumState !== b.vacuumState || a.seenAt !== b.seenAt) return false;
+    return (
+        a.points.length === b.points.length &&
+        a.points.every(([x, y], i) => x === b.points[i][0] && y === b.points[i][1])
+    );
+}
+
 interface PendingHistory {
     key: string;
     stored: LivePathTrack;
@@ -81,7 +91,7 @@ async function resolveHistory(
     if (pendingHistory.get(card) !== pending) return;
     pendingHistory.delete(card);
     const current = loadLivePath(pending.key);
-    if (current !== pending.stored) {
+    if (!sameTrack(current, pending.stored)) {
         card.livePath = current;
         card.requestUpdate();
         return;
@@ -120,7 +130,7 @@ export function advanceCardLivePath(card: XiaomiVacuumMapCard): void {
     const seenAt = timestamp(vacuum?.last_updated);
     const changedAt = timestamp(vacuum?.last_changed);
     let pending = pendingHistory.get(card);
-    if (pending && (pending.key !== key || pending.stored !== stored)) {
+    if (pending && (pending.key !== key || !sameTrack(pending.stored, stored))) {
         pendingHistory.delete(card);
         pending = undefined;
     }
@@ -192,7 +202,7 @@ export function handleLivePathStorage(card: XiaomiVacuumMapCard, event: StorageE
     const key = card.livePathReadFor?.key;
     if (key === undefined) return;
     const stored = loadLivePath(key);
-    if (stored === card.livePath) return;
+    if (sameTrack(stored, pendingHistory.get(card)?.stored ?? card.livePath)) return;
     pendingHistory.delete(card);
     card.livePath = stored;
     card.requestUpdate();
