@@ -403,6 +403,9 @@ export default class PinchZoom extends HTMLElement {
      * Update transform values without checking bounds. This is only called in setTransform.
      */
     private _updateTransform(scale: number, x: number, y: number, allowChangeEvent: boolean) {
+        // A step that ends on a limit can miss it by a rounding error.
+        if (Math.abs(scale - this.minScale) < 1e-9) scale = this.minScale;
+        if (Math.abs(scale - this.maxScale) < 1e-9) scale = this.maxScale;
         // Avoid scaling to zero
         if (scale < this.minScale) return;
         if (scale > this.maxScale) return;
@@ -461,10 +464,14 @@ export default class PinchZoom extends HTMLElement {
 
         // ctrlKey is true when pinch-zooming on a trackpad.
         const divisor = ctrlKey ? 100 : 300;
-        const scaleDiff = 1 - deltaY / divisor;
+        // Zooming out divides by the factor zooming in multiplies by: `1 - deltaY / divisor` reached
+        // zero or less for a large step, which was then ignored.
+        const step = 1 + Math.abs(deltaY) / divisor;
+        const scale = deltaY > 0 ? this.scale / step : this.scale * step;
 
         this._applyChange({
-            scaleDiff,
+            // A step past a limit stops at the limit.
+            scaleDiff: Math.min(Math.max(scale, this.minScale), this.maxScale) / this.scale,
             originX: event.clientX - contentOrigin.x,
             originY: event.clientY - contentOrigin.y,
             allowChangeEvent: true,
