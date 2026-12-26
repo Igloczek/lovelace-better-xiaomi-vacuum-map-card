@@ -18,7 +18,20 @@
     {
       "id": "original",
       "summary": "After switching to a preset with another camera, rooms with the same ids were drawn with the previous camera's outlines until the new image was processed.",
-      "status": "open"
+      "status": "test-passing",
+      "evidence": {
+        "at": "2026-12-26T15:17:37Z",
+        "by": "workflow:6ccb3a8f4b21c0d1b1bbdb46242e9dac/agent",
+        "test": "test/regressions/preset-switch-room-outlines.test.ts — drops the old outline and colour hit test before loading the floor with swapped ids, plus the equal-geometry blank-image case. Both failed on origin/master and passed on bfe9ef6cc505. Pixel coverage in test/visual/preset-switch.spec.ts."
+      },
+      "log": [
+        {
+          "status": "test-passing",
+          "at": "2026-12-26T15:17:37Z",
+          "by": "workflow:6ccb3a8f4b21c0d1b1bbdb46242e9dac/agent",
+          "test": "test/regressions/preset-switch-room-outlines.test.ts — drops the old outline and colour hit test before loading the floor with swapped ids, plus the equal-geometry blank-image case. Both failed on origin/master and passed on bfe9ef6cc505. Pixel coverage in test/visual/preset-switch.spec.ts."
+        }
+      ]
     }
   ],
   "positions": [
@@ -97,6 +110,11 @@
       "at": "2026-12-26T15:17:09Z",
       "by": "workflow:6ccb3a8f4b21c0d1b1bbdb46242e9dac",
       "action": "position"
+    },
+    {
+      "at": "2026-12-26T15:17:37Z",
+      "by": "workflow:6ccb3a8f4b21c0d1b1bbdb46242e9dac/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
