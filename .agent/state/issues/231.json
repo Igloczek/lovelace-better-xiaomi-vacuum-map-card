@@ -21,7 +21,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-26T14:13:18Z",
+      "by": "workflow:6d9d094da784a94a1a0b2c9e7ce1b029",
+      "text": "Accept the shared renderer for preset activation, including reporting render failures without sending a call. Adapt #231 so switching presets lets the new preset activate once and discards late results and errors from the previous render. Keep duplicate-tap protection for the same preset. No changes are needed from the contributor.",
+      "evidence": "The activation regression sent literal Jinja on master and rendered data with the patch. A delayed-render test showed that switching from A to B blocked B’s activation and sent A’s call after B was selected."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -40,6 +47,11 @@
       "at": "2026-12-26T14:09:26Z",
       "by": "workflow:6d9d094da784a94a1a0b2c9e7ce1b029",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T14:13:18Z",
+      "by": "workflow:6d9d094da784a94a1a0b2c9e7ce1b029",
+      "action": "position"
     }
   ]
 }
