@@ -1,84 +1,83 @@
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 import { setPresetIndex } from "../../src/card/presets";
-import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
-import type { RoomColorDetection } from "../../src/model/room-color-detector";
-import {
-    fixtureConfig,
-    fixtureHass,
-    loadSyntheticFixture,
-    mountCard,
-    SECOND_CAMERA,
-    settle,
-    useHarnessClock,
-    withSecondCamera,
-} from "../harness";
+import { handleRoomColorClick } from "../../src/card/rooms";
+import { RoomColorDetector } from "../../src/model/room-color-detector";
+import { apartment, floor, map, presets, secondFloor } from "../fixtures/apartment/presets";
+import { fixtureHass, loadSyntheticFixture, mountCard, settle, useHarnessClock, type CardHandle } from "../harness";
 
-const config = (overrides: Record<string, unknown> = {}): XiaomiVacuumMapCardConfig =>
-    ({
-        ...fixtureConfig(loadSyntheticFixture()),
-        tiles: [],
-        icons: [],
-        persist_map_view: false,
-        ...overrides,
-    }) as unknown as XiaomiVacuumMapCardConfig;
+let card: CardHandle;
 
-const roomMode = (name: string, overrides: Record<string, unknown> = {}) => ({
-    name,
-    icon: "mdi:floor-plan",
-    selection_type: "ROOM",
-    service_call_schema: { service: "test.run", service_data: { rooms: "[[selection]]", repeats: "[[repeats]]" } },
-    ...overrides,
+afterEach(async () => {
+    await card?.cleanup();
+    vi.restoreAllMocks();
 });
 
-/** Outlines traced on the first camera's image, for a room id the second camera uses too. */
-const FIRST_CAMERA_DETECTION: RoomColorDetection = {
-    width: 9,
-    height: 9,
-    regions: [
-        {
-            id: "7",
-            colorKey: 1,
-            center: [4, 3],
-            outline: [
-                [1, 1],
-                [7, 1],
-                [7, 7],
-            ],
-        },
-    ],
-    roomIdByColor: new Map([[1, "7"]]),
-    labels: new Int16Array(81),
-    labelRoomIds: ["7"],
-};
-
-async function openSecondPreset(camera: string): Promise<{ outline?: string | null; detection?: RoomColorDetection }> {
+async function mount(swap: boolean) {
     useHarnessClock();
-    const map_modes = [roomMode("Rooms")];
-    const card = await mountCard(
-        config({
-            preset_name: "First",
-            map_modes,
-            additional_presets: [{ ...config(), preset_name: "Second", map_source: { camera }, map_modes }],
-        }),
-        withSecondCamera(fixtureHass(loadSyntheticFixture())),
+    const hass = fixtureHass(loadSyntheticFixture());
+    hass.states[apartment.entity_id] = apartment;
+    hass.states[floor] = secondFloor(swap);
+    const pixels = new Uint8ClampedArray(map.data);
+    vi.spyOn(RoomColorDetector, "detect").mockImplementation((_image, rooms, converter) =>
+        RoomColorDetector.detectFromImageData({ width: map.width, height: map.height, data: pixels }, rooms, converter),
     );
-    await card.fireMapLoad();
-    card.element.roomColorDetection = FIRST_CAMERA_DETECTION;
-    setPresetIndex(card.element, 1, true);
+    card = await mountCard(presets(), hass);
+    await card.fireMapLoad(map);
     await settle(card.element, 500);
-    return {
-        outline: card.shadowRoot.querySelector(".room-7-wrapper .room-outline")?.getAttribute("points"),
-        detection: card.element.roomColorDetection,
-    };
+    expect(card.element.roomColorDetection?.regions.map(region => region.id)).toEqual(
+        expect.arrayContaining(["10", "11"]),
+    );
+    return pixels;
 }
 
-it("does not draw the previous camera's outlines on the new preset", async () => {
-    const { outline } = await openSecondPreset(SECOND_CAMERA);
-    expect(outline).toBe("10, 10 30, 10 30, 30 10, 30");
+async function switchTo(index: number) {
+    setPresetIndex(card.element, index, true);
+    await settle(card.element, 500);
+}
+
+function outline(id: number) {
+    return card.shadowRoot.querySelector(`.room-${id}-wrapper .room-outline`)?.getAttribute("points");
+}
+
+async function tapKitchen() {
+    vi.spyOn(card.element, "_getMousePosition").mockReturnValue({
+        x: 60 * card.element.realScale,
+        y: 30 * card.element.realScale,
+    } as never);
+    handleRoomColorClick(card.element, new MouseEvent("click"));
+    await settle(card.element);
+    return card.element.selectedRooms.map(room => String(room.toVacuum()));
+}
+
+it("drops the old outline and colour hit test before loading the floor with swapped ids", async () => {
+    await mount(true);
+    const kitchen = outline(10);
+    expect(kitchen).toBeTruthy();
+    await switchTo(2);
+    expect.soft(outline(10)).not.toBe(kitchen);
+    expect.soft(await tapKitchen()).toEqual([]);
+    await card.fireMapLoad(map);
+    expect(outline(11)).toBe(kitchen);
+    expect(await tapKitchen()).toEqual(["11"]);
 });
 
-it("keeps the outlines when the preset shows the same camera, whose image does not load again", async () => {
-    const { detection } = await openSecondPreset("camera.vacuum_map");
-    expect(detection).toBe(FIRST_CAMERA_DETECTION);
+it("traces equal geometry afresh even when the new camera returns a blank image", async () => {
+    const pixels = await mount(false);
+    await switchTo(2);
+    pixels.fill(0);
+    await card.fireMapLoad(map);
+    expect(RoomColorDetector.detect).toHaveBeenCalledTimes(2);
+    expect(card.element.selectableRooms.some(room => room.hasImageOutline)).toBe(false);
+    expect(await tapKitchen()).toEqual([]);
+});
+
+it("keeps the detection and tap targets on the same camera without another load", async () => {
+    await mount(true);
+    const detection = card.element.roomColorDetection;
+    const kitchen = outline(10);
+    await switchTo(1);
+    expect(card.element.roomColorDetection).toBe(detection);
+    expect(outline(10)).toBe(kitchen);
+    expect(await tapKitchen()).toEqual(["10"]);
 });
