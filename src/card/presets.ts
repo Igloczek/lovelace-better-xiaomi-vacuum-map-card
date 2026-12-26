@@ -14,6 +14,9 @@ import { sortByOrder } from "../model/generators/override-list";
 import { CoordinatesConverter } from "../model/map_objects/coordinates-converter";
 import { CalibrationResult, normalizeCalibration } from "../model/map_objects/calibration";
 import { ServiceCallSchema } from "../model/map_mode/service-call-schema";
+import type { ServiceCall } from "../model/map_mode/service-call";
+import { renderServiceCall } from "../model/map_mode/render-service-call";
+import { errorMessage } from "../utils";
 import { isCameraRoomsKnown } from "../model/source-availability";
 import { isUnavailableState } from "../localize/hass/entity";
 import { SelectionType } from "../model/map_mode/selection-type";
@@ -23,7 +26,7 @@ import { selectionChanged } from "./selection";
 import { captureCurrentSelection, clearPresetSelection, clearRoomSelection, setCurrentMode } from "./selection";
 import { callServiceForReason } from "./run";
 import { PRESET_PLACE, reportFailure } from "./action-feedback";
-import { beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
+import { type ActivityHandle, beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
 
 /**
  * Reads the preset's calibration from its source and normalises it (`normalizeCalibration`):
@@ -137,6 +140,9 @@ export function openNextPreset(card: XiaomiVacuumMapCard): void {
 /** The latest `setPresetIndex` call per card; an icon and tile generation of an older one is dropped. */
 const presetGenerations = new WeakMap<XiaomiVacuumMapCard, number>();
 
+/** All presets share one control. Its handle distinguishes visits even after switching back. */
+const activations = new WeakMap<XiaomiVacuumMapCard, ActivityHandle>();
+
 /** Cards whose preset was set before hass: their mode is set up by the first hass, not kept. */
 const modeAwaitingHass = new WeakSet<XiaomiVacuumMapCard>();
 
@@ -177,6 +183,8 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
     // switch it would overwrite this preset's stored view instead.
     if (index !== card.presetIndex) {
         card.pendingMapViewReset = false;
+        activations.get(card)?.failed();
+        activations.delete(card);
     }
     // must happen before the reset below, so that the reset is not persisted for the preset we are leaving
     card.restoredMapViewKey = undefined;
@@ -344,24 +352,14 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
     const schema = new ServiceCallSchema(preset.activate);
     const serviceCall = schema.apply(preset.entity, [], 0, {});
     const name = preset.preset_name ?? "";
-    const unchanged = unchangedTitle(card, serviceCall.domain, serviceCall.serviceData, serviceCall.target);
     const activity = beginActivity(card, PRESET_PLACE, {
         variant: "control",
         action: "tap",
         name: name || undefined,
         runs: serviceCall.domain === "script",
     });
-    void callServiceForReason(
-        card,
-        serviceCall.domain,
-        serviceCall.service,
-        serviceCall.serviceData,
-        serviceCall.target,
-    ).then(failure => {
-        if (failure === undefined) {
-            activity.accepted(unchanged);
-            return;
-        }
+    activations.set(card, activity);
+    const failed = (reason: string): void => {
         activity.failed();
         reportFailure(
             card,
@@ -369,9 +367,23 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
                 place: PRESET_PLACE,
                 title: card._localize(["feedback.activation_failed", "{0}", name]),
             },
-            failure,
+            reason,
         );
-    });
+    };
+    const send = async ({ domain, service, serviceData, target }: ServiceCall): Promise<void> => {
+        if (activations.get(card) !== activity) return;
+        const unchanged = unchangedTitle(card, domain, serviceData, target);
+        const failure = await callServiceForReason(card, domain, service, serviceData, target);
+        if (failure !== undefined) failed(failure);
+        else if (activations.get(card) === activity) activity.accepted(unchanged);
+    };
+    if (schema.evaluateDataAsTemplate && serviceCall.serviceData && card.hass) {
+        renderServiceCall(card.hass, serviceCall).then(send, (e: unknown) => {
+            if (activations.get(card) === activity) failed(errorMessage(e));
+        });
+    } else {
+        void send(serviceCall);
+    }
 }
 
 export function setPreset(card: XiaomiVacuumMapCard, config: CardPresetConfig): void {

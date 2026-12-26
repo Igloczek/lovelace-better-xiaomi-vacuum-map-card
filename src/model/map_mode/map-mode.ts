@@ -14,8 +14,7 @@ import {
 import { localize } from "../../localize/localize";
 import { ServiceCall } from "./service-call";
 import { PlatformGenerator } from "../generators/platform-generator";
-import { evaluateJinjaTemplate, normalizeJinjaQuotes, replaceInTarget } from "../../templating";
-import { Modifier } from "./modifier";
+import { renderServiceCall } from "./render-service-call";
 import { HomeAssistantFixed } from "../../types/fixes";
 import { isHaVersionBefore } from "../ha-version";
 import { visibleText } from "../visible-text";
@@ -170,30 +169,8 @@ export class MapMode {
         repeats: number,
         selectionVariables: VariablesStorage,
     ): Promise<ServiceCall> {
-        let serviceCall = this._applyData(schema, entityId, selection, repeats, selectionVariables);
-        if (schema.evaluateDataAsTemplate) {
-            // A failed evaluation throws: sending the unevaluated `{{ }}` text to the vacuum would be
-            // wrong, and the caller reports the failure instead of doing nothing.
-            const template = normalizeJinjaQuotes(JSON.stringify(serviceCall.serviceData));
-            let output: string | Record<string, unknown>;
-            try {
-                output = await evaluateJinjaTemplate(hass, template);
-            } catch (e) {
-                console.error("Failed to evaluate template", serviceCall.serviceData, e);
-                throw e;
-            }
-            try {
-                const serviceData = typeof output === "string" ? JSON.parse(output) : output;
-                replaceInTarget(serviceData, v =>
-                    v.endsWith(Modifier.JSONIFY_JINJA) ? JSON.parse(v.replace(Modifier.JSONIFY_JINJA, "")) : v,
-                );
-                serviceCall = new ServiceCall(serviceCall.domain, serviceCall.service, serviceData, serviceCall.target);
-            } catch (e) {
-                console.error("Failed to parse template output", output);
-                throw e;
-            }
-        }
-        return serviceCall;
+        const serviceCall = this._applyData(schema, entityId, selection, repeats, selectionVariables);
+        return schema.evaluateDataAsTemplate ? renderServiceCall(hass, serviceCall) : serviceCall;
     }
 
     /** The schema for a Home Assistant version: a template's legacy schema, or the current one. */
