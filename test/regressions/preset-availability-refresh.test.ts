@@ -80,3 +80,15 @@ it("skips rendering when only an unrelated entity changes", async () => {
     await card.updateHass(withState(card.hass, "sensor.unrelated", { state: "42" }).hass);
     expect(render).not.toHaveBeenCalled();
 });
+
+it.each([
+    { shape: "a null entry", conditions: [null] },
+    { shape: "a mapping instead of a list", conditions: { entity: SWITCH, value: "on" } },
+])("keeps the config error visible after a hass update when conditions contain $shape", async ({ conditions }) => {
+    useHarnessClock();
+    const card = await mountCard(config({ conditions }), fixtureHass(loadSyntheticFixture()));
+    expect(card.shadowRoot.querySelector("hui-error-card, pre")).not.toBeNull();
+
+    await card.updateHass(withState(card.hass, SWITCH, { state: "on" }).hass);
+    expect(card.shadowRoot.querySelector("hui-error-card, pre")).not.toBeNull();
+});
