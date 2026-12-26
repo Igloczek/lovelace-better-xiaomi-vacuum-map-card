@@ -7,8 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:fa1c1982ec0bb721f8319199cd3b4f95",
-    "since": "2026-12-26T12:00:54Z"
+    "name": "workflow:f85328b949a7b4957eb9bad8f5b00f46",
+    "since": "2026-12-26T13:52:55Z",
+    "from": "workflow:fa1c1982ec0bb721f8319199cd3b4f95"
   },
   "resolution": "fix",
   "problem": "With an additional preset open, a change in another preset's `conditions` did not refresh the card, so the preset list stayed outdated.",
@@ -33,6 +34,11 @@
     {
       "at": "2026-12-26T12:00:54Z",
       "by": "workflow:fa1c1982ec0bb721f8319199cd3b4f95",
+      "action": "claim"
+    },
+    {
+      "at": "2026-12-26T13:52:55Z",
+      "by": "workflow:f85328b949a7b4957eb9bad8f5b00f46",
       "action": "claim"
     }
   ]
