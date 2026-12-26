@@ -18,7 +18,20 @@
     {
       "id": "original",
       "summary": "When the mode or preset was changed while a run was still being sent, the new selection was cleared once the call finished, and with a templated call the run was stored for the wrong map. The pull request asks that a selection made while another run is being sent is kept, and that the run stays with the mode and map it was started from.",
-      "status": "open"
+      "status": "test-passing",
+      "evidence": {
+        "at": "2026-12-26T15:53:55Z",
+        "by": "workflow:8aee7098c19c76c27a6721cb1fc3356e/agent",
+        "test": "test/regressions/run-in-flight-switch.test.ts at dc4b4261 — keeps a selection made in another mode while the call is in flight; shows a templated run only on its original floor and keeps the new floor's selection"
+      },
+      "log": [
+        {
+          "status": "test-passing",
+          "at": "2026-12-26T15:53:55Z",
+          "by": "workflow:8aee7098c19c76c27a6721cb1fc3356e/agent",
+          "test": "test/regressions/run-in-flight-switch.test.ts at dc4b4261 — keeps a selection made in another mode while the call is in flight; shows a templated run only on its original floor and keeps the new floor's selection"
+        }
+      ]
     }
   ],
   "positions": [
@@ -86,6 +99,11 @@
       "at": "2026-12-26T15:53:18Z",
       "by": "workflow:8aee7098c19c76c27a6721cb1fc3356e",
       "action": "position"
+    },
+    {
+      "at": "2026-12-26T15:53:55Z",
+      "by": "workflow:8aee7098c19c76c27a6721cb1fc3356e/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
