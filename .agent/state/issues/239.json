@@ -7,9 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:2ea8a970729c0434d227958b80d25e9c",
-    "since": "2026-12-26T14:15:41Z",
-    "from": "workflow:44c7997f38707b5ece435b8e72361aa4"
+    "name": "workflow:8aee7098c19c76c27a6721cb1fc3356e",
+    "since": "2026-12-26T15:50:10Z",
+    "from": "workflow:2ea8a970729c0434d227958b80d25e9c"
   },
   "resolution": "fix",
   "problem": "When the mode or preset was changed while a run was still being sent, the new selection was cleared once the call finished, and with a templated call the run was stored for the wrong map. The pull request asks that a selection made while another run is being sent is kept, and that the run stays with the mode and map it was started from.",
@@ -68,6 +68,11 @@
       "at": "2026-12-26T14:22:08Z",
       "by": "workflow:2ea8a970729c0434d227958b80d25e9c",
       "action": "post"
+    },
+    {
+      "at": "2026-12-26T15:50:10Z",
+      "by": "workflow:8aee7098c19c76c27a6721cb1fc3356e",
+      "action": "claim"
     }
   ],
   "pending": {
