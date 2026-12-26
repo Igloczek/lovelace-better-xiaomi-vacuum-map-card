@@ -200,12 +200,21 @@
       "at": "2026-12-26T16:41:55Z",
       "by": "workflow:c1353ff40e68a2988c86f9c8c330c301/agent",
       "action": "item set original"
+    },
+    {
+      "at": "2026-12-26T16:42:27Z",
+      "by": "workflow:c1353ff40e68a2988c86f9c8c330c301",
+      "action": "about to post fixed-in"
     }
   ],
   "pending": {
     "cfccb91f793461ba4dbb88ed9ce7323d:post": {
       "hash": "6746b032a2889f87",
       "at": "2026-12-26T13:37:36Z"
+    },
+    "c1353ff40e68a2988c86f9c8c330c301:fixed-in": {
+      "hash": "a80933822578af92",
+      "at": "2026-12-26T16:42:26Z"
     }
   }
 }
