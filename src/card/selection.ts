@@ -136,6 +136,8 @@ export function setCurrentMode(
     keep?: SelectionSnapshot,
 ): void {
     const newMode = card.modes[newModeIndex];
+    // Repeats picked in another mode never exceed what this one allows.
+    if (newMode) card.repeats = Math.min(card.repeats, newMode.maxRepeats);
     const snapshot = keep && keep.selectionType === newMode?.selectionType ? keep : undefined;
     // The rooms the user had selected before a rebuild, in click order. A selected room the camera no
     // longer reports is kept aside (ROOM branch) instead of vanishing silently.
