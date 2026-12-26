@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+  "issue": 237,
+  "title": "With an additional preset open, a change in another preset's `conditions` did not refresh the card, so the preset list stayed outdated.",
+  "kind": "pr",
+  "reporter": "IoannisArmamentos",
+  "affectedUsers": [],
+  "owner": null,
+  "resolution": "fix",
+  "problem": "With an additional preset open, a change in another preset's `conditions` did not refresh the card, so the preset list stayed outdated.",
+  "acceptance": "With an additional preset open, when an entity used in another preset's `conditions` changes state, the preset list updates right away: that preset appears or disappears without any other interaction or reload.",
+  "items": [
+    {
+      "id": "original",
+      "summary": "With an additional preset open, a change in another preset's `conditions` did not refresh the card, so the preset list stayed outdated.",
+      "status": "open"
+    }
+  ],
+  "positions": [],
+  "flags": [],
+  "comments": [],
+  "closed": null,
+  "history": [
+    {
+      "at": "2026-12-26T12:00:36Z",
+      "by": "workflow:fa1c1982ec0bb721f8319199cd3b4f95/agent",
+      "action": "init"
+    }
+  ]
+}
