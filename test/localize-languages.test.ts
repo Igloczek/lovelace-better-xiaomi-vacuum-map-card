@@ -20,6 +20,12 @@ describe("translations", () => {
 });
 
 describe("Home Assistant language codes", () => {
+    it("uses the stored Home Assistant code before a card has hass", ({ onTestFinished }) => {
+        localStorage.setItem("selectedLanguage", JSON.stringify("nb"));
+        onTestFinished(() => localStorage.removeItem("selectedLanguage"));
+        expect(localize("common.description")).toBe("Et kort som lar deg kontrollere støvsugeren din");
+    });
+
     // Home Assistant's own codes for languages the card names differently, or only has a base of.
     it.each([
         ["nb", "nb-NO"],
@@ -28,9 +34,10 @@ describe("Home Assistant language codes", () => {
         ["en-GB", "en"],
         ["zh-Hant", "zh-Hant"],
         ["pt-BR", "pt-BR"],
-        ["ja", "en"],
+        ["xx", "en"],
     ])("%s uses the %s translation", (code, file) => {
-        expect(localize("common.description", code)).toBe(localize("common.description", file));
+        const translations = JSON.parse(readFileSync(join(LANGUAGES_DIR, `${file}.json`), "utf8"));
+        expect(localize("common.description", code)).toBe(translations.common.description);
     });
 });
 

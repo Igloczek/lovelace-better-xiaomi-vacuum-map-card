@@ -1622,7 +1622,7 @@ Currently, this card contains translations for following languages:
 * `de` - German (Deutsch)
 * `el` - Greek (Ελληνικά)
 * `en` - English
-* `es`, `es-419` - Spanish (Español)
+* `es` - Spanish (Español)
 * `fi` - Finnish (Suomi)
 * `fr` - French (Français)
 * `he` - Hebrew (עברית)
@@ -1630,7 +1630,7 @@ Currently, this card contains translations for following languages:
 * `is` - Icelandic (Íslenska)
 * `it` - Italian (Italiano)
 * `lv` - Latvian (Latviešu)
-* `nb`, `nb-NO` - Norwegian Bokmål (Norsk bokmål)
+* `nb-NO` - Norwegian Bokmål (Norsk bokmål)
 * `nl` - Dutch (Nederlands)
 * `pl` - Polish (Polski)
 * `pt` - Portuguese (Português)
@@ -1642,7 +1642,9 @@ Currently, this card contains translations for following languages:
 * `sv` - Swedish (Svenska)
 * `tr` - Turkish (Türkçe)
 * `uk` - Ukrainian (Українська)
-* `zh`, `zh-Hans` - Chinese (中文)
+* `zh` - Chinese (中文)
 * `zh-Hant` - Traditional Chinese (正體中文)
+
+Home Assistant and the card’s `language` setting also accept `nb` for Norwegian Bokmål (`nb-NO`), `zh-Hans` for Simplified Chinese (`zh`) and `es-419` for the general Spanish translation (`es`).
 
 [Adding a new language](../CONTRIBUTING.md#adding-new-translations)
