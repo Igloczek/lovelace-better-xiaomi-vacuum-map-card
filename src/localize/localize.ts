@@ -88,7 +88,7 @@ function localizeString(string: string, search = "", replace = "", lang: Languag
 
     translated = translated ?? fallback;
     if (search !== "" && replace !== "") {
-        translated = translated.replace(search, replace);
+        translated = translated.replace(search, () => replace);
     }
     return translated;
 }
