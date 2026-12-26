@@ -6,7 +6,10 @@
   "kind": "pr",
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:68fe5b5059ebb491abee92068834bc86",
+    "since": "2026-12-26T12:01:24Z"
+  },
   "resolution": "fix",
   "problem": "After switching to a preset with another camera, rooms with the same ids were drawn with the previous camera's outlines until the new image was processed.",
   "acceptance": "After switching to a preset that uses another camera, rooms that share ids with the previous preset are never drawn with the previous camera's outlines, including before the new camera's image has been processed.",
@@ -26,6 +29,11 @@
       "at": "2026-12-26T12:01:02Z",
       "by": "workflow:68fe5b5059ebb491abee92068834bc86/agent",
       "action": "init"
+    },
+    {
+      "at": "2026-12-26T12:01:24Z",
+      "by": "workflow:68fe5b5059ebb491abee92068834bc86",
+      "action": "claim"
     }
   ]
 }
