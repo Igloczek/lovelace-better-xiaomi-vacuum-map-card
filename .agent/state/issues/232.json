@@ -18,11 +18,11 @@
     {
       "id": "original",
       "summary": "The repeats value is kept when changing the mode or preset, so a run can send more repeats than the new mode's `max_repeats`.",
-      "status": "test-passing",
+      "status": "fix-in-build",
       "evidence": {
-        "at": "2026-12-26T14:10:43Z",
+        "at": "2026-12-26T21:10:04Z",
         "by": "mcp:launch:889b20a121fad244234137d32c273f8f238cdc1442032ca3b25007a9cbb845f2",
-        "test": "test/regressions/repeats-mode-limit.test.ts"
+        "version": "v1.25.0-alpha.232.1"
       },
       "log": [
         {
@@ -30,6 +30,12 @@
           "at": "2026-12-26T14:10:43Z",
           "by": "mcp:launch:889b20a121fad244234137d32c273f8f238cdc1442032ca3b25007a9cbb845f2",
           "test": "test/regressions/repeats-mode-limit.test.ts"
+        },
+        {
+          "status": "fix-in-build",
+          "at": "2026-12-26T21:10:04Z",
+          "by": "mcp:launch:889b20a121fad244234137d32c273f8f238cdc1442032ca3b25007a9cbb845f2",
+          "version": "v1.25.0-alpha.232.1"
         }
       ]
     }
@@ -102,6 +108,11 @@
       "at": "2026-12-26T15:12:41Z",
       "by": "workflow:92dbe33961c77c80ca42fb7ce6405461",
       "action": "post"
+    },
+    {
+      "at": "2026-12-26T21:10:04Z",
+      "by": "mcp:launch:889b20a121fad244234137d32c273f8f238cdc1442032ca3b25007a9cbb845f2",
+      "action": "item set original"
     }
   ],
   "pending": {
