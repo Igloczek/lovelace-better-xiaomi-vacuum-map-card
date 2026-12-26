@@ -62,6 +62,12 @@
       "evidence": "PR #245 at c7a5bf81d4d4d57878776b0a019ac8fe2a2911be contains deda82f2. Full local CI passed with all four visual shards, guard covered 8/8 changed lines. Shared static image paint shrank from 8276 to 4764 pixels in both engines before removing the scale reset. Both now preserve it.",
       "newEvidence": "Dry-run push of the contributor head to the source branch returned HTTP 403 despite maintainer edits being enabled. The follow-up commits require the replacement branch.",
       "replaces": "Keep the camera identity reset and retain the canvas scale across camera presets until an image load or resize recalculates it. Local batch work only, awaiting review and the usual alpha confirmation."
+    },
+    {
+      "at": "2026-12-26T16:59:32Z",
+      "by": "workflow:21448d58237be8281e24315c98a6a33c",
+      "text": "Use replacement PR #245 with the original contribution and our follow-up changes. Keep #238 open for alpha confirmation on the contributor’s setup.",
+      "evidence": "GitHub denied push access to the contributor’s fork. PR #245 contains the original commit deda82f2, the scale correction and expanded regression tests. Both camera-switch cases failed on master and passed on c7a5bf81."
     }
   ],
   "flags": [],
@@ -133,6 +139,11 @@
       "at": "2026-12-26T16:56:20Z",
       "by": "workflow:21448d58237be8281e24315c98a6a33c",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T16:59:32Z",
+      "by": "workflow:21448d58237be8281e24315c98a6a33c",
+      "action": "position"
     }
   ],
   "pending": {
