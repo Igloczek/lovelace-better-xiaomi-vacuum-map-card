@@ -7,9 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:92dbe33961c77c80ca42fb7ce6405461",
-    "since": "2026-12-26T15:08:25Z",
-    "from": "workflow:8184a05435994115574f36c891d9d4cf"
+    "name": "workflow:950e4b68c164862f433a5338a0497aeb",
+    "since": "2026-12-26T21:11:23Z",
+    "from": "workflow:92dbe33961c77c80ca42fb7ce6405461"
   },
   "resolution": "fix",
   "problem": "The repeats value is kept when changing the mode or preset, so a run can send more repeats than the new mode's `max_repeats`.",
@@ -124,6 +124,11 @@
       "at": "2026-12-26T21:10:07Z",
       "by": "mcp:launch:889b20a121fad244234137d32c273f8f238cdc1442032ca3b25007a9cbb845f2",
       "action": "item set original"
+    },
+    {
+      "at": "2026-12-26T21:11:23Z",
+      "by": "workflow:950e4b68c164862f433a5338a0497aeb",
+      "action": "claim"
     }
   ],
   "pending": {
