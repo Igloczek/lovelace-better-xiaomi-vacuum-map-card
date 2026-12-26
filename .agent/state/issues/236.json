@@ -62,6 +62,17 @@
       "at": "2026-12-26T14:34:46Z",
       "by": "workflow:246eb3c3a1e41705c1d5ab9c412ca4b8/agent",
       "action": "item add literal-dollar-substitution"
+    },
+    {
+      "at": "2026-12-26T14:35:46Z",
+      "by": "workflow:246eb3c3a1e41705c1d5ab9c412ca4b8",
+      "action": "about to post split-literal-dollar-substitution"
     }
-  ]
+  ],
+  "pending": {
+    "246eb3c3a1e41705c1d5ab9c412ca4b8:split-literal-dollar-substitution": {
+      "hash": "111085c359145a31",
+      "at": "2026-12-26T14:35:44Z"
+    }
+  }
 }
