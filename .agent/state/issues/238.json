@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+  "issue": 238,
+  "title": "After switching to a preset with another camera, rooms with the same ids were drawn with the previous camera's outlines until the new image was processed.",
+  "kind": "pr",
+  "reporter": "IoannisArmamentos",
+  "affectedUsers": [],
+  "owner": null,
+  "resolution": "fix",
+  "problem": "After switching to a preset with another camera, rooms with the same ids were drawn with the previous camera's outlines until the new image was processed.",
+  "acceptance": "After switching to a preset that uses another camera, rooms that share ids with the previous preset are never drawn with the previous camera's outlines, including before the new camera's image has been processed.",
+  "items": [
+    {
+      "id": "original",
+      "summary": "After switching to a preset with another camera, rooms with the same ids were drawn with the previous camera's outlines until the new image was processed.",
+      "status": "open"
+    }
+  ],
+  "positions": [],
+  "flags": [],
+  "comments": [],
+  "closed": null,
+  "history": [
+    {
+      "at": "2026-12-26T12:01:02Z",
+      "by": "workflow:68fe5b5059ebb491abee92068834bc86/agent",
+      "action": "init"
+    }
+  ]
+}
