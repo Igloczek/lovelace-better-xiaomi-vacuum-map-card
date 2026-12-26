@@ -20,6 +20,7 @@ interface ApplyChangeOpts extends ChangeOptions {
     panX?: number;
     panY?: number;
     scaleDiff?: number;
+    targetScale?: number;
     originX?: number;
     originY?: number;
 }
@@ -403,9 +404,6 @@ export default class PinchZoom extends HTMLElement {
      * Update transform values without checking bounds. This is only called in setTransform.
      */
     private _updateTransform(scale: number, x: number, y: number, allowChangeEvent: boolean) {
-        // A step that ends on a limit can miss it by a rounding error.
-        if (Math.abs(scale - this.minScale) < 1e-9) scale = this.minScale;
-        if (Math.abs(scale - this.maxScale) < 1e-9) scale = this.maxScale;
         // Avoid scaling to zero
         if (scale < this.minScale) return;
         if (scale > this.maxScale) return;
@@ -470,8 +468,7 @@ export default class PinchZoom extends HTMLElement {
         const scale = deltaY > 0 ? this.scale / step : this.scale * step;
 
         this._applyChange({
-            // A step past a limit stops at the limit.
-            scaleDiff: Math.min(Math.max(scale, this.minScale), this.maxScale) / this.scale,
+            targetScale: Math.min(Math.max(scale, this.minScale), this.maxScale),
             originX: event.clientX - contentOrigin.x,
             originY: event.clientY - contentOrigin.y,
             allowChangeEvent: true,
@@ -559,7 +556,8 @@ export default class PinchZoom extends HTMLElement {
 
     /** Transform the view & fire a change event */
     private _applyChange(opts: ApplyChangeOpts = {}) {
-        const { panX = 0, panY = 0, originX = 0, originY = 0, scaleDiff = 1, allowChangeEvent = false } = opts;
+        const { panX = 0, panY = 0, originX = 0, originY = 0, targetScale, allowChangeEvent = false } = opts;
+        const scaleDiff = targetScale === undefined ? (opts.scaleDiff ?? 1) : targetScale / this.scale;
 
         const matrix = createMatrix()
             // Translate according to panning.
@@ -573,10 +571,10 @@ export default class PinchZoom extends HTMLElement {
             // Apply current scale.
             .scale(this.scale);
 
-        // Convert the transform into basic translate & scale.
+        // SVGMatrix rounds the ratio, so its scale can fall outside an exact wheel limit.
         this.setTransform({
             allowChangeEvent,
-            scale: matrix.a,
+            scale: targetScale ?? matrix.a,
             x: matrix.e,
             y: matrix.f,
         });

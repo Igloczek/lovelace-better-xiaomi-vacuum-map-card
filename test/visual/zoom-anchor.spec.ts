@@ -17,7 +17,7 @@ const CARD = "better-xiaomi-vacuum-map-card";
 const ROTATIONS = [0, 90, 180, 270, 30];
 /** Where the probe sits inside the untransformed map content, as fractions of its size. */
 const PROBE = { x: 0.35, y: 0.62 };
-/** The pinch-zoom's wheel scale for one 100 px step down: 1 - (-100 / 300). */
+/** Zoom-in factor for a -100 px wheel step. */
 const WHEEL_STEP = 4 / 3;
 const TOLERANCE = 1.5;
 
@@ -141,7 +141,7 @@ function expectAt(actual: Point, expected: Point, label: string): void {
     ).toBeLessThanOrEqual(TOLERANCE);
 }
 
-test.describe("zooming out with the wheel", () => {
+test.describe("wheel zoom limits", () => {
     test("undoes a zoom-in step of the same size", async ({ page }) => {
         await mount(page, 0);
         const start = await probe(page);
@@ -156,7 +156,9 @@ test.describe("zooming out with the wheel", () => {
 
     // One step of a trackpad pinch (Control) or a fast wheel used to be ignored from 100 and 300 px.
     for (const { control, deltaY } of [
+        { control: true, deltaY: 100 },
         { control: true, deltaY: 120 },
+        { control: false, deltaY: 300 },
         { control: false, deltaY: 400 },
     ]) {
         test(`${control ? "Control + " : ""}${deltaY} px stops at the smallest scale`, async ({ page }) => {
@@ -173,10 +175,40 @@ test.describe("zooming out with the wheel", () => {
         await mount(page, 0);
         const centre = await mapCentre(page);
         await page.mouse.move(centre.x, centre.y);
-        for (const expected of [0.75, 0.5625, 0.5]) {
+        for (const expected of [0.75, 0.5625]) {
             await page.mouse.wheel(0, 100);
-            await expect.poll(() => scale(page)).toBeCloseTo(expected, 3);
+            await expect
+                .configure({ soft: true })
+                .poll(() => scale(page))
+                .toBeCloseTo(expected, 3);
         }
+        await page.mouse.wheel(0, 100);
+        await expect.poll(() => scale(page)).toBe(0.5);
+    });
+
+    test("a 300 px step after 13 px reaches the floor at the pointer on a rotated map", async ({ page }) => {
+        await mount(page, 30);
+        const start = await probe(page);
+        await page.mouse.move(start.x, start.y);
+        await page.mouse.wheel(0, 13);
+        await expect
+            .configure({ soft: true })
+            .poll(() => scale(page))
+            .toBeCloseTo(300 / 313, 5);
+        await page.mouse.wheel(0, 300);
+        await expect.poll(() => scale(page)).toBe(0.5);
+        await nextLayout(page);
+        expectAt(await probe(page), start, "after reaching the minimum");
+    });
+
+    test("a -100 px step from 95× reaches the ceiling", async ({ page }) => {
+        await mount(page, 0);
+        const centre = await mapCentre(page);
+        await page.mouse.move(centre.x, centre.y);
+        await page.mouse.wheel(0, -28200);
+        await expect.poll(() => scale(page)).toBe(95);
+        await page.mouse.wheel(0, -100);
+        await expect.poll(() => scale(page)).toBe(100);
     });
 });
 
