@@ -18,11 +18,11 @@
     {
       "id": "original",
       "summary": "After switching to a preset with another camera, rooms with the same ids were drawn with the previous camera's outlines until the new image was processed.",
-      "status": "test-passing",
+      "status": "fix-in-build",
       "evidence": {
-        "at": "2026-12-26T17:39:22Z",
-        "by": "workflow:9ad84e47b31013a2ecff8edc9def8748/agent",
-        "test": "test/regressions/preset-switch-room-outlines.test.ts — swapped shared IDs before and after the second image loads and equal geometry with a blank second image both failed on origin/master 9d87e71e and passed on bee002b9."
+        "at": "2026-12-26T19:06:48Z",
+        "by": "Build #238",
+        "version": "v1.25.0-alpha.238.1"
       },
       "log": [
         {
@@ -42,6 +42,12 @@
           "at": "2026-12-26T17:39:22Z",
           "by": "workflow:9ad84e47b31013a2ecff8edc9def8748/agent",
           "test": "test/regressions/preset-switch-room-outlines.test.ts — swapped shared IDs before and after the second image loads and equal geometry with a blank second image both failed on origin/master 9d87e71e and passed on bee002b9."
+        },
+        {
+          "status": "fix-in-build",
+          "at": "2026-12-26T19:06:48Z",
+          "by": "Build #238",
+          "version": "v1.25.0-alpha.238.1"
         }
       ]
     }
@@ -209,6 +215,11 @@
     {
       "at": "2026-12-26T17:39:22Z",
       "by": "workflow:9ad84e47b31013a2ecff8edc9def8748/agent",
+      "action": "item set original"
+    },
+    {
+      "at": "2026-12-26T19:06:48Z",
+      "by": "Build #238",
       "action": "item set original"
     }
   ],
