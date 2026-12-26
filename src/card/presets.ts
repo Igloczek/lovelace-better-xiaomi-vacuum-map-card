@@ -173,6 +173,12 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
     if (cameraChanged) {
         card.roomMetadataSeen = false;
     }
+    // Outlines traced on one camera's image say nothing about another's, which may use the same ids.
+    if (config.map_source?.camera !== card.currentPreset?.map_source?.camera) {
+        card.roomColorDetection = undefined;
+        card.lastRoomColorDetectionKey = undefined;
+        card.roomColorDetectionAt = undefined;
+    }
     // A reset waiting for a layout box was asked for on the preset we are leaving; applied after the
     // switch it would overwrite this preset's stored view instead.
     if (index !== card.presetIndex) {
