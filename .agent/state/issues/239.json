@@ -6,7 +6,10 @@
   "kind": "pr",
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:44c7997f38707b5ece435b8e72361aa4",
+    "since": "2026-12-26T12:01:49Z"
+  },
   "resolution": "fix",
   "problem": "When the mode or preset was changed while a run was still being sent, the new selection was cleared once the call finished, and with a templated call the run was stored for the wrong map. The pull request asks that a selection made while another run is being sent is kept, and that the run stays with the mode and map it was started from.",
   "acceptance": "After starting a run and switching mode or preset before Home Assistant answers, a selection made in the newly opened mode or preset is still there once the call finishes; and with a templated service call, the started run is shown on the map it was started from, not on the map opened meanwhile.",
@@ -26,6 +29,11 @@
       "at": "2026-12-26T12:01:28Z",
       "by": "workflow:44c7997f38707b5ece435b8e72361aa4/agent",
       "action": "init"
+    },
+    {
+      "at": "2026-12-26T12:01:49Z",
+      "by": "workflow:44c7997f38707b5ece435b8e72361aa4",
+      "action": "claim"
     }
   ]
 }
