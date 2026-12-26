@@ -6,7 +6,10 @@
   "kind": "pr",
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:ae46b3e552355518a3ca9d35baf18ed6",
+    "since": "2026-12-26T11:37:12Z"
+  },
   "resolution": "fix",
   "problem": "Picking another camera in the visual editor replaces the whole map_source, so crop, room_outlines and other options are lost. The contributor's pull request asks to keep them.",
   "acceptance": "After picking another camera in the visual editor, the card configuration has the new camera and still has the other map_source options that were set before (such as crop and room_outlines), and the configuration remains valid.",
@@ -26,6 +29,11 @@
       "at": "2026-12-26T11:36:49Z",
       "by": "workflow:ae46b3e552355518a3ca9d35baf18ed6/agent",
       "action": "init"
+    },
+    {
+      "at": "2026-12-26T11:37:12Z",
+      "by": "workflow:ae46b3e552355518a3ca9d35baf18ed6",
+      "action": "claim"
     }
   ]
 }
