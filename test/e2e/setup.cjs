@@ -786,6 +786,12 @@ async function main() {
                         path: "editor",
                         cards: [
                             card({
+                                map_source: {
+                                    camera: "camera.vacuum_map",
+                                    crop: { top: 10 },
+                                    room_outlines: "selected",
+                                    room_labels: false,
+                                },
                                 map_modes: [
                                     {
                                         // A ROOM mode with no rooms yet: the editor's "Generate rooms
