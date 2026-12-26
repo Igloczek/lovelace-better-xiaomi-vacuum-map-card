@@ -1,10 +1,12 @@
 import { css, svg, SVGTemplateResult } from "lit";
+import type { HassEntity } from "home-assistant-js-websocket";
 import type { CardPresetConfig, LivePathConfig } from "../types/types";
 import {
     advanceLivePath,
     isRunState,
     LIVE_PATH_STORE_KEY,
     loadLivePath,
+    LivePathTimes,
     LivePathTrack,
     readVacuumPosition,
     saveLivePath,
@@ -43,6 +45,21 @@ function currentPosition(card: XiaomiVacuumMapCard, preset: CardPresetConfig): V
     return readVacuumPosition(card._hass?.states[entity]?.attributes?.[attribute]);
 }
 
+/** A Home Assistant timestamp in ms, or undefined when there is none. */
+function timestamp(value: string | undefined): number | undefined {
+    const time = Date.parse(value ?? "");
+    return Number.isNaN(time) ? undefined : time;
+}
+
+/** When the vacuum and its position were last updated, and when the vacuum entered its state. */
+function currentTimes(vacuum: HassEntity | undefined, position: HassEntity | undefined): LivePathTimes {
+    const seen = [vacuum, position].flatMap(entity => timestamp(entity?.last_updated) ?? []);
+    return {
+        seenAt: seen.length > 0 ? Math.max(...seen) : undefined,
+        changedAt: timestamp(vacuum?.last_changed),
+    };
+}
+
 /**
  * Records the current position into the preset's track. Called on Home Assistant updates that
  * change the vacuum or the position entity (see `advanceCardLivePathOnUpdate`); stores the track
@@ -62,13 +79,11 @@ export function advanceCardLivePath(card: XiaomiVacuumMapCard): void {
     }
     const key = storeKey(preset, entity);
     const stored = loadLivePath(key);
-    card.livePathReadFor = {
-        key,
-        vacuum: card._hass?.states[preset.entity],
-        position: card._hass?.states[entity],
-    };
+    const vacuum = card._hass?.states[preset.entity];
+    const source = card._hass?.states[entity];
+    card.livePathReadFor = { key, vacuum, position: source };
     const position = currentPosition(card, preset);
-    const next = advanceLivePath(stored, position, card._hass?.states[preset.entity]?.state);
+    const next = advanceLivePath(stored, position, vacuum?.state, currentTimes(vacuum, source));
     if (next !== stored) saveLivePath(key, next);
     const changed =
         next !== card.livePath ||

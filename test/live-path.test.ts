@@ -139,3 +139,35 @@ describe("storing the track", () => {
         expect(window.localStorage.getItem("better-xiaomi-vacuum-map-card-live-path")).toBeNull();
     });
 });
+
+describe("a run that started while the card was closed", () => {
+    const START = Date.parse("2026-11-01T10:00:00Z");
+    const at = (minutes: number) => ({
+        seenAt: START + minutes * 60_000,
+        changedAt: START + minutes * 60_000,
+    });
+    const stored = advanceLivePath(undefined, { x: 1, y: 1 }, "cleaning", at(0));
+
+    it("starts a new track", () => {
+        expect(advanceLivePath(stored, { x: 900, y: 900 }, "cleaning", at(300))?.points).toEqual([[900, 900]]);
+    });
+
+    it("continues the track when the vacuum never left the run", () => {
+        const times = { seenAt: at(300).seenAt, changedAt: at(0).changedAt };
+        expect(advanceLivePath(stored, { x: 2, y: 2 }, "cleaning", times)?.points).toHaveLength(2);
+    });
+
+    it("continues the track after a short dropout of the integration", () => {
+        expect(advanceLivePath(stored, { x: 2, y: 2 }, "cleaning", at(5))?.points).toHaveLength(2);
+    });
+
+    it("continues a track stored without a time", () => {
+        const old = { points: stored!.points, vacuumState: "cleaning" };
+        expect(advanceLivePath(old, { x: 2, y: 2 }, "cleaning", at(300))?.points).toHaveLength(2);
+    });
+
+    it("continues a paused run however long the pause was", () => {
+        const paused = advanceLivePath(stored, { x: 1, y: 1 }, "paused", at(1));
+        expect(advanceLivePath(paused, { x: 2, y: 2 }, "cleaning", at(300))?.points).toHaveLength(2);
+    });
+});
