@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { setPresetIndex } from "../../src/card/presets";
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
@@ -24,9 +24,9 @@ const config = (overrides: Record<string, unknown> = {}): XiaomiVacuumMapCardCon
 
 const SWITCH = "input_boolean.upstairs";
 
-it.each([0, 1])("shows a preset that becomes available while preset %i is open", async index => {
+async function openPreset(index: number, state: "on" | "off"): Promise<CardHandle> {
     useHarnessClock();
-    const hass = withState(fixtureHass(loadSyntheticFixture()), SWITCH, { state: "off" }).hass;
+    const hass = withState(fixtureHass(loadSyntheticFixture()), SWITCH, { state }).hass;
     const card = await mountCard(
         config({
             preset_name: "A",
@@ -39,10 +39,44 @@ it.each([0, 1])("shows a preset that becomes available while preset %i is open",
     );
     setPresetIndex(card.element, index, true);
     await settle(card.element, 500);
-    const presets = (handle: CardHandle) =>
-        handle.shadowRoot.querySelector(".preset-indicator")?.textContent?.replace(/\s/g, "").length;
-    expect(presets(card)).toBe(2);
+    return card;
+}
+
+function expectSelector(card: CardHandle, count: number, selected: string): void {
+    expect(card.shadowRoot.querySelector(".preset-indicator")?.textContent?.replace(/\s/g, "")).toHaveLength(count);
+    expect(card.shadowRoot.querySelector(".preset-label")?.textContent).toBe(selected);
+}
+
+it.each([0, 1])("shows a preset that becomes available while preset %i is open", async index => {
+    const card = await openPreset(index, "off");
+    const selected = index === 0 ? "A" : "B";
+    expectSelector(card, 2, selected);
 
     await card.updateHass(withState(card.hass, SWITCH, { state: "on" }).hass);
-    expect(presets(card)).toBe(3);
+    expectSelector(card, 3, selected);
+});
+
+it("hides C when its condition stops matching while B stays selected", async () => {
+    const card = await openPreset(1, "on");
+    expectSelector(card, 3, "B");
+
+    await card.updateHass(withState(card.hass, SWITCH, { state: "off" }).hass);
+    expectSelector(card, 2, "B");
+});
+
+it("falls back to A when selected preset C becomes unavailable", async () => {
+    const card = await openPreset(2, "on");
+    expectSelector(card, 3, "C");
+
+    await card.updateHass(withState(card.hass, SWITCH, { state: "off" }).hass);
+    expectSelector(card, 2, "A");
+});
+
+it("skips rendering when only an unrelated entity changes", async () => {
+    const card = await openPreset(1, "off");
+    await card.updateHass(withState(card.hass, "sensor.unrelated", { state: "41" }).hass);
+    const render = vi.spyOn(card.element as unknown as { render: () => unknown }, "render");
+
+    await card.updateHass(withState(card.hass, "sensor.unrelated", { state: "42" }).hass);
+    expect(render).not.toHaveBeenCalled();
 });
