@@ -46,6 +46,12 @@
       "by": "workflow:f85328b949a7b4957eb9bad8f5b00f46",
       "text": "Accept #237’s approach of checking condition entities across all presets. Keep the appearance test and extend coverage to disappearance, selection fallback and unrelated state updates. No changes are needed from the contributor now.",
       "evidence": "With B selected, toggling C’s condition left the list stale in both directions on master. In focused DOM tests on 721722f, C appeared and disappeared immediately while B stayed selected. Fallback and unrelated-update checks also passed. The committed test covers appearance only."
+    },
+    {
+      "at": "2026-12-26T15:06:28Z",
+      "by": "workflow:35a8550c8acd584dad62546187d816ba",
+      "text": "Accept #237’s approach of checking condition entities across all presets. Keep the appearance test and extend coverage to disappearance, selection fallback and unrelated state updates. No changes are needed from the contributor now.",
+      "evidence": "With B selected, changing only C’s switch left the list stale in both directions on master. With the fix, C appeared and disappeared immediately while B stayed selected. All five focused DOM tests passed, including fallback and unrelated updates."
     }
   ],
   "flags": [],
@@ -102,6 +108,11 @@
       "at": "2026-12-26T15:03:42Z",
       "by": "workflow:35a8550c8acd584dad62546187d816ba",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-26T15:06:28Z",
+      "by": "workflow:35a8550c8acd584dad62546187d816ba",
+      "action": "position"
     }
   ],
   "pending": {
