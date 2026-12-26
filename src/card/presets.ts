@@ -1,10 +1,11 @@
 import { forwardHaptic } from "custom-card-helpers";
 import type { IconActionConfig, ReplacedKey, TileConfig } from "../types/types";
 import { CalibrationPoint, CardPresetConfig, VariablesStorage } from "../types/types";
+import type { HomeAssistantFixed } from "../types/fixes";
 import { EMPTY_MAP_MODE } from "../const";
 import { cardLanguage } from "../localize/localize";
 import { areConditionsMet } from "../conditions";
-import { getWatchedEntities } from "../watched-entities";
+import { checkIfEntitiesChanged, getWatchedEntities } from "../watched-entities";
 import { MapMode } from "../model/map_mode/map-mode";
 import { PlatformGenerator } from "../model/generators/platform-generator";
 import { GeneratorWrapper } from "../model/generators/generator-wrapper";
@@ -92,6 +93,16 @@ export function getAllAvailablePresets(card: XiaomiVacuumMapCard): CardPresetCon
         p => (p.conditions?.length ?? 0) === 0 || areConditionsMet(p, card.internalVariables, card.hass),
     );
     return available.length === 0 ? allPresets.slice(0, 1) : available;
+}
+
+/**
+ * True when an entity of any preset's `conditions` changed. `watchedEntities` holds only the shown
+ * preset's entities, while the conditions of the others decide which presets are offered.
+ */
+export function presetConditionsChanged(card: XiaomiVacuumMapCard, oldHass: HomeAssistantFixed | undefined): boolean {
+    if (card.oldConfig || card.configErrors.length > 0 || !oldHass || !card.hass) return false;
+    const entities = getAllPresets(card).flatMap(p => (p.conditions ?? []).flatMap(c => c.entity ?? []));
+    return checkIfEntitiesChanged(entities, oldHass, card.hass);
 }
 
 export function getPreviousPresetIndex(card: XiaomiVacuumMapCard): number {
