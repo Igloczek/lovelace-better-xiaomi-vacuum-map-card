@@ -36,8 +36,8 @@ export class PredefinedMultiRectangle extends PredefinedMapObject {
                             zones: [z],
                             label: undefined,
                             icon: {
-                                x: (z[0] + z[2]) / 2,
-                                y: (z[1] + z[3]) / 2,
+                                x: (Number(z[0]) + Number(z[2])) / 2,
+                                y: (Number(z[1]) + Number(z[3])) / 2,
                                 name: "mdi:broom",
                             },
                         },

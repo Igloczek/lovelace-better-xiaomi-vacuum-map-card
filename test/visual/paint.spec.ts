@@ -23,6 +23,7 @@ const CARD = "better-xiaomi-vacuum-map-card";
 interface PaintWindow {
     visualHarness: {
         ready: boolean;
+        hass: { states: Record<string, unknown> };
         mount: (config: XiaomiVacuumMapCardConfig) => Promise<boolean>;
         setZoom: (scale: number, anchor?: { x: number; y: number }) => Promise<{ mapScale: number }>;
         roomAnchor: (roomId: string) => { x: number; y: number };
@@ -84,10 +85,21 @@ const POINT_MODE: Partial<MapModeConfig> = {
     ],
 } as Partial<MapModeConfig>;
 
-async function mount(page: Page, cardConfig: XiaomiVacuumMapCardConfig): Promise<void> {
+async function mount(
+    page: Page,
+    cardConfig: XiaomiVacuumMapCardConfig,
+    states?: Record<string, unknown>,
+): Promise<void> {
     await page.goto("/");
     await page.waitForFunction(() => (window as unknown as PaintWindow).visualHarness?.ready);
-    await page.evaluate(input => (window as unknown as PaintWindow).visualHarness.mount(input), cardConfig);
+    await page.evaluate(
+        ({ cardConfig, states }) => {
+            const harness = (window as unknown as PaintWindow).visualHarness;
+            if (states) harness.hass.states = { ...harness.hass.states, ...states };
+            return harness.mount(cardConfig);
+        },
+        { cardConfig, states },
+    );
     await expect(page.locator(CARD)).toBeVisible();
     // Icons are ha-icon elements the harness resolves asynchronously; let them and the pills settle.
     await settled(page);
@@ -310,4 +322,32 @@ for (const zoom of [1, 2.5] as const) {
             expect(geometry.badgeCentreY, `${label}: badge above icon centre`).toBeLessThan(geometry.iconCentreY - 8);
         });
     }
+}
+
+for (const [zoom, rotation] of [
+    [1, 0],
+    [2, 90],
+]) {
+    test(`an entity zone with numeric text paints its icon at the midpoint at zoom ${zoom} and rotation ${rotation}`, async ({
+        page,
+    }) => {
+        const sensor = "sensor.zones";
+        const mode = {
+            ...POINT_MODE,
+            selection_type: "PREDEFINED_RECTANGLE",
+            predefined_selections: [{ zones: sensor }],
+        } as Partial<MapModeConfig>;
+        await mount(page, config(mode, rotation, { camera: "camera.apartment_map" }), {
+            [sensor]: { entity_id: sensor, state: JSON.stringify([["6", 4, 10, "7", 2]]), attributes: {} },
+        });
+        if (zoom !== 1) {
+            await page.evaluate(scale => (window as unknown as PaintWindow).visualHarness.setZoom(scale), zoom);
+        }
+        const selector = ".predefined-rectangle-icon-wrapper";
+        const zone = await page.locator(".predefined-rectangle").boundingBox();
+        const icon = await page.locator(selector).boundingBox();
+        expect(icon!.x + icon!.width / 2).toBeCloseTo(zone!.x + zone!.width / 2, 0);
+        expect(icon!.y + icon!.height / 2).toBeCloseTo(zone!.y + zone!.height / 2, 0);
+        await expectPaintedInPlace(page, selector, "entity zone icon");
+    });
 }
