@@ -13,7 +13,7 @@
   },
   "resolution": "fix",
   "problem": "Pull request from an outside contributor (no linked issue or user report). In their terms: (1) one malformed item in an entity's list of zones or points broke the whole mode; (2) values containing `$` patterns (like `$&`) were changed when inserted into templates and messages. Explicit request: merge a change that fixes both.",
-  "acceptance": "With a predefined zone or point mode whose list comes from an entity attribute, a malformed item in that list does not break the mode and the valid items stay selectable; and a value containing `$` patterns (like `$&`) appears unchanged in filled templates and in card messages.",
+  "acceptance": "Malformed entries in entity-backed predefined zone and point lists do not break the mode. Valid entries remain selectable from entity attributes and JSON states.",
   "items": [
     {
       "id": "original",
@@ -23,7 +23,8 @@
     {
       "id": "literal-dollar-substitution",
       "summary": "Dollar sequences change when inserted into templates and messages",
-      "status": "open"
+      "status": "moved",
+      "movedTo": 242
     }
   ],
   "positions": [
@@ -67,6 +68,16 @@
       "at": "2026-12-26T14:35:46Z",
       "by": "workflow:246eb3c3a1e41705c1d5ab9c412ca4b8",
       "action": "about to post split-literal-dollar-substitution"
+    },
+    {
+      "at": "2026-12-26T14:35:52Z",
+      "by": "workflow:246eb3c3a1e41705c1d5ab9c412ca4b8",
+      "action": "acceptance restated on split: \"With a predefined zone or point mode whose list comes from an entity attribute, a malformed item in that list does not break the mode and the valid items stay selectable; and a value containing `$` patterns (like `$&`) appears unchanged in filled templates and in card messages.\" -> \"Malformed entries in entity-backed predefined zone and point lists do not break the mode. Valid entries remain selectable from entity attributes and JSON states.\""
+    },
+    {
+      "at": "2026-12-26T14:35:52Z",
+      "by": "workflow:246eb3c3a1e41705c1d5ab9c412ca4b8",
+      "action": "split literal-dollar-substitution to #242"
     }
   ],
   "pending": {
@@ -74,5 +85,6 @@
       "hash": "111085c359145a31",
       "at": "2026-12-26T14:35:44Z"
     }
-  }
+  },
+  "originalAcceptance": "With a predefined zone or point mode whose list comes from an entity attribute, a malformed item in that list does not break the mode and the valid items stay selectable; and a value containing `$` patterns (like `$&`) appears unchanged in filled templates and in card messages."
 }
