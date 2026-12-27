@@ -17,7 +17,20 @@
     {
       "id": "original",
       "summary": "Adding a Roomba+ vacuum through the card picker selects Xiaomi Miio actions that Roomba+ does not support. The Roomba+ guide gives the unrecognized platform name johnnyh1975_roomba_plus. The contributor asks for automatic Roomba+ detection and the correct platform name in the documentation.",
-      "status": "open"
+      "status": "test-passing",
+      "evidence": {
+        "at": "2026-12-27T11:13:32Z",
+        "by": "workflow:e11c75262ed9cf8d215640e1906c75fb/agent",
+        "test": "test/regressions/stub-config.test.ts — picks the platform from the vacuum’s roomba_plus integration, plus scratch Vitest cases “actual picker” and “guide and table” covering getStubConfig, the detection row, heading and both YAML examples through validateConfig and getModeTemplate. All three red on 80362ad5 and green on 60646b90. Only the generateConfig case is committed."
+      },
+      "log": [
+        {
+          "status": "test-passing",
+          "at": "2026-12-27T11:13:32Z",
+          "by": "workflow:e11c75262ed9cf8d215640e1906c75fb/agent",
+          "test": "test/regressions/stub-config.test.ts — picks the platform from the vacuum’s roomba_plus integration, plus scratch Vitest cases “actual picker” and “guide and table” covering getStubConfig, the detection row, heading and both YAML examples through validateConfig and getModeTemplate. All three red on 80362ad5 and green on 60646b90. Only the generateConfig case is committed."
+        }
+      ]
     }
   ],
   "positions": [
@@ -46,6 +59,11 @@
       "at": "2026-12-27T11:13:00Z",
       "by": "workflow:e11c75262ed9cf8d215640e1906c75fb",
       "action": "position"
+    },
+    {
+      "at": "2026-12-27T11:13:32Z",
+      "by": "workflow:e11c75262ed9cf8d215640e1906c75fb/agent",
+      "action": "item set original"
     }
   ]
 }
