@@ -18,11 +18,11 @@
     {
       "id": "original",
       "summary": "When the mode or preset was changed while a run was still being sent, the new selection was cleared once the call finished, and with a templated call the run was stored for the wrong map. The pull request asks that a selection made while another run is being sent is kept, and that the run stays with the mode and map it was started from.",
-      "status": "test-passing",
+      "status": "fix-in-build",
       "evidence": {
-        "at": "2026-12-27T12:29:19Z",
-        "by": "workflow:7777a1b8ae6e087ffd1bdf3975c7e666/agent",
-        "test": "test/regressions/run-in-flight-switch.test.ts at 628fffb3 — keeps a selection made in another mode while the call is in flight; shows a templated run only on its original floor and keeps the new floor's selection. Both failed on 80362ad5 and passed on 628fffb3."
+        "at": "2026-12-27T16:24:20Z",
+        "by": "build-239",
+        "version": "v1.25.0-alpha.239.1"
       },
       "log": [
         {
@@ -36,6 +36,12 @@
           "at": "2026-12-27T12:29:19Z",
           "by": "workflow:7777a1b8ae6e087ffd1bdf3975c7e666/agent",
           "test": "test/regressions/run-in-flight-switch.test.ts at 628fffb3 — keeps a selection made in another mode while the call is in flight; shows a templated run only on its original floor and keeps the new floor's selection. Both failed on 80362ad5 and passed on 628fffb3."
+        },
+        {
+          "status": "fix-in-build",
+          "at": "2026-12-27T16:24:20Z",
+          "by": "build-239",
+          "version": "v1.25.0-alpha.239.1"
         }
       ]
     }
@@ -145,6 +151,11 @@
     {
       "at": "2026-12-27T12:29:19Z",
       "by": "workflow:7777a1b8ae6e087ffd1bdf3975c7e666/agent",
+      "action": "item set original"
+    },
+    {
+      "at": "2026-12-27T16:24:20Z",
+      "by": "build-239",
       "action": "item set original"
     }
   ],
