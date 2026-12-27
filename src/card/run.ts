@@ -5,7 +5,7 @@ import type { MapMode } from "../model/map_mode/map-mode";
 import { EVENT_SERVICE_CALL, EVENT_SERVICE_CALL_GET } from "../const";
 import { dispatchEditorEvent, isRequestFor, readEditorEvent } from "./editor-protocol";
 import { getShownMap, prepareActiveRoomRun, startActiveRoomRun } from "./active-run";
-import { AMBIGUOUS_RUN_MAP } from "../model/active-room-run";
+import { AMBIGUOUS_RUN_MAP, UNKNOWN_RUN_FLOOR } from "../model/active-room-run";
 import type { ServiceCall } from "../model/map_mode/service-call";
 import { SelectionType } from "../model/map_mode/selection-type";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
@@ -321,7 +321,7 @@ async function sendSelection(
     forwardHaptic("success");
     if (run) {
         if (shownMap.mapId === undefined && pending.lastFloor !== undefined) run.map = AMBIGUOUS_RUN_MAP;
-        if (shownMap.mapId !== undefined) run.mapId = shownMap.mapId;
+        else if (shownMap.camera) run.mapId = shownMap.mapId ?? UNKNOWN_RUN_FLOOR;
         startActiveRoomRun(card, run);
     }
     return true;

@@ -186,6 +186,15 @@ it("shows a templated run only on its original floor and keeps the new floor's s
     expect.soft([badge(0), badge(2)]).toEqual([undefined, undefined]);
     await switchFloor(card, 0);
     expect([badge(0), badge(2)]).toEqual(["1", "2"]);
+
+    const camera = settings.map_source.camera!;
+    await card.updateHass(
+        withState(card.hass, camera, { attributes: { ...card.hass.states[camera].attributes, map_id: 3 } }).hass,
+    );
+    expect([badge(0), badge(2)]).toEqual([undefined, undefined]);
+    // The previous reader treats an absent stored ID as a wildcard on this camera.
+    const storedId = loadActiveRoomRun(settings.entity)?.mapId;
+    expect(storedId === undefined || storedId === "map_id=3").toBe(false);
 });
 
 it("keeps rooms picked on a replacement camera in the same preset", async () => {

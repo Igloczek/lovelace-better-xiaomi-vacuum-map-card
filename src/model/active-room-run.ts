@@ -5,6 +5,9 @@ import { isUnavailableState } from "../localize/hass/entity";
 // Older tabs ignore new fields and match a missing map on every floor. No base-36 map hash contains a colon.
 export const AMBIGUOUS_RUN_MAP = "map:ambiguous";
 
+// Older tabs treat an absent ID as a wildcard. Every camera-reported ID contains an equals sign.
+export const UNKNOWN_RUN_FLOOR = "floor:unknown";
+
 /**
  * The room run the card started last, so the cleaning order stays on the map while the vacuum
  * works through it. The selection itself is cleared on start (`clean_selection_on_start`), so
@@ -45,7 +48,7 @@ export interface ActiveRoomRun {
     map?: string;
     /**
      * The map id the camera reported at Start (`map_name`, `map_id`... as `attribute=value`), for a
-     * camera that shows one of several maps. Compared only while the camera reports one.
+     * camera that shows one of several maps. Use UNKNOWN_RUN_FLOOR if still unknown at acceptance.
      */
     mapId?: string;
     /**
