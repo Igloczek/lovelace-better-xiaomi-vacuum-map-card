@@ -135,31 +135,17 @@ export async function handleServiceCallGet(card: XiaomiVacuumMapCard, e?: Event)
     answer({ serviceCall: JSON.stringify(serviceCalls.length === 1 ? serviceCalls[0] : serviceCalls, null, 2) });
 }
 
-const pendingMaps = new WeakMap<
-    XiaomiVacuumMapCard,
-    {
-        origin: ReturnType<typeof getShownMap>;
-        lastFloor?: string;
-        leftCamera: boolean;
-    }
->();
+const pendingMaps = new WeakMap<XiaomiVacuumMapCard, { camera?: string; lastFloor?: string }>();
 
 export function updatePendingRunMap(card: XiaomiVacuumMapCard): void {
     const pending = pendingMaps.get(card);
-    if (!pending) return;
-    const { origin } = pending;
-    if (!origin.camera) return;
-    const visible = card._getCurrentPreset()?.map_source.camera === origin.camera;
-    if (!visible) pending.leftCamera = true;
-    const floor = getCameraReportedMapId(card._hass?.states[origin.camera]?.attributes);
+    if (!pending?.camera) return;
+    const floor = getCameraReportedMapId(card._hass?.states[pending.camera]?.attributes);
     if (!floor || floor === pending.lastFloor) return;
     const previous = pending.lastFloor;
     pending.lastFloor = floor;
-    // A first report from a camera we already left cannot identify the submitted floor.
-    if (!previous) {
-        if (!pending.leftCamera) origin.mapId = floor;
-        return;
-    }
+    if (!previous) return;
+    const visible = card._getCurrentPreset()?.map_source.camera === pending.camera;
     const mode = card._getCurrentMode();
     if (visible && mode?.selectionType === SelectionType.ROOM && !mode.hasPredefinedRooms()) {
         clearRoomSelection(card);
@@ -281,7 +267,7 @@ async function sendSelection(
             : [];
     // Another preset can be opened during the template render; the run belongs to this map.
     const shownMap = getShownMap(card);
-    const pending = { origin: shownMap, lastFloor: shownMap.mapId, leftCamera: false };
+    const pending = { camera: shownMap.camera, lastFloor: shownMap.mapId };
     if (!showOnly) pendingMaps.set(card, pending);
     let serviceCalls: ServiceCall[];
     try {
@@ -320,8 +306,11 @@ async function sendSelection(
     // Accepted: the run button shows it (a check), right where the user tapped.
     forwardHaptic("success");
     if (run) {
-        if (shownMap.mapId === undefined && pending.lastFloor !== undefined) run.map = AMBIGUOUS_RUN_MAP;
-        else if (shownMap.camera) run.mapId = shownMap.mapId ?? UNKNOWN_RUN_FLOOR;
+        // The same camera can switch floors before its first report.
+        if (shownMap.camera && shownMap.mapId === undefined) {
+            if (pending.lastFloor !== undefined) run.map = AMBIGUOUS_RUN_MAP;
+            else run.mapId = UNKNOWN_RUN_FLOOR;
+        }
         startActiveRoomRun(card, run);
     }
     return true;

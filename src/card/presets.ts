@@ -21,7 +21,7 @@ import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { getConfiguredRotation } from "./map-view";
 import { selectionChanged } from "./selection";
 import { rebuildSelection, clearPresetSelection, clearRoomSelection, setCurrentMode } from "./selection";
-import { callServiceForReason, updatePendingRunMap } from "./run";
+import { callServiceForReason } from "./run";
 import { PRESET_PLACE, reportFailure } from "./action-feedback";
 import { beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
 
@@ -217,7 +217,6 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
 
     card.presetIndex = index;
     card.currentPreset = config;
-    if (card.serviceCallInFlight) updatePendingRunMap(card);
     card.internalVariables = getInternalVariables(config);
 
     // Every call supersedes the generation of an earlier one, whatever preset it was for.
@@ -369,7 +368,6 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
 
 export function setPreset(card: XiaomiVacuumMapCard, config: CardPresetConfig): void {
     card.currentPreset = config;
-    if (card.serviceCallInFlight) updatePendingRunMap(card);
     card.watchedEntities = getWatchedEntities({ type: "", ...config });
 }
 
