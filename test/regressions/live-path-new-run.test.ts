@@ -413,3 +413,58 @@ it("dates movement after a missed dock by the new cleaning transition", async ()
         [400, 400],
     ]);
 });
+
+it.each(["pause", "reload"])("retains movement after a legacy write across a %s", async mode => {
+    const { card, finish, api } = await reopenPending();
+    legacyWrite(100, 200, 300);
+    const move = snapshot(400, short, short);
+    move.callApi = api;
+    await card.updateHass(move);
+    const next = mode === "pause" ? snapshot(500, long, long, "paused") : snapshot(500, short, short);
+    next.callApi = vi
+        .fn()
+        .mockResolvedValueOnce([[{ entity_id: vacuum, state: "docked", last_changed: middle }]])
+        .mockResolvedValue(next.states[vacuum]);
+    if (mode === "reload") {
+        await card.cleanup();
+        await points(next);
+    } else {
+        await card.updateHass(next);
+        await card.cleanup();
+    }
+    await finish("paused");
+    expect(loadLivePath(key)?.points).toEqual([
+        [200, 200],
+        [300, 300],
+        [400, 400],
+        [500, 500],
+    ]);
+    expect(next.callApi).toHaveBeenLastCalledWith("GET", "states/" + vacuum);
+});
+
+it("ignores an older vacuum snapshot while inheriting a newer lookup", async () => {
+    useHarnessClock();
+    let resolve!: (history: unknown) => void;
+    const history = new Promise(done => {
+        resolve = done;
+    });
+    const old = snapshot(100, start, start);
+    old.callApi = vi.fn().mockReturnValue(history);
+    const receiver = await openCard(old);
+    const { card } = await reopenPending();
+    await card.cleanup();
+    window.dispatchEvent(new StorageEvent("storage", { key: LIVE_PATH_STORE_KEY }));
+    await receiver.updateHass(snapshot(150, start, start));
+    resolve([[{ entity_id: vacuum, state: "docked", last_changed: middle }]]);
+    await settle(receiver.element, 0);
+    expect(loadLivePath(key)?.points).toEqual([[200, 200]]);
+    expect(receiver.element.livePosition).toBeUndefined();
+    await receiver.updateHass(snapshot(160, start, start));
+    expect(loadLivePath(key)?.points).toEqual([[200, 200]]);
+    await receiver.updateHass(snapshot(300, short, short));
+    expect(loadLivePath(key)?.points).toEqual([
+        [200, 200],
+        [300, 300],
+    ]);
+    await receiver.cleanup();
+});

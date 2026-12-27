@@ -25,7 +25,7 @@ export interface LivePathTrack {
     /** When the track last advanced (ms, Home Assistant's clock); missing on tracks stored before it was kept. */
     readonly seenAt?: number;
     /** Unclassified positions and the vacuum state change at each observation, until history resolves. */
-    readonly pending?: { start: number; end: number; samples: [number, number, number][] };
+    readonly pending?: { start: number; end: number; legacy?: boolean; samples: [number, number, number][] };
 }
 
 /** A reload can span more than one gap. Only positions after the last recorded end belong to the run. */
@@ -58,7 +58,7 @@ export function pendingTrack(
     ) {
         samples = thin([...samples, [position.x, position.y, end] as [number, number, number]]);
     }
-    return { ...track, pending: { start, end, samples } };
+    return { ...track, pending: { start, end, samples, legacy: track.pending?.legacy } };
 }
 
 export function classifiedTrack(track: LivePathTrack, boundary?: number): LivePathTrack {
@@ -195,6 +195,7 @@ function isTrack(value: unknown): value is LivePathTrack {
                 Number.isFinite(track.pending.end) &&
                 track.pending.start >= 0 &&
                 track.pending.start < track.pending.end &&
+                (track.pending.legacy === undefined || typeof track.pending.legacy === "boolean") &&
                 Array.isArray(track.pending.samples) &&
                 track.pending.samples.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)))) &&
         (track.seenAt === undefined || (Number.isFinite(track.seenAt) && track.seenAt >= 0))
