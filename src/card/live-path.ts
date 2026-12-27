@@ -62,6 +62,7 @@ function sameTrack(a: LivePathTrack | undefined, b: LivePathTrack | undefined): 
         a.vacuumState !== b.vacuumState ||
         a.seenAt !== b.seenAt ||
         a.lastRunEnd !== b.lastRunEnd ||
+        a.positionAt !== b.positionAt ||
         JSON.stringify(a.pending) !== JSON.stringify(b.pending)
     )
         return false;
@@ -190,7 +191,7 @@ async function resolveHistory(card: XiaomiVacuumMapCard, pending: PendingHistory
         ) {
             // Keep the full route until a later update can confirm it belongs to this run.
             pending.retryBoundary = boundary;
-            card.livePath = classifiedTrack(latest);
+            card.livePath = pending.unsavedBase ? classifiedTrack(pending.stored) : classifiedTrack(latest);
             card.requestUpdate();
             return;
         }
@@ -206,7 +207,23 @@ async function resolveHistory(card: XiaomiVacuumMapCard, pending: PendingHistory
     if (classified) saveLivePath(key, classified);
     const result = classified ?? loadLivePath(key);
     card.livePath = result?.pending ? classifiedTrack(result, result.pending.start) : result;
+    restorePosition(card, result);
     card.requestUpdate();
+}
+
+function restorePosition(card: XiaomiVacuumMapCard, track: LivePathTrack | undefined): void {
+    const preset = card._getCurrentPreset();
+    const sourceTime = timestamp(card.livePathReadFor?.position?.last_updated);
+    if (preset && sourceTime !== undefined) {
+        card.livePosition = outdatedPosition(track, sourceTime) ? undefined : currentPosition(card, preset);
+    }
+}
+
+function outdatedPosition(track: LivePathTrack | undefined, time: number): boolean {
+    return (
+        (track?.lastRunEnd !== undefined && time <= track.lastRunEnd) ||
+        (track?.positionAt !== undefined && time < track.positionAt)
+    );
 }
 
 /**
@@ -270,12 +287,13 @@ export function advanceCardLivePath(card: XiaomiVacuumMapCard): void {
         void resolveHistory(card, pending, preset.entity);
     }
     const sourceTime = timestamp(source?.last_updated);
-    const earliest =
-        pending?.end ?? (stored?.lastRunEnd !== undefined ? stored.lastRunEnd + 1 : stale ? stored?.seenAt : undefined);
-    const stalePosition = sourceTime === undefined ? stale : earliest !== undefined && sourceTime < earliest;
-    const position = stalePosition ? undefined : currentPosition(card, preset);
     const base = pending?.stored ?? stored;
+    const stalePosition = sourceTime === undefined ? stale : outdatedPosition(base, sourceTime);
+    const position = stalePosition ? undefined : currentPosition(card, preset);
     let next = advanceLivePath(base, position, state, observed);
+    if (next && position && isRunState(state) && sourceTime !== undefined && next.positionAt !== sourceTime) {
+        next = { ...next, positionAt: sourceTime };
+    }
     if (pending && next) {
         // Persist the continuation for older readers, but draw only the unclassified samples.
         pending.stored = pendingTrack(
@@ -283,6 +301,7 @@ export function advanceCardLivePath(card: XiaomiVacuumMapCard): void {
             isRunState(state) ? position : undefined,
             pending.start,
             pending.end,
+            sourceTime,
         );
         if (!sameTrack(pending.stored, stored)) {
             if (saveLivePath(key, pending.stored)) {
@@ -300,7 +319,7 @@ export function advanceCardLivePath(card: XiaomiVacuumMapCard): void {
         position?.y !== card.livePosition?.y ||
         position?.a !== card.livePosition?.a;
     card.livePath = next;
-    card.livePosition = position;
+    card.livePosition = pending && sourceTime !== undefined && sourceTime < pending.end ? undefined : position;
     if (changed) card.requestUpdate();
 }
 
@@ -340,8 +359,11 @@ export function handleLivePathStorage(card: XiaomiVacuumMapCard, event: StorageE
     const stored = loadLivePath(key);
     const pending = pendingHistory.get(card);
     if (pending && reconcileHistory(pending, stored)) {
-        const fresh = classifiedTrack(pending.stored, pending.start);
-        if (!sameTrack(fresh, card.livePath)) {
+        const continued = stored && !stored.pending && sameTrack(stored, classifiedTrack(pending.stored));
+        const fresh = continued ? stored : classifiedTrack(pending.stored, pending.start);
+        const previous = card.livePosition;
+        if (continued) restorePosition(card, stored);
+        if (!sameTrack(fresh, card.livePath) || previous !== card.livePosition) {
             card.livePath = fresh;
             card.requestUpdate();
         }
@@ -360,6 +382,7 @@ export function handleLivePathStorage(card: XiaomiVacuumMapCard, event: StorageE
         pendingHistory.set(card, inherited);
         void resolveHistory(card, inherited, preset.entity);
     }
+    if (!stored?.pending) restorePosition(card, stored);
     card.livePath = stored?.pending ? classifiedTrack(stored, stored.pending.start) : stored;
     card.requestUpdate();
 }

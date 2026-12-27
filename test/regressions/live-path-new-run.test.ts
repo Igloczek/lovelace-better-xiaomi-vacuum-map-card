@@ -521,3 +521,91 @@ it.each([true, false])("records a fresh camera point while the vacuum lags (pend
     ]);
     await card.cleanup();
 });
+
+it("does not replay a lagging camera after a confirmed dock", async () => {
+    const { card, finish } = await reopenPending();
+    await finish("docked");
+    await card.updateHass(snapshot(300, short, long));
+    await card.updateHass(snapshot(200, short, short));
+    await card.updateHass(snapshot(400, short, long));
+    expect(loadLivePath(key)?.points.map(p => p[0])).toEqual([200, 300, 400]);
+    await card.cleanup();
+});
+
+it.each(["paused", "docked"])("classifies a camera observation before a missed %s by its own time", async state => {
+    useHarnessClock();
+    await points(snapshot(100, start, start));
+    const hass = withHistory(snapshot(200, short, short), state);
+    hass.states[CAMERA] = snapshot(200, start, "2026-07-15T08:00:30Z").states[CAMERA];
+    const card = await openCard(hass);
+    expect(card.element.livePosition?.x).toBe(state === "paused" ? 200 : undefined);
+    await card.updateHass(snapshot(300, short, long));
+    expect(loadLivePath(key)?.points.map(p => p[0])).toEqual(state === "paused" ? [100, 200, 300] : [300]);
+    await card.cleanup();
+});
+
+it("displays local points when both storage and legacy validation fail", async () => {
+    const { card, finish, api } = await reopenPending();
+    legacyWrite(100, 200, 300);
+    const storage = window.localStorage;
+    const mock = vi.spyOn(window, "localStorage", "get").mockReturnValue({
+        ...storage,
+        getItem: storage.getItem.bind(storage),
+        setItem: () => {
+            throw new Error("quota");
+        },
+    });
+    try {
+        const move = snapshot(400, short, long);
+        move.callApi = api.mockRejectedValueOnce(new Error("offline"));
+        await card.updateHass(move);
+        await finish("docked");
+        expect(card.element.livePath?.points.at(-1)).toEqual([400, 400]);
+    } finally {
+        mock.mockRestore();
+        await card.cleanup();
+    }
+});
+
+it("does not import a legacy coordinate known to precede a dock", async () => {
+    useHarnessClock();
+    await points(snapshot(100, start, start));
+    const hass = snapshot(150, short, short);
+    hass.states[CAMERA] = snapshot(150, start, "2026-07-15T08:00:30Z").states[CAMERA];
+    let resolve!: (history: unknown) => void;
+    hass.callApi = vi
+        .fn()
+        .mockReturnValueOnce(
+            new Promise(done => {
+                resolve = done;
+            }),
+        )
+        .mockResolvedValue(hass.states[vacuum]);
+    const card = await openCard(hass);
+    legacyWrite(100, 150);
+    resolve([[{ entity_id: vacuum, state: "docked", last_changed: middle }]]);
+    await settle(card.element, 0);
+    expect(loadLivePath(key)?.points).toEqual([]);
+    await card.cleanup();
+});
+
+it("restores the camera marker when a peer confirms a pause", async () => {
+    useHarnessClock();
+    const hass = snapshot(200, start, "2026-07-15T08:00:30Z");
+    hass.callApi = vi.fn().mockReturnValue(new Promise(() => {}));
+    const receiver = await openCard(hass);
+    const saved = loadLivePath(key)!;
+    saveLivePath(key, {
+        ...saved,
+        pending: {
+            start: Date.parse(start),
+            end: Date.parse(short),
+            samples: [[200, 200, Date.parse("2026-07-15T08:00:30Z")]],
+        },
+    });
+    window.dispatchEvent(new StorageEvent("storage", { key: LIVE_PATH_STORE_KEY }));
+    saveLivePath(key, saved);
+    window.dispatchEvent(new StorageEvent("storage", { key: LIVE_PATH_STORE_KEY }));
+    expect(receiver.element.livePosition?.x).toBe(200);
+    await receiver.cleanup();
+});

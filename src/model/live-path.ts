@@ -26,7 +26,8 @@ export interface LivePathTrack {
     readonly seenAt?: number;
     /** Position sources can lag behind a confirmed run boundary. */
     readonly lastRunEnd?: number;
-    /** Unclassified positions and the vacuum state change at each observation, until history resolves. */
+    readonly positionAt?: number;
+    /** Unclassified positions and their source timestamps, until history resolves. */
     readonly pending?: { start: number; end: number; legacy?: boolean; samples: [number, number, number][] };
 }
 
@@ -50,15 +51,16 @@ export function pendingTrack(
     position: VacuumPosition | undefined,
     start: number,
     end: number,
+    sampleTime = end,
 ): LivePathTrack {
     let samples = track.pending?.samples ?? [];
     const last = samples.at(-1);
     if (
         position &&
         isRunState(track.vacuumState) &&
-        (!last || last[0] !== position.x || last[1] !== position.y || last[2] !== end)
+        (!last || last[0] !== position.x || last[1] !== position.y || last[2] !== sampleTime)
     ) {
-        samples = thin([...samples, [position.x, position.y, end] as [number, number, number]]);
+        samples = thin([...samples, [position.x, position.y, sampleTime] as [number, number, number]]);
     }
     return { ...track, pending: { start, end, samples, legacy: track.pending?.legacy } };
 }
@@ -162,7 +164,7 @@ export function advanceLivePath(
         (track.seenAt !== undefined || seenAt === undefined)
     )
         return track;
-    return { points, vacuumState, ...time, lastRunEnd: track.lastRunEnd };
+    return { points, vacuumState, ...time, lastRunEnd: track.lastRunEnd, positionAt: track.positionAt };
 }
 
 export const LIVE_PATH_STORE_KEY = "better-xiaomi-vacuum-map-card-live-path";
@@ -201,6 +203,7 @@ function isTrack(value: unknown): value is LivePathTrack {
                 (track.pending.legacy === undefined || typeof track.pending.legacy === "boolean") &&
                 Array.isArray(track.pending.samples) &&
                 track.pending.samples.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)))) &&
+        (track.positionAt === undefined || (Number.isFinite(track.positionAt) && track.positionAt >= 0)) &&
         (track.lastRunEnd === undefined || (Number.isFinite(track.lastRunEnd) && track.lastRunEnd >= 0)) &&
         (track.seenAt === undefined || (Number.isFinite(track.seenAt) && track.seenAt >= 0))
     );
