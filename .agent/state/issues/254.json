@@ -20,7 +20,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-27T11:13:00Z",
+      "by": "workflow:e11c75262ed9cf8d215640e1906c75fb",
+      "text": "Accept the Roomba+ picker mapping, regression test and documentation corrections as submitted, subject to full verification and review. No changes are requested from the contributor.",
+      "evidence": "The integration declares roomba_plus and the card already registers johnnyh1975/ha_roomba_plus. Focused checks failed on master and passed on 60646b90. The picker selected the registered template, the table and guide named it, and both YAML examples validated and selected roomba_plus.clean_room."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -34,6 +41,11 @@
       "at": "2026-12-27T11:10:05Z",
       "by": "workflow:e11c75262ed9cf8d215640e1906c75fb",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-27T11:13:00Z",
+      "by": "workflow:e11c75262ed9cf8d215640e1906c75fb",
+      "action": "position"
     }
   ]
 }
