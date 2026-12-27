@@ -18,11 +18,11 @@
     {
       "id": "original",
       "summary": "When the mode or preset was changed while a run was still being sent, the new selection was cleared once the call finished, and with a templated call the run was stored for the wrong map. The pull request asks that a selection made while another run is being sent is kept, and that the run stays with the mode and map it was started from.",
-      "status": "fix-in-build",
+      "status": "test-passing",
       "evidence": {
-        "at": "2026-12-27T16:24:20Z",
-        "by": "build-239",
-        "version": "v1.25.0-alpha.239.1"
+        "at": "2026-12-27T16:32:36Z",
+        "by": "workflow:a4d873f023ac41f1b821f7973e3fd08e/agent",
+        "test": "test/regressions/run-in-flight-switch.test.ts — keeps a selection made in another mode while the call is in flight, and shows a templated run only on its original floor and keeps the new floor's selection. Both failed on 88f92e45 and passed on 7584b0c7. The latter checks placement with cleaning_order: true."
       },
       "log": [
         {
@@ -42,6 +42,12 @@
           "at": "2026-12-27T16:24:20Z",
           "by": "build-239",
           "version": "v1.25.0-alpha.239.1"
+        },
+        {
+          "status": "test-passing",
+          "at": "2026-12-27T16:32:36Z",
+          "by": "workflow:a4d873f023ac41f1b821f7973e3fd08e/agent",
+          "test": "test/regressions/run-in-flight-switch.test.ts — keeps a selection made in another mode while the call is in flight, and shows a templated run only on its original floor and keeps the new floor's selection. Both failed on 88f92e45 and passed on 7584b0c7. The latter checks placement with cleaning_order: true."
         }
       ]
     }
@@ -173,6 +179,11 @@
       "at": "2026-12-27T16:31:57Z",
       "by": "workflow:a4d873f023ac41f1b821f7973e3fd08e",
       "action": "position"
+    },
+    {
+      "at": "2026-12-27T16:32:36Z",
+      "by": "workflow:a4d873f023ac41f1b821f7973e3fd08e/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
