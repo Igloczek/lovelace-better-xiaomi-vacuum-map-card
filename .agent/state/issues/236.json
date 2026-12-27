@@ -18,11 +18,11 @@
     {
       "id": "original",
       "summary": "Pull request from an outside contributor (no linked issue or user report). In their terms: (1) one malformed item in an entity's list of zones or points broke the whole mode; (2) values containing `$` patterns (like `$&`) were changed when inserted into templates and messages. Explicit request: merge a change that fixes both.",
-      "status": "test-passing",
+      "status": "fix-in-build",
       "evidence": {
-        "at": "2026-12-26T14:40:17Z",
+        "at": "2026-12-27T10:15:32Z",
         "by": "build-236",
-        "test": "test/regressions/malformed-dynamic-values.test.ts"
+        "version": "v1.25.0-alpha.236.1"
       },
       "log": [
         {
@@ -30,6 +30,12 @@
           "at": "2026-12-26T14:40:17Z",
           "by": "build-236",
           "test": "test/regressions/malformed-dynamic-values.test.ts"
+        },
+        {
+          "status": "fix-in-build",
+          "at": "2026-12-27T10:15:32Z",
+          "by": "build-236",
+          "version": "v1.25.0-alpha.236.1"
         }
       ]
     },
@@ -128,6 +134,11 @@
       "at": "2026-12-26T15:32:18Z",
       "by": "workflow:160185e40a9238a810661e25a20472bf",
       "action": "post"
+    },
+    {
+      "at": "2026-12-27T10:15:32Z",
+      "by": "build-236",
+      "action": "item set original"
     }
   ],
   "pending": {
