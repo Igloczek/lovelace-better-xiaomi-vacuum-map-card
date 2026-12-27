@@ -35,6 +35,12 @@
       "evidence": "Registered template only defines map modes. Three contributor DOM tests failed on 80362ad5 and passed on b15bc00a. Integration publishes the sensors and optional bin attributes. Explicit tiles cannot provide automatic discovery.",
       "newEvidence": "API council agreed need, defaults and IDs. Exact registry binding under follow-up. Contributor fork dry run returned 403, requiring replacement PR later if changes remain.",
       "replaces": "The five Roomba+ readings address a genuine gap in automatic tiles. A decision on the PR is pending council review of the defaults and override IDs, and full sensor matching remains unproven."
+    },
+    {
+      "at": "2026-12-27T11:25:45Z",
+      "by": "build:255",
+      "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
+      "evidence": "Follow-up API council agreed literal selected vacuum ID and exact sensor keys. On b15bc00a five new cases failed, including synthetic shared device showing 12% for an 81% robot. Local 5f708ca3 passed 309 tests in platform-defaults, platform-template-schema, tile-edge-cases, registry-refresh and registry-caching, including live transitions through 0%, absent battery and common tile precedence. No device proof or reporter confirmation. Fork dry run 403, replacement PR path later."
     }
   ],
   "flags": [],
@@ -65,6 +71,11 @@
       "at": "2026-12-27T11:23:45Z",
       "by": "workflow:9a02b82b3519893a4c1df69608efd21c",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-27T11:25:45Z",
+      "by": "build:255",
+      "action": "position"
     }
   ]
 }
