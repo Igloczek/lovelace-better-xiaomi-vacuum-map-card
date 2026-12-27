@@ -25,7 +25,7 @@ for (const source of ["attribute", "JSON state"]) {
             key: "zones",
             selector: ".predefined-rectangle",
             valid: ["110", 120, 260, "340", 3],
-            other: [400, 400, 600, 600],
+            other: [1e308, -1.2e308, 1.2e308, -1e308],
         },
         {
             type: "PREDEFINED_POINT",
@@ -66,6 +66,10 @@ for (const source of ["attribute", "JSON state"]) {
             expect(controls).toHaveLength(2);
             if (key === "zones") {
                 // The synthetic camera maps ten vacuum units to one image pixel.
+                const large = controls[0].parentElement!.querySelector(".icon-foreign-object")!;
+                for (const axis of ["x", "y"]) {
+                    expect(Number.parseFloat(large.getAttribute(axis)!) / 1e307).toBeCloseTo(axis === "x" ? 1.1 : -1.1);
+                }
                 const icon = controls[1].parentElement!.querySelector(".icon-foreign-object");
                 expect(icon?.getAttribute("x")).toBe("18.5px");
                 expect(icon?.getAttribute("y")).toBe("23px");
