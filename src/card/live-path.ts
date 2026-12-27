@@ -2,6 +2,8 @@ import { css, svg, SVGTemplateResult } from "lit";
 import type { CardPresetConfig, LivePathConfig } from "../types/types";
 import {
     advanceLivePath,
+    classifiedTrack,
+    pendingTrack,
     isRunState,
     LIVE_PATH_STORE_KEY,
     loadLivePath,
@@ -53,7 +55,14 @@ function timestamp(value: string | undefined): number | undefined {
 // A write for any vacuum reparses every track in the shared storage entry.
 function sameTrack(a: LivePathTrack | undefined, b: LivePathTrack | undefined): boolean {
     if (a === b) return true;
-    if (!a || !b || a.vacuumState !== b.vacuumState || a.seenAt !== b.seenAt) return false;
+    if (
+        !a ||
+        !b ||
+        a.vacuumState !== b.vacuumState ||
+        a.seenAt !== b.seenAt ||
+        JSON.stringify(a.pending) !== JSON.stringify(b.pending)
+    )
+        return false;
     return (
         a.points.length === b.points.length &&
         a.points.every(([x, y], i) => x === b.points[i][0] && y === b.points[i][1])
@@ -63,8 +72,8 @@ function sameTrack(a: LivePathTrack | undefined, b: LivePathTrack | undefined): 
 interface PendingHistory {
     key: string;
     stored: LivePathTrack;
-    continued?: LivePathTrack;
-    fresh?: LivePathTrack;
+    start: number;
+    end: number;
 }
 
 const pendingHistory = new WeakMap<XiaomiVacuumMapCard, PendingHistory>();
@@ -80,25 +89,46 @@ async function vacuumHistory(card: XiaomiVacuumMapCard, entity: string, start: n
     }
 }
 
-async function resolveHistory(
-    card: XiaomiVacuumMapCard,
-    pending: PendingHistory,
-    entity: string,
-    start: number,
-    end: number,
-): Promise<void> {
+/** Older tabs preserve the continued points but strip metadata on append. Keep the lookup only if the saved prefix is intact. */
+function reconcileHistory(pending: PendingHistory, current: LivePathTrack | undefined): boolean {
+    const { stored, start, end } = pending;
+    if (sameTrack(current, stored)) return true;
+    if (!current) return false;
+    if (current.pending?.start === start && current.pending.end === end) {
+        pending.stored = current;
+        return true;
+    }
+    if (
+        current.pending ||
+        current.seenAt !== undefined ||
+        !isRunState(current.vacuumState) ||
+        current.points.length < stored.points.length ||
+        !stored.points.length ||
+        !stored.points.every(([x, y], i) => current.points[i][0] === x && current.points[i][1] === y)
+    )
+        return false;
+    let merged: LivePathTrack = { ...current, pending: stored.pending, seenAt: stored.seenAt };
+    for (const [x, y] of current.points.slice(stored.points.length)) {
+        merged = pendingTrack(merged, { x, y }, start, end);
+    }
+    pending.stored = merged;
+    saveLivePath(pending.key, merged);
+    return true;
+}
+
+async function resolveHistory(card: XiaomiVacuumMapCard, pending: PendingHistory, entity: string): Promise<void> {
+    const { start, end, key } = pending;
     const history = await vacuumHistory(card, entity, start, end);
     if (pendingHistory.get(card) !== pending) return;
     pendingHistory.delete(card);
-    const current = loadLivePath(pending.key);
-    if (!sameTrack(current, pending.stored)) {
-        card.livePath = current;
-        card.requestUpdate();
-        return;
+    const current = loadLivePath(key);
+    if (reconcileHistory(pending, current)) {
+        const track = classifiedTrack(pending.stored, recordedRunEnd(history, entity, start, end));
+        saveLivePath(key, track);
+        card.livePath = track;
+    } else {
+        card.livePath = current?.pending ? classifiedTrack(current, current.pending.start) : current;
     }
-    const track = recordedRunEnd(history, entity, start, end) ? pending.fresh : pending.continued;
-    saveLivePath(pending.key, track);
-    card.livePath = track;
     card.requestUpdate();
 }
 
@@ -130,34 +160,45 @@ export function advanceCardLivePath(card: XiaomiVacuumMapCard): void {
     const seenAt = timestamp(vacuum?.last_updated);
     const changedAt = timestamp(vacuum?.last_changed);
     let pending = pendingHistory.get(card);
-    if (pending && (pending.key !== key || !sameTrack(pending.stored, stored))) {
+    if (
+        pending &&
+        (pending.key !== key ||
+            !reconcileHistory(pending, stored) ||
+            (!isRunState(pending.stored.vacuumState) && isRunState(vacuum?.state)))
+    ) {
         pendingHistory.delete(card);
         pending = undefined;
     }
     const reopened = previous?.key !== key || !isRunState(previous.vacuum?.state);
+    const start = stored?.pending?.start ?? stored?.seenAt;
+    const end = stored?.pending ? Math.max(stored.pending.end, changedAt ?? 0) : changedAt;
     if (
         !pending &&
-        reopened &&
+        (reopened || stored?.pending) &&
         card._hass?.callApi &&
+        stored &&
         isRunState(vacuum?.state) &&
-        isRunState(stored?.vacuumState) &&
-        stored?.seenAt !== undefined &&
-        changedAt !== undefined &&
-        changedAt > stored.seenAt
+        isRunState(stored.vacuumState) &&
+        start !== undefined &&
+        end !== undefined &&
+        end > start
     ) {
-        pending = { key, stored };
+        pending = { key, stored, start, end };
         pendingHistory.set(card, pending);
-        void resolveHistory(card, pending, preset.entity, stored.seenAt, changedAt);
+        void resolveHistory(card, pending, preset.entity);
     }
-    // Keep both possibilities current while history loads. Never draw a speculative connecting line.
-    const next = advanceLivePath(pending ? pending.fresh : stored, position, vacuum?.state, seenAt);
-    if (pending?.fresh && !isRunState(pending.fresh.vacuumState) && isRunState(vacuum?.state)) {
-        pendingHistory.delete(card);
-        pending = undefined;
-    }
-    if (pending) {
-        pending.fresh = next;
-        pending.continued = advanceLivePath(pending.continued ?? stored, position, vacuum?.state, seenAt);
+    const base = pending?.stored ?? stored;
+    let next = advanceLivePath(base, position, vacuum?.state, seenAt);
+    if (pending && next) {
+        // Persist the continuation for older readers, but draw only the unclassified samples.
+        pending.stored = pendingTrack(
+            { ...next, pending: base?.pending },
+            isRunState(vacuum?.state) ? position : undefined,
+            pending.start,
+            pending.end,
+        );
+        if (!sameTrack(pending.stored, stored)) saveLivePath(key, pending.stored);
+        next = classifiedTrack(pending.stored, pending.start);
     } else if (next !== stored) saveLivePath(key, next);
     const changed =
         next !== card.livePath ||
@@ -202,9 +243,18 @@ export function handleLivePathStorage(card: XiaomiVacuumMapCard, event: StorageE
     const key = card.livePathReadFor?.key;
     if (key === undefined) return;
     const stored = loadLivePath(key);
-    if (sameTrack(stored, pendingHistory.get(card)?.stored ?? card.livePath)) return;
+    const pending = pendingHistory.get(card);
+    if (pending && reconcileHistory(pending, stored)) {
+        const fresh = classifiedTrack(pending.stored, pending.start);
+        if (!sameTrack(fresh, card.livePath)) {
+            card.livePath = fresh;
+            card.requestUpdate();
+        }
+        return;
+    }
+    if (!pending && sameTrack(stored, card.livePath)) return;
     pendingHistory.delete(card);
-    card.livePath = stored;
+    card.livePath = stored?.pending ? classifiedTrack(stored, stored.pending.start) : stored;
     card.requestUpdate();
 }
 

@@ -164,17 +164,48 @@ it("saves a newer observed run immediately and ignores late history", async () =
     await card.cleanup();
 });
 
-it("discards a detached card's reply and checks again on the next reopen", async () => {
+it.each(["paused", "docked"])("preserves pending points across reload after a missed %s", async state => {
     const { card, finish } = await reopenPending();
+    await card.updateHass(snapshot(300, short, short));
     await card.cleanup();
-    const reopened = withHistory(snapshot(300, long, long), "paused");
+    const reopened = withHistory(snapshot(400, long, long), state);
     const path = await points(reopened);
-    expect(path).toEqual([
-        [100, 100],
+    const fresh = [
+        [200, 200],
+        [300, 300],
+        [400, 400],
+    ];
+    expect(path).toEqual(state === "paused" ? [[100, 100], ...fresh] : fresh);
+    await finish(state === "paused" ? "docked" : "paused");
+    expect(loadLivePath(key)?.points).toEqual(path);
+});
+
+it("uses the last missed dock across two reopens", async () => {
+    const { card } = await reopenPending();
+    await card.cleanup();
+    expect(await points(withHistory(snapshot(400, long, long), "docked", "2026-07-15T09:00:00Z"))).toEqual([
+        [400, 400],
+    ]);
+});
+
+it.each([true, false])("keeps a legacy tab's appended point when history separates runs (event %s)", async event => {
+    const { card, finish } = await reopenPending();
+    saveLivePath(key, {
+        points: [
+            [100, 100],
+            [200, 200],
+            [300, 300],
+        ],
+        vacuumState: "cleaning",
+    });
+    if (event) window.dispatchEvent(new StorageEvent("storage", { key: LIVE_PATH_STORE_KEY }));
+    await finish("docked");
+    expect(card.element.livePath?.points).toEqual([
+        [200, 200],
         [300, 300],
     ]);
-    await finish("docked");
-    expect(loadLivePath(key)?.points).toEqual(path);
+    expect(loadLivePath(key)?.points).toEqual(card.element.livePath?.points);
+    await card.cleanup();
 });
 
 it.each(["before movement", "before reply", "storage event"])(
@@ -200,3 +231,17 @@ it.each(["before movement", "before reply", "storage event"])(
         await card.cleanup();
     },
 );
+
+it("still separates runs when an older tab saves the same continued points", async () => {
+    const { card, finish } = await reopenPending();
+    saveLivePath(key, {
+        points: [
+            [100, 100],
+            [200, 200],
+        ],
+        vacuumState: "cleaning",
+    });
+    await finish("docked");
+    expect(loadLivePath(key)?.points).toEqual([[200, 200]]);
+    await card.cleanup();
+});

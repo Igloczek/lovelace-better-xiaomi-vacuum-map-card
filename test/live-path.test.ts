@@ -147,7 +147,7 @@ describe("a run that started while the card was closed", () => {
     const entity = "vacuum.robot";
     const row = { entity_id: entity, state: "idle", last_changed: new Date(START + 1000).toISOString() };
     it("requires a recorded end in the gap for this vacuum", () => {
-        expect(recordedRunEnd([[row]], entity, START, end)).toBe(true);
+        expect(recordedRunEnd([[row]], entity, START, end)).toBe(START + 1000);
         for (const history of [
             null,
             [],
@@ -158,7 +158,7 @@ describe("a run that started while the card was closed", () => {
             [[{ ...row, last_changed: new Date(START).toISOString() }]],
             [[{ ...row, last_changed: new Date(end).toISOString() }]],
         ]) {
-            expect(recordedRunEnd(history, entity, START, end)).toBe(false);
+            expect(recordedRunEnd(history, entity, START, end)).toBeUndefined();
         }
     });
     it("continues a legacy track and records a time even at the same position", () => {

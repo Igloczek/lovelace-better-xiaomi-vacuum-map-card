@@ -24,22 +24,54 @@ export interface LivePathTrack {
     readonly vacuumState?: string;
     /** When the track last advanced (ms, Home Assistant's clock); missing on tracks stored before it was kept. */
     readonly seenAt?: number;
+    /** Unclassified positions and the vacuum state change at each observation, until history resolves. */
+    readonly pending?: { start: number; end: number; samples: [number, number, number][] };
 }
 
-/** Only a recorded end between the saved observation and the current state separates two runs. */
-export function recordedRunEnd(history: unknown, entity: string, start: number, end: number): boolean {
-    return (
-        Array.isArray(history) &&
-        history.some(
-            group =>
-                Array.isArray(group) &&
-                group.some(row => {
-                    if (row?.entity_id !== entity || (row.state !== "docked" && row.state !== "idle")) return false;
-                    const time = Date.parse(row.last_changed);
-                    return time > start && time < end;
-                }),
-        )
-    );
+/** A reload can span more than one gap. Only positions after the last recorded end belong to the run. */
+export function recordedRunEnd(history: unknown, entity: string, start: number, end: number): number | undefined {
+    let latest: number | undefined;
+    if (!Array.isArray(history)) return undefined;
+    for (const group of history) {
+        if (!Array.isArray(group)) continue;
+        for (const row of group) {
+            if (row?.entity_id !== entity || (row.state !== "docked" && row.state !== "idle")) continue;
+            const time = Date.parse(row.last_changed);
+            if (time > (latest ?? start) && time < end) latest = time;
+        }
+    }
+    return latest;
+}
+
+export function pendingTrack(
+    track: LivePathTrack,
+    position: VacuumPosition | undefined,
+    start: number,
+    end: number,
+): LivePathTrack {
+    let samples = track.pending?.samples ?? [];
+    const last = samples.at(-1);
+    if (
+        position &&
+        isRunState(track.vacuumState) &&
+        (!last || last[0] !== position.x || last[1] !== position.y || last[2] !== end)
+    ) {
+        samples = thin([...samples, [position.x, position.y, end] as [number, number, number]]);
+    }
+    return { ...track, pending: { start, end, samples } };
+}
+
+export function classifiedTrack(track: LivePathTrack, boundary?: number): LivePathTrack {
+    const { pending, ...result } = track;
+    if (pending && boundary !== undefined) {
+        const points: [number, number][] = [];
+        for (const [x, y, time] of pending.samples) {
+            const last = points.at(-1);
+            if (time > boundary && (!last || last[0] !== x || last[1] !== y)) points.push([x, y]);
+        }
+        result.points = points;
+    }
+    return result;
 }
 
 /** Vacuum states in which the robot is on a run: the track grows. */
@@ -77,7 +109,7 @@ export function readVacuumPosition(value: unknown): VacuumPosition | undefined {
     return a === undefined ? { x, y } : { x, y, a };
 }
 
-function thin(points: [number, number][]): [number, number][] {
+function thin<T>(points: T[]): T[] {
     if (points.length <= LIVE_PATH_MAX_POINTS) return points;
     const last = points[points.length - 1];
     const thinned = points.filter((_, i) => i % 2 === 0);
@@ -157,6 +189,14 @@ function isTrack(value: unknown): value is LivePathTrack {
         Array.isArray(track.points) &&
         track.points.every(p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1])) &&
         (track.vacuumState === undefined || typeof track.vacuumState === "string") &&
+        (track.pending === undefined ||
+            (!!track.pending &&
+                Number.isFinite(track.pending.start) &&
+                Number.isFinite(track.pending.end) &&
+                track.pending.start >= 0 &&
+                track.pending.start < track.pending.end &&
+                Array.isArray(track.pending.samples) &&
+                track.pending.samples.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)))) &&
         (track.seenAt === undefined || (Number.isFinite(track.seenAt) && track.seenAt >= 0))
     );
 }
