@@ -268,14 +268,15 @@ describe("Roomba+ tiles", () => {
     }
 
     it.each([ID, "roomba_plus_A_B", "roomba_plus_A.3+"])("binds only the selected robot %s", async id => {
+        const other = id.replace(/.$/, "Z");
         const shown = await tiles(
             { battery: "81", current_room: "Kitchen", mission_progress: "40" },
             { fan_speed: "standard" },
             id,
             [
-                ["sensor.other_battery", "roomba_plus_OTHER_battery"],
-                ["sensor.other_room", "roomba_plus_OTHER_current_room"],
-                ["sensor.other_progress", "roomba_plus_OTHER_mission_progress"],
+                ["sensor.other_battery", `${other}_battery`],
+                ["sensor.other_room", `${other}_current_room`],
+                ["sensor.other_progress", `${other}_mission_progress`],
                 ["sensor.longer_id", `${id}_x_battery`],
                 ["button.reset", `${id}_battery`],
             ],
@@ -290,6 +291,7 @@ describe("Roomba+ tiles", () => {
     });
 
     it("omits a missing battery despite look-alikes and a matching non-sensor", async () => {
+        const other = ID.replace(/.$/, "Z");
         expect(
             await tiles(
                 { battery_cycles: "212", prime_part_battery: "64", reset_battery: "unknown" },
@@ -297,7 +299,7 @@ describe("Roomba+ tiles", () => {
                 ID,
                 [
                     ["button.reset", `${ID}_battery`],
-                    ["sensor.other_battery", "roomba_plus_OTHER_battery"],
+                    ["sensor.other_battery", `${other}_battery`],
                 ],
             ),
         ).toEqual({ status: "Cleaning", bin_present: "No" });
@@ -307,6 +309,14 @@ describe("Roomba+ tiles", () => {
         expect(
             await tiles({ battery: "81" }, { bin_full: true }, "", [["sensor.other_battery", `${ID}_battery`]]),
         ).toEqual({ status: "Cleaning", bin_full: "Yes" });
+    });
+
+    it("keeps registry matching internal to the generator", async () => {
+        const { card } = await mountRobot({ battery: "81" });
+        const battery = card.element._getCurrentPreset()?.tiles?.find(tile => tile.tile_id === "battery_level");
+        expect(battery?.entity).toBe("sensor.robot_battery");
+        expect(battery).not.toHaveProperty("relative_to_vacuum");
+        await card.cleanup();
     });
 
     it("preserves common battery precedence and user overrides", async () => {

@@ -85,11 +85,13 @@ Use the Roomba+ vacuum entity itself. The card matches enabled sensors on its de
 | Tile | Source | Shown |
 |---|---|---|
 | `battery_level` | Battery sensor | when the sensor is registered and enabled |
-| `current_room` | Current room sensor | while the robot reports a room |
+| `current_room` | Current room sensor (Roomba+ 4.6.0 or later) | while the robot reports a room |
 | `mission_progress` | Mission progress sensor | when the sensor has a value, including 0% |
 | `bin_present`, `bin_full` | Attributes of the vacuum | each when its attribute is present |
 
 Room and progress hide independently when their sensor is `unknown` or `unavailable`. Roomba+ can keep the last progress value after cleaning until the next mission starts.
+
+Each bin tile appears only if the vacuum reports its attribute when the card loads. Cloud-only (Prime) robots do not report these bin attributes.
 
 Use the IDs above to [override generated tiles](../configuration.md#tile-list-entry-options).
 

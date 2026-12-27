@@ -18,3 +18,6 @@ reading when the battery sensor was absent. Only the sensor domain is eligible.
 
 Hide room and progress independently on unknown or unavailable readings. Zero is valid, and
 Roomba+ can retain progress after cleaning, so vacuum activity would be the wrong visibility test.
+
+Defer shorter room and progress labels. Home Assistant supplies translated names and respects
+user renames. Reconsider if the reporter finds those titles too long on a narrow card.
