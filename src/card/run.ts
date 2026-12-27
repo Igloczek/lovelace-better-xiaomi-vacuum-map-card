@@ -145,8 +145,9 @@ const pendingMaps = new WeakMap<
 
 export function updatePendingRunMap(card: XiaomiVacuumMapCard): void {
     const pending = pendingMaps.get(card);
-    if (!pending?.origin.camera) return;
+    if (!pending) return;
     const { origin } = pending;
+    if (!origin.camera) return;
     const visible = card._getCurrentPreset()?.map_source.camera === origin.camera;
     if (!visible) pending.leftCamera = true;
     const floor = getCameraReportedMapId(card._hass?.states[origin.camera]?.attributes);
