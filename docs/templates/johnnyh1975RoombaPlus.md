@@ -78,6 +78,19 @@ The `clean_room` service accepts both the display name and the `room_id` slug â€
 
 ---
 
+## Tiles
+
+The card finds these on the robot's device:
+
+| Tile | Source | Shown |
+|---|---|---|
+| `battery_level` | Battery sensor | always |
+| `current_room` | Current room sensor | while the robot reports a room |
+| `mission_progress` | Mission progress sensor | while there is a mission to report on |
+| `bin_present`, `bin_full` | Attributes of the vacuum | on robots that report their bin |
+
+---
+
 ## Full working config with predefined_selections
 
 ```yaml

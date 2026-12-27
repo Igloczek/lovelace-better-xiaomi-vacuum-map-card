@@ -75,10 +75,15 @@ function registry(entityId: string, uniqueId: string, platform = "integration"):
     } as MockEntityRegistryEntry;
 }
 
-/** A unique id a real integration would publish for `regex`: the pattern inside an id. */
+/**
+ * A unique id a real integration would publish for `regex`: the pattern inside an id, or at its
+ * start or end when the pattern is anchored there.
+ */
 function uniqueIdFor(regex: string): string {
-    const literal = regex.replace(/[\^$]/g, "");
-    return `a1b2c3_${literal}_x9`.replace(/__+/g, "_");
+    const literal = regex.replace(/\[\^_\]\+/g, "a1b2c3").replace(/[\^$]/g, "");
+    const prefix = regex.startsWith("^") ? "" : "a1b2c3_";
+    const suffix = regex.endsWith("$") ? "" : "_x9";
+    return `${prefix}${literal}${suffix}`.replace(/__+/g, "_");
 }
 
 function templateJson(platform: string): PlatformTemplateJson {
@@ -200,6 +205,63 @@ describe("the shared device fixture", () => {
             for (const [, uniqueId] of UNRELATED_ENTITIES)
                 for (const regex of regexes) expect(uniqueId.match(regex), `${platform}: ${regex}`).toBeNull();
         }
+    });
+});
+
+describe("Roomba+ tiles", () => {
+    const PLATFORM = "johnnyh1975/ha_roomba_plus";
+    const ID = "roomba_plus_0123456789ABCDEF";
+
+    /** Entities as Roomba+ registers them, its look-alikes included. */
+    async function tiles(sensors: Record<string, string>, vacuum: Record<string, unknown> = {}) {
+        const { hass, config } = platformWorld(PLATFORM, () => ["5", {}]);
+        const states: Record<string, HassEntity> = {
+            [VACUUM]: state(VACUUM, "cleaning", { status: "Cleaning", ...vacuum }),
+            [CAMERA]: hass.states[CAMERA],
+        };
+        const entities = [registry(VACUUM, ID), registry(CAMERA, `${ID}_rooms_map`)];
+        for (const [key, value] of Object.entries(sensors)) {
+            const entityId = `sensor.robot_${key}`;
+            states[entityId] = state(entityId, value, key === "battery" ? { unit_of_measurement: "%" } : {});
+            entities.push(registry(entityId, `${ID}_${key}`));
+        }
+        const card = await mountCard(config, mockHass({ states, entities }));
+        await settle(card.element, 200);
+        const shown = Object.fromEntries(
+            [...card.shadowRoot.querySelectorAll("better-xvmc-tile")].map(t => [
+                t.getAttribute("data-tile-id"),
+                t.querySelector(".tile-value")?.textContent?.trim(),
+            ]),
+        );
+        await card.cleanup();
+        return shown;
+    }
+
+    it("shows battery, room, progress and bin, and none of the sensors with a similar id", async () => {
+        const shown = await tiles(
+            {
+                battery: "81",
+                battery_cycles: "212",
+                prime_part_battery: "64",
+                reset_battery: "unknown",
+                current_room: "Kitchen",
+                mission_progress: "40",
+            },
+            { bin_full: false, bin_present: true },
+        );
+        expect(shown).toEqual({
+            status: "Cleaning",
+            battery_level: expect.stringMatching(/^81\s?%$/),
+            current_room: "Kitchen",
+            mission_progress: expect.stringMatching(/^40\s?%$/),
+            bin_full: "No",
+            bin_present: "Yes",
+        });
+    });
+
+    it.each(["unknown", "unavailable"])("hides room and progress while they are %s", async value => {
+        const shown = await tiles({ battery: "100", current_room: value, mission_progress: value });
+        expect(Object.keys(shown).sort()).toEqual(["battery_level", "status"]);
     });
 });
 
