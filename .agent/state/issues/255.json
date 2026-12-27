@@ -47,6 +47,12 @@
       "by": "workflow:9a02b82b3519893a4c1df69608efd21c",
       "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
       "evidence": "The current template defines only map modes. The submitted tiles passed the contributor’s three tests, but a mixed-registry test showed another robot’s 12% battery instead of the selected robot’s 81%. Roomba+ can retain progress after a mission."
+    },
+    {
+      "at": "2026-12-27T11:32:11Z",
+      "by": "workflow:60f46aba19b0fc041a8c0464dada72b5",
+      "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
+      "evidence": "The submitted pattern matched another robot’s battery in a synthetic registry. All 11 focused tests passed locally with exact sensor matching, including common tile priority and independent room and progress updates."
     }
   ],
   "flags": [],
@@ -108,6 +114,11 @@
       "at": "2026-12-27T11:29:19Z",
       "by": "workflow:60f46aba19b0fc041a8c0464dada72b5",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-27T11:32:11Z",
+      "by": "workflow:60f46aba19b0fc041a8c0464dada72b5",
+      "action": "position"
     }
   ],
   "pending": {
