@@ -340,6 +340,10 @@ it.each([false, true])(
         await settle(card.element);
         expect(hass.callService).toHaveBeenCalledTimes(1);
         expect.soft(loadActiveRoomRun(settings.entity)?.roomIds).toEqual(["0"]);
+        // Older tabs match every floor when mapId is absent. Only a non-camera map key excludes them.
+        const storedMap = loadActiveRoomRun(settings.entity)?.map;
+        expect(storedMap).toBeDefined();
+        expect(storedMap).not.toBe(roomRunModeKey(["camera", camera]));
         expect.soft(getIconHass(card.element, settings, card.hass).states[settings.entity].state).toBe("cleaning");
         await switchFloor(card, 0);
         expect(card.shadowRoot.querySelector(".room-0-wrapper .room-order")).toBeNull();

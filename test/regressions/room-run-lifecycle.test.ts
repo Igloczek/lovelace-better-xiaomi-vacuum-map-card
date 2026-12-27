@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ACTIVE_ROOM_RUN_STORE_KEY } from "../../src/const";
 import {
     ACTIVE_ROOM_RUN_MAX_AGE_MS,
+    AMBIGUOUS_RUN_MAP,
     ACTIVE_ROOM_RUN_START_GRACE_MS,
     ActiveRoomRun,
     advanceActiveRoomRun,
@@ -157,7 +158,7 @@ describe("isActiveRoomRunOnMap", () => {
     });
 
     it("never shows an ambiguous run even when the camera loses its floor id", () => {
-        expect(isActiveRoomRunOnMap(run({ map: "a", ambiguousMap: true }), "a", undefined)).toBe(false);
+        expect(isActiveRoomRunOnMap(run({ map: AMBIGUOUS_RUN_MAP }), "a", undefined)).toBe(false);
     });
 
     it("shows a run stored before runs knew their map on any map", () => {

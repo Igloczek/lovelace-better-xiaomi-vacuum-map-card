@@ -2,6 +2,9 @@ import { ACTIVE_ROOM_RUN_STORE_KEY } from "../const";
 import { hashString } from "./map-view-store";
 import { isUnavailableState } from "../localize/hass/entity";
 
+// Older tabs ignore new fields and match a missing map on every floor. No base-36 map hash contains a colon.
+export const AMBIGUOUS_RUN_MAP = "map:ambiguous";
+
 /**
  * The room run the card started last, so the cleaning order stays on the map while the vacuum
  * works through it. The selection itself is cleared on start (`clean_selection_on_start`), so
@@ -45,8 +48,6 @@ export interface ActiveRoomRun {
      * camera that shows one of several maps. Compared only while the camera reports one.
      */
     mapId?: string;
-    /** Track the accepted command for the vacuum controls even when no map can safely show it. */
-    ambiguousMap?: boolean;
     /**
      * The vacuum's state and its `last_changed` when the call was sent. That report predates the
      * command: a polling integration may still show the previous job. `last_changed` moves only
@@ -183,7 +184,6 @@ export function roomRunModeKey(parts: unknown): string {
  * a moment (unavailable) is not another map. A run without a map predates the field.
  */
 export function isActiveRoomRunOnMap(run: ActiveRoomRun, map: string, mapId: string | undefined): boolean {
-    if (run.ambiguousMap) return false;
     if (run.map === undefined) return true;
     if (run.map !== map) return false;
     return mapId === undefined || run.mapId === mapId;
@@ -224,7 +224,6 @@ function isActiveRoomRun(value: unknown): value is ActiveRoomRun {
         (run.zones === undefined || (Array.isArray(run.zones) && run.zones.every(isActiveRunZone))) &&
         (run.mode === undefined || typeof run.mode === "string") &&
         (run.map === undefined || typeof run.map === "string") &&
-        (run.ambiguousMap === undefined || typeof run.ambiguousMap === "boolean") &&
         (run.mapId === undefined || typeof run.mapId === "string") &&
         (run.reportedState === undefined || typeof run.reportedState === "string") &&
         (run.reportedChangedAt === undefined || typeof run.reportedChangedAt === "string")
