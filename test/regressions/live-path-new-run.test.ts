@@ -20,14 +20,20 @@ function snapshot(x: number, changed: string, updated: string, state = "cleaning
     return hass;
 }
 
-async function openCard(hass: ReturnType<typeof fixtureHass>, second = false) {
+async function openCard(hass: ReturnType<typeof fixtureHass>, second: boolean | "attribute" = false) {
     const config = { ...fixtureConfig(loadSyntheticFixture()), tiles: [], icons: [], live_path: true };
     const card = await mountCard(
         second
             ? {
                   ...config,
                   preset_name: "One",
-                  additional_presets: [{ ...config, preset_name: "Two", live_path: { entity: vacuum } }],
+                  additional_presets: [
+                      {
+                          ...config,
+                          preset_name: "Two",
+                          live_path: second === "attribute" ? { attribute: "alternate" } : { entity: vacuum },
+                      },
+                  ],
               }
             : config,
         hass,
@@ -115,7 +121,7 @@ it("continues after a failed history request", async () => {
 });
 
 const key = `${vacuum}|${CAMERA}`;
-async function reopenPending(second = false) {
+async function reopenPending(second: boolean | "attribute" = false) {
     useHarnessClock();
     await points(snapshot(100, start, start));
     const hass = snapshot(200, short, short);
@@ -317,4 +323,93 @@ it("finishes a lookup inherited from a closing tab without a new hass update", a
     ]);
     expect(loadLivePath(key)?.pending).toBeUndefined();
     await receiver.cleanup();
+});
+
+function legacyWrite(...xs: number[]) {
+    saveLivePath(key, { points: xs.map(x => [x, x]), vacuumState: "cleaning" });
+}
+
+it("keeps local movement after a legacy append while waiting for history", async () => {
+    const { card, finish, api } = await reopenPending();
+    legacyWrite(100, 200, 300);
+    const hass = snapshot(400, short, long);
+    hass.callApi = api;
+    await card.updateHass(hass);
+    await finish("docked");
+    expect(loadLivePath(key)?.points).toEqual([
+        [200, 200],
+        [300, 300],
+        [400, 400],
+    ]);
+    await card.cleanup();
+});
+
+it("validates the newest legacy append if storage changes during the state request", async () => {
+    const { card, finish, api } = await reopenPending();
+    legacyWrite(100, 200, 300);
+    api.mockImplementationOnce(async () => {
+        legacyWrite(100, 200, 300, 400);
+        return snapshot(400, short, long).states[vacuum];
+    });
+    await finish("docked");
+    expect(loadLivePath(key)?.points).toEqual([
+        [200, 200],
+        [300, 300],
+        [400, 400],
+    ]);
+    await card.cleanup();
+});
+
+it("retains samples in memory when the continuation cannot be saved", async () => {
+    useHarnessClock();
+    await points(snapshot(100, start, start));
+    const storage = window.localStorage;
+    const write = vi.fn(() => {
+        throw new Error("quota");
+    });
+    const mock = vi
+        .spyOn(window, "localStorage", "get")
+        .mockReturnValue({ ...storage, getItem: storage.getItem.bind(storage), setItem: write });
+    try {
+        expect(await points(withHistory(snapshot(200, short, short), "paused"))).toEqual([
+            [100, 100],
+            [200, 200],
+        ]);
+        expect(write).toHaveBeenCalled();
+    } finally {
+        mock.mockRestore();
+    }
+});
+
+it("reads the new preset's attribute from an unchanged camera", async () => {
+    useHarnessClock();
+    const hass = snapshot(100, start, start);
+    hass.states[CAMERA].attributes.alternate = [500, 500];
+    const card = await openCard(hass, "attribute");
+    setPresetIndex(card.element, 1, true);
+    expect(card.element.livePosition?.x).toBe(500);
+    await card.cleanup();
+});
+
+it("allows a healthy tab to finish after a peer's recorder request failed", async () => {
+    const { card, finish } = await reopenPending();
+    const hass = snapshot(200, short, short);
+    hass.callApi = vi.fn().mockRejectedValue(new Error("offline"));
+    await points(hass);
+    window.dispatchEvent(new StorageEvent("storage", { key: LIVE_PATH_STORE_KEY }));
+    await finish("docked");
+    expect(loadLivePath(key)?.points).toEqual([[200, 200]]);
+    await card.cleanup();
+});
+
+it("dates movement after a missed dock by the new cleaning transition", async () => {
+    const { card } = await reopenPending();
+    const hass = snapshot(300, long, long);
+    hass.callApi = vi.fn().mockReturnValue(new Promise(() => {}));
+    await card.updateHass(hass);
+    await card.cleanup();
+    expect(await points(withHistory(snapshot(400, long, long), "docked", "2026-07-15T09:00:00Z"))).toEqual([
+        [300, 300],
+        [400, 400],
+    ]);
 });

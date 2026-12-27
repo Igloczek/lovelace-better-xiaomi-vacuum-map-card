@@ -215,14 +215,15 @@ export function loadLivePath(key: string): LivePathTrack | undefined {
 const checkedTracks = new WeakMap<object, boolean>();
 
 /** Stores or, with `undefined`, removes a track. Storage failures only lose the path across a reload. */
-export function saveLivePath(key: string, track: LivePathTrack | undefined): void {
+export function saveLivePath(key: string, track: LivePathTrack | undefined): boolean {
     try {
         const storage = { ...read() };
         if (track) storage[key] = track;
         else delete storage[key];
         if (Object.keys(storage).length === 0) window.localStorage.removeItem(LIVE_PATH_STORE_KEY);
         else window.localStorage.setItem(LIVE_PATH_STORE_KEY, JSON.stringify(storage));
+        return true;
     } catch {
-        return;
+        return false;
     }
 }

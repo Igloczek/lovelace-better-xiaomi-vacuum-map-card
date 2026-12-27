@@ -252,7 +252,7 @@ export class XiaomiVacuumMapCard extends LitElement {
     /** The robot's current position from the `live_path` source. */
     livePosition?: VacuumPosition;
     /** The store key and state objects `livePath` was last read with (see `advanceCardLivePathOnUpdate`). */
-    livePathReadFor?: { key: string; vacuum?: HassEntity; position?: HassEntity };
+    livePathReadFor?: { key: string; attribute?: string; vacuum?: HassEntity; position?: HassEntity };
     /** The vacuum and its state object `activeRoomRun` was last read with (see `advanceCardActiveRunOnUpdate`). */
     activeRoomRunReadFor?: { entity: string; stateObj?: HassEntity };
     /**
