@@ -245,3 +245,89 @@ it.each([undefined, 1])(
         expect(card.shadowRoot.querySelector(".room-0-wrapper .room-order")).toBeNull();
     },
 );
+
+it("keeps a room picked after a mode round trip while preset controls load", async () => {
+    useHarnessClock();
+    const hass = withSecondCamera(fixtureHass(loadSyntheticFixture()));
+    const answer = delayService(hass);
+    const settings = twoFloors(roomMode("First"));
+    const card = await mountCard(
+        {
+            ...settings,
+            additional_presets: [{ ...settings.additional_presets![0], map_modes: [roomMode("A"), roomMode("B")] }],
+        } as XiaomiVacuumMapCardConfig,
+        hass,
+    );
+    await card.fireMapLoad();
+    await click(card, ".room-0-wrapper .room-outline");
+    await click(card, ".map-actions-item.main");
+    let finish!: () => void;
+    vi.spyOn(card.element, "_getIconsAndTiles").mockImplementation(
+        () => new Promise(resolve => (finish = () => resolve([[], []]))),
+    );
+    await switchFloor(card, 1);
+    setCurrentMode(card.element, 1);
+    setCurrentMode(card.element, 0);
+    await settle(card.element);
+    await click(card, ".room-7-wrapper .room-outline");
+    expect(selectedRooms(card)).toEqual(["7"]);
+    finish();
+    await settle(card.element);
+    answer();
+    await settle(card.element);
+    expect(selectedRooms(card)).toEqual(["7"]);
+});
+
+it("keeps a selection on a new floor of the same camera", async () => {
+    useHarnessClock();
+    const hass = fixtureHass(loadSyntheticFixture());
+    const settings = config({ map_modes: [roomMode("Rooms")] });
+    const camera = settings.map_source.camera!;
+    const attributes = hass.states[camera].attributes;
+    attributes.map_id = 1;
+    const answer = delayService(hass);
+    const card = await mountCard(settings, hass);
+    await card.fireMapLoad();
+    await click(card, ".room-0-wrapper .room-outline");
+    await click(card, ".map-actions-item.main");
+    await card.updateHass(withState(hass, camera, { attributes: { ...attributes, map_id: 2 } }).hass);
+    await click(card, ".room-1-wrapper .room-outline");
+    expect(selectedRooms(card)).toEqual(["1"]);
+    answer();
+    await settle(card.element);
+    expect(selectedRooms(card)).toEqual(["1"]);
+});
+
+it("does not bind a run to a floor first reported after leaving the camera", async () => {
+    useHarnessClock();
+    const hass = withSecondCamera(fixtureHass(loadSyntheticFixture()));
+    const settings = twoFloors(
+        roomMode("Rooms", {
+            cleaning_order: true,
+            service_call_schema: {
+                service: "test.run",
+                service_data: { rooms: "[[selection]]" },
+                evaluate_data_as_template: true,
+            },
+        }),
+    );
+    const camera = settings.map_source.camera!;
+    let answer!: (message: unknown) => void;
+    hass.connection.subscribeMessage = vi.fn(async (callback: (message: unknown) => void) => {
+        answer = callback;
+        return () => undefined;
+    }) as never;
+    const card = await mountCard(settings, hass);
+    await card.fireMapLoad();
+    await click(card, ".room-0-wrapper .room-outline");
+    await click(card, ".map-actions-item.main");
+    await switchFloor(card, 1);
+    await card.updateHass(
+        withState(hass, camera, { attributes: { ...hass.states[camera].attributes, map_id: 3 } }).hass,
+    );
+    answer({ result: { rooms: ["0"] } });
+    await settle(card.element);
+    expect(hass.callService).toHaveBeenCalledTimes(1);
+    await switchFloor(card, 0);
+    expect(card.shadowRoot.querySelector(".room-0-wrapper .room-order")).toBeNull();
+});

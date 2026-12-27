@@ -20,7 +20,7 @@ import { SelectionType } from "../model/map_mode/selection-type";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { getConfiguredRotation } from "./map-view";
 import { selectionChanged } from "./selection";
-import { captureCurrentSelection, clearPresetSelection, clearRoomSelection, setCurrentMode } from "./selection";
+import { rebuildSelection, clearPresetSelection, clearRoomSelection, setCurrentMode } from "./selection";
 import { callServiceForReason } from "./run";
 import { PRESET_PLACE, reportFailure } from "./action-feedback";
 import { beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
@@ -257,21 +257,10 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
             .then(current => {
                 if (!current || !isCurrent()) return;
                 card._scheduleDelayedCallback(() => card.requestUpdate(), 100);
-                // A mode the user picked while the icons and tiles loaded stays, with what they
-                // selected in it.
-                const pickedMeanwhile = card.selectedMode !== modeIndex;
-                // A zone added before generation finished already belongs to this preset. Replacing
-                // it with a default zone would also make a pending run skip automatic clearing.
-                const zoneAdded = card.selectedManualRectangles.length > 0;
-                // The selection is read only now: a tap made while the icons and tiles loaded counts too.
-                // After a camera change the rooms (and a held room selection) were dropped above, so this is
-                // an empty ROOM snapshot: the rooms start fresh while a manual shape drawn earlier survives.
-                setCurrentMode(
-                    card,
-                    card.selectedMode,
-                    false,
-                    keepMode || pickedMeanwhile || zoneAdded ? captureCurrentSelection(card) : undefined,
-                );
+                // The old preset was cleared synchronously. Keep every choice since then, even
+                // an empty selection after deleting the last zone or switching modes twice.
+                if (card.defaultRectanglePending === "preset") card.defaultRectanglePending = true;
+                rebuildSelection(card);
             })
             .catch(error => {
                 console.error("Could not set up the preset's mode", error);

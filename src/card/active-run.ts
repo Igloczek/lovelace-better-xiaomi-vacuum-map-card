@@ -125,10 +125,7 @@ export function prepareActiveRoomRun(
     shownMap = getShownMap(card),
 ): ActiveRoomRun {
     const stateObj = card._hass?.states[entity];
-    const { map, camera } = shownMap;
-    // If the floor was unknown at Start, only the original camera can supply it at dispatch.
-    const mapId =
-        shownMap.mapId ?? (camera ? getCameraReportedMapId(card._hass?.states[camera]?.attributes) : undefined);
+    const { map, mapId } = shownMap;
     return {
         entity,
         roomIds,

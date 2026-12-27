@@ -97,6 +97,7 @@ function clearSelectionObjects(card: XiaomiVacuumMapCard): void {
  * not show the old preset's rooms, zones or points on the new preset's map.
  */
 export function clearPresetSelection(card: XiaomiVacuumMapCard): void {
+    card.defaultRectanglePending = card._getCurrentMode()?.isManualRectangleSelection() ? "preset" : false;
     card.selectionRevision++;
     card.selectedManualRectangles = [];
     card.selectedManualPoint = undefined;

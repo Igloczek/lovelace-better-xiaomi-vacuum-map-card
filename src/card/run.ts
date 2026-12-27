@@ -22,11 +22,16 @@ import {
     ACTION_REFUSAL_MS,
     showActionFeedback,
 } from "./action-feedback";
-import { getUsableSelectedRooms } from "./selection";
+import {
+    clearRoomSelection,
+    rebuildSelection,
+    getUsableSelectedRooms,
+    selectionChanged,
+    setCurrentMode,
+} from "./selection";
 import { ACTIVITY_SUCCESS_MS, ActivityHandle, beginActivity } from "./control-activity";
 import { getUnsendableRoomIds } from "./rooms";
-import { selectionChanged } from "./selection";
-import { setCurrentMode } from "./selection";
+import { getCameraReportedMapId } from "./map-view";
 
 /** How long the run button keeps its icon-only success (a check), in ms: every control's. */
 export const RUN_FEEDBACK_MS = ACTIVITY_SUCCESS_MS;
@@ -129,6 +134,34 @@ export async function handleServiceCallGet(card: XiaomiVacuumMapCard, e?: Event)
     answer({ serviceCall: JSON.stringify(serviceCalls.length === 1 ? serviceCalls[0] : serviceCalls, null, 2) });
 }
 
+const pendingMaps = new WeakMap<
+    XiaomiVacuumMapCard,
+    {
+        origin: ReturnType<typeof getShownMap>;
+        lastFloor?: string;
+        ambiguous: boolean;
+    }
+>();
+
+export function updatePendingRunMap(card: XiaomiVacuumMapCard): void {
+    const pending = pendingMaps.get(card);
+    if (!pending?.origin.camera) return;
+    const { origin } = pending;
+    const floor = getCameraReportedMapId(card._hass?.states[pending.origin.camera]?.attributes);
+    if (!floor || floor === pending.lastFloor) return;
+    const previous = pending.lastFloor;
+    pending.lastFloor = floor;
+    const visible = card._getCurrentPreset()?.map_source.camera === origin.camera;
+    // A first report from a camera we already left cannot identify the submitted floor.
+    if (!previous) {
+        if (visible) origin.mapId = floor;
+        else pending.ambiguous = true;
+    } else if (visible && card._getCurrentMode()?.selectionType === SelectionType.ROOM) {
+        clearRoomSelection(card);
+        rebuildSelection(card);
+    }
+}
+
 export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): Promise<void> {
     const currentPreset = card._getCurrentPreset();
     const currentMode = card._getCurrentMode();
@@ -181,7 +214,10 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         try {
             sent = await sendSelection(card, hass, currentPreset, currentMode, selection, variables, showOnly);
         } finally {
-            if (!showOnly) card.serviceCallInFlight = false;
+            if (!showOnly) {
+                pendingMaps.delete(card);
+                card.serviceCallInFlight = false;
+            }
         }
         if (!sent) {
             activity?.failed();
@@ -240,6 +276,8 @@ async function sendSelection(
             : [];
     // Another preset can be opened during the template render; the run belongs to this map.
     const shownMap = getShownMap(card);
+    const pending = { origin: shownMap, lastFloor: shownMap.mapId, ambiguous: false };
+    if (!showOnly) pendingMaps.set(card, pending);
     let serviceCalls: ServiceCall[];
     try {
         serviceCalls = await currentMode.getServiceCalls(hass, entity, selection, card.repeats, {
@@ -276,7 +314,10 @@ async function sendSelection(
     }
     // Accepted: the run button shows it (a check), right where the user tapped.
     forwardHaptic("success");
-    if (run) startActiveRoomRun(card, run);
+    if (run && !pending.ambiguous) {
+        if (shownMap.mapId !== undefined) run.mapId = shownMap.mapId;
+        startActiveRoomRun(card, run);
+    }
     return true;
 }
 

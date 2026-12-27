@@ -249,29 +249,39 @@ describe("a started zone run on the map", () => {
     });
 });
 
-it("clears the submitted zone when preset generation finishes during dispatch", async () => {
-    const card = await mount([zoneMode()], {
-        preset_name: "First",
-        additional_presets: [cardConfig([zoneMode()], { preset_name: "Second" })],
-    });
-    let finish!: () => void;
-    vi.spyOn(card.element, "_getIconsAndTiles").mockImplementation(
-        () => new Promise(resolve => (finish = () => resolve([[], []]))),
-    );
-    let answer!: () => void;
-    vi.mocked(card.hass.callService).mockImplementation(
-        () => new Promise<undefined>(resolve => (answer = () => resolve(undefined))),
-    );
-    setPresetIndex(card.element, 1, true);
-    await settle(card.element);
-    await plus(card);
-    expect(editableZones(card)).toHaveLength(1);
-    await run(card);
-    finish();
-    await settle(card.element);
-    answer();
-    await settle(card.element);
-    expect(runZones(card)).toHaveLength(1);
-    expect(editableZones(card)).toHaveLength(0);
-    expect(card.element.selectedManualRectangles).toHaveLength(0);
-});
+it.each([false, true])(
+    "clears the submitted zone when preset generation finishes during dispatch (deleted %s)",
+    async deleted => {
+        const card = await mount([zoneMode()], {
+            preset_name: "First",
+            additional_presets: [cardConfig([zoneMode()], { preset_name: "Second" })],
+        });
+        let finish!: () => void;
+        vi.spyOn(card.element, "_getIconsAndTiles").mockImplementation(
+            () => new Promise(resolve => (finish = () => resolve([[], []]))),
+        );
+        let answer!: () => void;
+        vi.mocked(card.hass.callService).mockImplementation(
+            () => new Promise<undefined>(resolve => (answer = () => resolve(undefined))),
+        );
+        setPresetIndex(card.element, 1, true);
+        await settle(card.element);
+        await plus(card);
+        expect(editableZones(card)).toHaveLength(1);
+        await run(card);
+        if (deleted) {
+            card.shadowRoot
+                .querySelector(".manual-rectangle-delete-circle")
+                ?.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, composed: true }));
+            await settle(card.element);
+            expect(editableZones(card)).toHaveLength(0);
+        }
+        finish();
+        await settle(card.element);
+        answer();
+        await settle(card.element);
+        expect(runZones(card)).toHaveLength(1);
+        expect(editableZones(card)).toHaveLength(0);
+        expect(card.element.selectedManualRectangles).toHaveLength(0);
+    },
+);
