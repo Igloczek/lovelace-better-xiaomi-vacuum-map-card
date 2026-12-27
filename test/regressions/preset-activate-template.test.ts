@@ -181,6 +181,14 @@ it.each([false, true])(
             title: "Couldn't activate First",
             reason: "Floor unavailable",
         });
+        const pill = card.shadowRoot.querySelector<HTMLElement>(".map-feedback")!;
+        expect(pill.tabIndex).toBe(0);
+        expect(pill.getAttribute("aria-hidden")).not.toBe("true");
+        pill.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+        await settle(card.element);
+        expect(card.element.actionFeedback.expanded).toBe(true);
+        expect(pill.getAttribute("aria-expanded")).toBe("true");
+        expect(calls).toHaveLength(2);
     },
 );
 
@@ -310,3 +318,55 @@ it.each(["map", "preset"])("keeps historical rejections independent of the curre
         expect(element.actionFeedbackPlace).toEqual({ kind: "control", key: "preset" });
     }
 });
+
+it("keeps the dispatch guard when a configuration update moves the preset", async () => {
+    const { element, hass, first, finish } = await pendingActivation();
+    vi.mocked(hass.callService).mockImplementationOnce(() => new Promise<never>(() => undefined));
+    finish();
+    await settle(element);
+    element.setConfig(
+        config({
+            preset_name: "Second",
+            additional_presets: [config({ preset_name: "First", activate: first.activate })],
+        }),
+    );
+    openNextPreset(element);
+    expect(element.currentPreset?.preset_name).toBe("First");
+    executePresetsActivation(element);
+    expect(hass.connection.subscribeMessage).toHaveBeenCalledTimes(1);
+});
+
+it.each(["current", "historical", "waiting"])(
+    "keeps the earlier rejection when the second activation is %s",
+    async state => {
+        useHarnessClock();
+        const hass = fixtureHass(loadSyntheticFixture());
+        const rejects: ((error: Error) => void)[] = [];
+        vi.mocked(hass.callService).mockImplementation(() => new Promise<never>((_, reject) => rejects.push(reject)));
+        const { element } = await mountCard(
+            config({
+                preset_name: "First",
+                activate: { service: "test.first" },
+                additional_presets: [
+                    config({ preset_name: "Second", activate_on_switch: true, activate: { service: "test.second" } }),
+                    config({ preset_name: "Third" }),
+                ],
+            }),
+            hass,
+        );
+        executePresetsActivation(element);
+        if (state === "waiting") await vi.advanceTimersByTimeAsync(1000);
+        openNextPreset(element);
+        if (state === "historical") openNextPreset(element);
+        if (state === "waiting") await vi.advanceTimersByTimeAsync(ACTIVITY_NO_ANSWER_MS - 2000);
+        rejects[0](new Error("First error"));
+        await settle(element);
+        if (state === "waiting") await vi.advanceTimersByTimeAsync(2100);
+        else rejects[1](new Error("Second error"));
+        await settle(element);
+        const message = element.actionFeedback.message;
+        expect(message?.reason).toContain("First error");
+        if (state !== "waiting") expect(message?.reason).toContain("Second error");
+        expect(element.actionFeedbackPlace?.kind).toBe(state === "current" ? "control" : "previous-preset");
+    },
+);

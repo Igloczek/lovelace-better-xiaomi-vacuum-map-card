@@ -565,6 +565,7 @@ describe("a tap on the map says it is working in the map's pill", () => {
         expect(mapPill(card)!.querySelector(".feedback-title")).toBeNull();
         pending[0].resolve();
         await wait(card, 0);
+        expect(card.element.activityAnnouncement).toBe("");
         expect(mapPill(card)).toBeNull();
     });
 

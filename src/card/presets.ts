@@ -146,13 +146,14 @@ const activations = new WeakMap<XiaomiVacuumMapCard, ActivityHandle>();
 /** Sent calls outlive the shared control when the user visits another preset. */
 const sentActivations = new WeakMap<XiaomiVacuumMapCard, Map<string, number>>();
 
-function activationKey(index: number | undefined, preset: CardPresetConfig | undefined): string {
-    return JSON.stringify([index, preset?.entity, preset?.activate]);
+function activationKey(preset: CardPresetConfig | undefined): string {
+    return JSON.stringify([preset?.preset_name, preset?.entity, preset?.activate]);
 }
 
 export function cancelPresetActivation(card: XiaomiVacuumMapCard): void {
     activations.get(card)?.failed();
     activations.delete(card);
+    if (feedbackAt(card, PRESET_PLACE)?.tone === "failure") card.actionFeedbackPlace = { kind: "previous-preset" };
 }
 
 /** Cards whose preset was set before hass: their mode is set up by the first hass, not kept. */
@@ -196,7 +197,7 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
     if (index !== card.presetIndex) {
         card.pendingMapViewReset = false;
     }
-    if (activationKey(index, config) !== activationKey(card.presetIndex, card.currentPreset)) {
+    if (index !== card.presetIndex || activationKey(config) !== activationKey(card.currentPreset)) {
         cancelPresetActivation(card);
     }
     // must happen before the reset below, so that the reset is not persisted for the preset we are leaving
@@ -362,7 +363,7 @@ export function refreshDefaultModes(card: XiaomiVacuumMapCard): void {
 export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
     const preset = card.currentPreset;
     if (!preset?.activate || isActivityRunning(card, PRESET_PLACE, "tap")) return;
-    const key = activationKey(card.presetIndex, preset);
+    const key = activationKey(preset);
     const sent = sentActivations.get(card) ?? new Map<string, number>();
     if ((sent.get(key) ?? 0) > Date.now()) return;
     sentActivations.set(card, sent);
@@ -381,14 +382,6 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
         activity.failed();
         const title = card._localize(["feedback.activation_failed", "{0}", name]);
         const current = activations.get(card) === activity;
-        const visible = feedbackAt(card, PRESET_PLACE);
-        if (!current && visible?.tone === "failure") {
-            card.actionFeedback.update({
-                ...visible,
-                reason: [visible.reason, `${title}: ${reason}`].filter(Boolean).join("\n"),
-            });
-            return;
-        }
         reportFailure(card, { place: current ? PRESET_PLACE : { kind: "previous-preset" }, title }, reason);
     };
     const send = async ({ domain, service, serviceData, target }: ServiceCall): Promise<void> => {

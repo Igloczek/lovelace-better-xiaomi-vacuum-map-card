@@ -226,6 +226,7 @@ function finish(card: XiaomiVacuumMapCard, activity: Activity, unchanged: string
         if (message) card.actionFeedback.dismiss();
     }
     if (activity.variant === "toggle") {
+        clearAnnouncement(card, activity);
         publish(card);
         return;
     }
