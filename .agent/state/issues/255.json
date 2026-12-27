@@ -7,9 +7,9 @@
   "reporter": "johnnyh1975",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:9a02b82b3519893a4c1df69608efd21c",
-    "since": "2026-12-27T11:23:45Z",
-    "from": "workflow:0e3a49ac6ea5d773e94cb297b59c8eee"
+    "name": "workflow:60f46aba19b0fc041a8c0464dada72b5",
+    "since": "2026-12-27T11:29:19Z",
+    "from": "workflow:9a02b82b3519893a4c1df69608efd21c"
   },
   "resolution": "fix",
   "problem": "The Roomba+ template shows only common tiles such as status and fan speed. The contributor requests five additional default tiles for battery level, current room, mission progress, bin present and bin full.",
@@ -103,6 +103,11 @@
       "at": "2026-12-27T11:27:58Z",
       "by": "workflow:9a02b82b3519893a4c1df69608efd21c",
       "action": "post"
+    },
+    {
+      "at": "2026-12-27T11:29:19Z",
+      "by": "workflow:60f46aba19b0fc041a8c0464dada72b5",
+      "action": "claim"
     }
   ],
   "pending": {
