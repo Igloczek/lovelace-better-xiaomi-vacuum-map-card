@@ -7,9 +7,9 @@
   "reporter": "johnnyh1975",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:c30c3d2f5da84a462885db4b4a2f30a4",
-    "since": "2026-12-27T17:33:19Z",
-    "from": "workflow:e11c75262ed9cf8d215640e1906c75fb"
+    "name": "workflow:df68588e7cfdd7f164598bd2c1492b00",
+    "since": "2026-12-27T17:38:49Z",
+    "from": "workflow:c30c3d2f5da84a462885db4b4a2f30a4"
   },
   "resolution": "fix",
   "problem": "Adding a Roomba+ vacuum through the card picker selects Xiaomi Miio actions that Roomba+ does not support. The Roomba+ guide gives the unrecognized platform name johnnyh1975_roomba_plus. The contributor asks for automatic Roomba+ detection and the correct platform name in the documentation.",
@@ -108,6 +108,11 @@
       "at": "2026-12-27T17:37:14Z",
       "by": "workflow:c30c3d2f5da84a462885db4b4a2f30a4",
       "action": "post"
+    },
+    {
+      "at": "2026-12-27T17:38:49Z",
+      "by": "workflow:df68588e7cfdd7f164598bd2c1492b00",
+      "action": "claim"
     }
   ],
   "pending": {
