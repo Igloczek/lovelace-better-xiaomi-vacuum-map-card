@@ -41,6 +41,12 @@
       "by": "build:255",
       "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
       "evidence": "Follow-up API council agreed literal selected vacuum ID and exact sensor keys. On b15bc00a five new cases failed, including synthetic shared device showing 12% for an 81% robot. Local 5f708ca3 passed 309 tests in platform-defaults, platform-template-schema, tile-edge-cases, registry-refresh and registry-caching, including live transitions through 0%, absent battery and common tile precedence. No device proof or reporter confirmation. Fork dry run 403, replacement PR path later."
+    },
+    {
+      "at": "2026-12-27T11:26:37Z",
+      "by": "workflow:9a02b82b3519893a4c1df69608efd21c",
+      "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
+      "evidence": "The current template defines only map modes. The submitted tiles passed the contributor’s three tests, but a mixed-registry test showed another robot’s 12% battery instead of the selected robot’s 81%. Roomba+ can retain progress after a mission."
     }
   ],
   "flags": [],
@@ -75,6 +81,11 @@
     {
       "at": "2026-12-27T11:25:45Z",
       "by": "build:255",
+      "action": "position"
+    },
+    {
+      "at": "2026-12-27T11:26:37Z",
+      "by": "workflow:9a02b82b3519893a4c1df69608efd21c",
       "action": "position"
     }
   ]
