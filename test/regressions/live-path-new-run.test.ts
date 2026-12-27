@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { LIVE_PATH_STORE_KEY, loadLivePath, saveLivePath } from "../../src/model/live-path";
-import { fixtureConfig, fixtureHass, loadSyntheticFixture, mountCard, useHarnessClock } from "../harness";
+import { setPresetIndex } from "../../src/card/presets";
+import { LIVE_PATH_MAX_POINTS, LIVE_PATH_STORE_KEY, loadLivePath, saveLivePath } from "../../src/model/live-path";
+import { fixtureConfig, fixtureHass, loadSyntheticFixture, mountCard, settle, useHarnessClock } from "../harness";
 
 const CAMERA = "camera.vacuum_map";
 
@@ -19,9 +20,18 @@ function snapshot(x: number, changed: string, updated: string, state = "cleaning
     return hass;
 }
 
-async function openCard(hass: ReturnType<typeof fixtureHass>) {
+async function openCard(hass: ReturnType<typeof fixtureHass>, second = false) {
     const config = { ...fixtureConfig(loadSyntheticFixture()), tiles: [], icons: [], live_path: true };
-    const card = await mountCard(config, hass);
+    const card = await mountCard(
+        second
+            ? {
+                  ...config,
+                  preset_name: "One",
+                  additional_presets: [{ ...config, preset_name: "Two", live_path: { entity: vacuum } }],
+              }
+            : config,
+        hass,
+    );
     await card.fireMapLoad();
     return card;
 }
@@ -105,7 +115,7 @@ it("continues after a failed history request", async () => {
 });
 
 const key = `${vacuum}|${CAMERA}`;
-async function reopenPending() {
+async function reopenPending(second = false) {
     useHarnessClock();
     await points(snapshot(100, start, start));
     const hass = snapshot(200, short, short);
@@ -113,15 +123,16 @@ async function reopenPending() {
     const history = new Promise(done => {
         resolve = done;
     });
-    hass.callApi = vi.fn().mockReturnValue(history);
-    const card = await openCard(hass);
+    const api = vi.fn().mockReturnValueOnce(history).mockResolvedValue(hass.states[vacuum]);
+    hass.callApi = api;
+    const card = await openCard(hass, second);
     expect(hass.callApi).toHaveBeenCalledTimes(1);
     const finish = async (state: string) => {
         resolve([[{ entity_id: vacuum, state, last_changed: middle }]]);
         await history;
-        await card.element.updateComplete;
+        await settle(card.element, 0);
     };
-    return { card, finish };
+    return { card, finish, api };
 }
 
 it.each(["docked", "paused"])("keeps movement during the lookup for a missed %s state", async state => {
@@ -244,4 +255,66 @@ it("still separates runs when an older tab saves the same continued points", asy
     await finish("docked");
     expect(loadLivePath(key)?.points).toEqual([[200, 200]]);
     await card.cleanup();
+});
+
+it.each(["later run", "offline"])("preserves a matching legacy route without continuity proof (%s)", async reason => {
+    const { card, finish, api } = await reopenPending();
+    const newer = {
+        points: [
+            [100, 100],
+            [200, 200],
+            [300, 300],
+        ] as [number, number][],
+        vacuumState: "cleaning",
+    };
+    saveLivePath(key, newer);
+    if (reason === "offline") api.mockRejectedValue(new Error("offline"));
+    else api.mockResolvedValue(snapshot(300, long, long).states[vacuum]);
+    window.dispatchEvent(new StorageEvent("storage", { key: LIVE_PATH_STORE_KEY }));
+    await finish("docked");
+    expect(loadLivePath(key)).toEqual(newer);
+    expect(card.element.livePath).toEqual(newer);
+    expect(api).toHaveBeenLastCalledWith("GET", "states/" + vacuum);
+    await card.cleanup();
+});
+
+it("keeps the legacy append that thins a full path", async () => {
+    useHarnessClock();
+    const prior = Array.from({ length: LIVE_PATH_MAX_POINTS - 2 }, (_, i): [number, number] => [i, i]);
+    saveLivePath(key, { points: prior, vacuumState: "cleaning", seenAt: Date.parse(start) });
+    const { card, finish } = await reopenPending();
+    const full = loadLivePath(key)!.points;
+    expect(full).toHaveLength(LIVE_PATH_MAX_POINTS);
+    saveLivePath(key, { points: [...full.filter((_, i) => i % 2 === 0), [300, 300]], vacuumState: "cleaning" });
+    await finish("docked");
+    expect(loadLivePath(key)?.points).toEqual([
+        [200, 200],
+        [300, 300],
+    ]);
+    await card.cleanup();
+});
+
+it("revokes the previous preset's pending history before the next hass update", async () => {
+    const { card, finish } = await reopenPending(true);
+    setPresetIndex(card.element, 1, true);
+    await finish("paused");
+    expect(card.element.livePathReadFor?.key).toBe(vacuum + "|" + vacuum);
+    expect(card.element.livePath?.points).toEqual([]);
+    await card.cleanup();
+});
+
+it("finishes a lookup inherited from a closing tab without a new hass update", async () => {
+    useHarnessClock();
+    const hass = withHistory(snapshot(100, start, start), "paused");
+    const receiver = await openCard(hass);
+    const { card } = await reopenPending();
+    await card.cleanup();
+    window.dispatchEvent(new StorageEvent("storage", { key: LIVE_PATH_STORE_KEY }));
+    await settle(receiver.element, 0);
+    expect(receiver.element.livePath?.points).toEqual([
+        [100, 100],
+        [200, 200],
+    ]);
+    expect(loadLivePath(key)?.pending).toBeUndefined();
+    await receiver.cleanup();
 });
