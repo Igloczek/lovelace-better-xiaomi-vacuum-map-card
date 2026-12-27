@@ -85,6 +85,20 @@ function samePlace(a: FeedbackPlace | undefined, b: FeedbackPlace): boolean {
     return a.kind !== "control" || a.key === (b as { key: string }).key;
 }
 
+// A waiting notice can expire independently of the failure sharing its pill.
+const waitingPills = new WeakMap<FeedbackMessage, { failure: FeedbackMessage; waiting: FeedbackMessage }>();
+
+export function clearPresetWaiting(card: XiaomiVacuumMapCard): void {
+    const visible = card.actionFeedback.message;
+    const combined = visible && waitingPills.get(visible);
+    if (combined) card.actionFeedback.update(combined.failure);
+    else if (visible?.tone === "neutral" && visible.inline) dismissFeedbackAt(card, PRESET_PLACE);
+}
+
+function withReason(primary: FeedbackMessage, other: FeedbackMessage): FeedbackMessage {
+    return { ...primary, reason: [primary.reason, ControlFeedback.spoken(other)].filter(Boolean).join("\n") };
+}
+
 /** Shows a message at a place, replacing whatever message the card showed. */
 export function showActionFeedback(
     card: XiaomiVacuumMapCard,
@@ -99,18 +113,21 @@ export function showActionFeedback(
     const previous = card.actionFeedback.message;
     const historical = card.actionFeedbackPlace?.kind === "previous-preset";
     if (
-        previous?.tone === "failure" &&
+        previous &&
         ((place.kind === "previous-preset" && (historical || samePlace(card.actionFeedbackPlace, PRESET_PLACE))) ||
             (historical && samePlace(place, PRESET_PLACE)))
     ) {
-        const keepPrevious = place.kind === "previous-preset" || message.tone !== "failure";
-        const primary = keepPrevious ? previous : message;
-        const other = keepPrevious ? message : previous;
-        if (!keepPrevious) card.actionFeedbackPlace = place;
-        card.actionFeedback.update({
-            ...primary,
-            reason: [primary.reason, ControlFeedback.spoken(other)].filter(Boolean).join("\n"),
-        });
+        const existing = waitingPills.get(previous);
+        const prior = existing?.failure ?? previous;
+        const keepPrior = prior.tone === "failure" && (place.kind === "previous-preset" || message.tone !== "failure");
+        const primary = keepPrior ? prior : message;
+        const other = keepPrior ? message : prior;
+        if (!keepPrior) card.actionFeedbackPlace = place;
+        const waiting = other.tone === "neutral" && other.inline ? other : existing?.waiting;
+        const failure = waiting === other ? primary : withReason(primary, other);
+        const combined = waiting ? withReason(failure, waiting) : failure;
+        if (waiting) waitingPills.set(combined, { failure, waiting });
+        card.actionFeedback.update(combined);
         return;
     }
     card.actionFeedbackPlace = place;

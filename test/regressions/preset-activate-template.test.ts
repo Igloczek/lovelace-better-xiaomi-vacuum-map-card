@@ -368,5 +368,57 @@ it.each(["current", "historical", "waiting"])(
         expect(message?.reason).toContain("First error");
         if (state !== "waiting") expect(message?.reason).toContain("Second error");
         expect(element.actionFeedbackPlace?.kind).toBe(state === "current" ? "control" : "previous-preset");
+        if (state === "current") {
+            element.shadowRoot!.querySelector<HTMLElement>(".preset-label-wrapper")!.click();
+            await settle(element);
+            expect(element.actionFeedback.expanded).toBe(true);
+            expect(element.actionFeedback.message?.reason).toContain("First error");
+            expect(hass.callService).toHaveBeenCalledTimes(2);
+        }
+    },
+);
+
+it.each([true, false])(
+    "preserves a waiting notice and an older rejection until the answer (waiting first: %s)",
+    async waitingFirst => {
+        useHarnessClock();
+        const hass = fixtureHass(loadSyntheticFixture());
+        let rejectFirst!: (error: Error) => void;
+        let acceptSecond!: () => void;
+        hass.callService = vi
+            .fn()
+            .mockImplementationOnce(
+                () =>
+                    new Promise<never>((_, reject) => {
+                        rejectFirst = reject;
+                    }),
+            )
+            .mockImplementationOnce(
+                () =>
+                    new Promise<void>(resolve => {
+                        acceptSecond = resolve;
+                    }),
+            ) as never;
+        const { element } = await mountCard(
+            config({
+                preset_name: "First",
+                activate: { service: "test.first" },
+                additional_presets: [
+                    config({ preset_name: "Second", activate_on_switch: true, activate: { service: "test.second" } }),
+                ],
+            }),
+            hass,
+        );
+        executePresetsActivation(element);
+        openNextPreset(element);
+        await vi.advanceTimersByTimeAsync(ACTIVITY_NO_ANSWER_MS + (waitingFirst ? 500 : -500));
+        rejectFirst(new Error("First error"));
+        await settle(element);
+        if (!waitingFirst) await vi.advanceTimersByTimeAsync(1000);
+        expect(element.actionFeedback.message?.reason).toContain("First error");
+        expect(element.actionFeedback.message?.reason).toContain("Second: still waiting");
+        acceptSecond();
+        await settle(element);
+        expect(element.actionFeedback.message?.reason).toBe("First error");
     },
 );

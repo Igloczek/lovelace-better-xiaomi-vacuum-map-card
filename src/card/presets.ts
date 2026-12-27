@@ -25,7 +25,7 @@ import { getConfiguredRotation } from "./map-view";
 import { selectionChanged } from "./selection";
 import { captureCurrentSelection, clearPresetSelection, clearRoomSelection, setCurrentMode } from "./selection";
 import { callServiceForReason } from "./run";
-import { feedbackAt, PRESET_PLACE, reportFailure } from "./action-feedback";
+import { clearPresetWaiting, feedbackAt, PRESET_PLACE, reportFailure } from "./action-feedback";
 import { type ActivityHandle, beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
 
 /**
@@ -153,6 +153,7 @@ function activationKey(preset: CardPresetConfig | undefined): string {
 export function cancelPresetActivation(card: XiaomiVacuumMapCard): void {
     activations.get(card)?.failed();
     activations.delete(card);
+    clearPresetWaiting(card);
     if (feedbackAt(card, PRESET_PLACE)?.tone === "failure") card.actionFeedbackPlace = { kind: "previous-preset" };
 }
 
@@ -367,6 +368,7 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
     const sent = sentActivations.get(card) ?? new Map<string, number>();
     if ((sent.get(key) ?? 0) > Date.now()) return;
     sentActivations.set(card, sent);
+    clearPresetWaiting(card);
     const schema = new ServiceCallSchema(preset.activate);
     const serviceCall = schema.apply(preset.entity, [], 0, {});
     const name = preset.preset_name ?? "";
@@ -391,6 +393,7 @@ export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
         sent.set(key, deadline);
         const failure = await callServiceForReason(card, domain, service, serviceData, target);
         if (sent.get(key) === deadline) sent.delete(key);
+        if (activations.get(card) === activity) clearPresetWaiting(card);
         if (failure !== undefined) failed(failure);
         else if (activations.get(card) === activity) activity.accepted(unchanged);
     };
