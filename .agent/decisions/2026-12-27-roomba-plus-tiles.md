@@ -12,5 +12,9 @@ two robot IDs, a suffix can match a part battery, and splitting on underscores a
 format. Omit sensor tiles without the vacuum identity. The two bin attributes are independent of
 sensor discovery.
 
+In synthetic registry tests the original pattern picked another robot’s 12% instead of the selected
+robot’s 81% when both shared a device. A button with the battery unique ID could also supply the
+reading when the battery sensor was absent. Only the sensor domain is eligible.
+
 Hide room and progress independently on unknown or unavailable readings. Zero is valid, and
 Roomba+ can retain progress after cleaning, so vacuum activity would be the wrong visibility test.
