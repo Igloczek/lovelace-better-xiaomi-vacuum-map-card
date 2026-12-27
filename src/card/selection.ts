@@ -113,6 +113,7 @@ export function clearPresetSelection(card: XiaomiVacuumMapCard): void {
  * not refer to the camera's metadata and survives a re-set of the same preset.
  */
 export function clearRoomSelection(card: XiaomiVacuumMapCard): void {
+    card.selectionRevision++;
     card.selectedRooms = [];
     card.selectableRooms = [];
     card.unavailableRooms = [];

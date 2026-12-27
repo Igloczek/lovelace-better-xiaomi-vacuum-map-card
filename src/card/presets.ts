@@ -260,6 +260,9 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
                 // A mode the user picked while the icons and tiles loaded stays, with what they
                 // selected in it.
                 const pickedMeanwhile = card.selectedMode !== modeIndex;
+                // A zone added before generation finished already belongs to this preset. Replacing
+                // it with a default zone would also make a pending run skip automatic clearing.
+                const zoneAdded = card.selectedManualRectangles.length > 0;
                 // The selection is read only now: a tap made while the icons and tiles loaded counts too.
                 // After a camera change the rooms (and a held room selection) were dropped above, so this is
                 // an empty ROOM snapshot: the rooms start fresh while a manual shape drawn earlier survives.
@@ -267,7 +270,7 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
                     card,
                     card.selectedMode,
                     false,
-                    keepMode || pickedMeanwhile ? captureCurrentSelection(card) : undefined,
+                    keepMode || pickedMeanwhile || zoneAdded ? captureCurrentSelection(card) : undefined,
                 );
             })
             .catch(error => {

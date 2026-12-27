@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ACTIVE_ROOM_RUN_STORE_KEY } from "../../src/const";
 import { loadActiveRoomRun } from "../../src/model/active-room-run";
+import { setPresetIndex } from "../../src/card/presets";
 import { addRectangle } from "../../src/card/zones";
 import type { MapModeConfig, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import type { CardHandle } from "../harness";
@@ -246,4 +247,31 @@ describe("a started zone run on the map", () => {
         expect(editableZones(card)).toHaveLength(1);
         expect(runZones(card)).toHaveLength(0);
     });
+});
+
+it("clears the submitted zone when preset generation finishes during dispatch", async () => {
+    const card = await mount([zoneMode()], {
+        preset_name: "First",
+        additional_presets: [cardConfig([zoneMode()], { preset_name: "Second" })],
+    });
+    let finish!: () => void;
+    vi.spyOn(card.element, "_getIconsAndTiles").mockImplementation(
+        () => new Promise(resolve => (finish = () => resolve([[], []]))),
+    );
+    let answer!: () => void;
+    vi.mocked(card.hass.callService).mockImplementation(
+        () => new Promise<undefined>(resolve => (answer = () => resolve(undefined))),
+    );
+    setPresetIndex(card.element, 1, true);
+    await settle(card.element);
+    await plus(card);
+    expect(editableZones(card)).toHaveLength(1);
+    await run(card);
+    finish();
+    await settle(card.element);
+    answer();
+    await settle(card.element);
+    expect(runZones(card)).toHaveLength(1);
+    expect(editableZones(card)).toHaveLength(0);
+    expect(card.element.selectedManualRectangles).toHaveLength(0);
 });

@@ -186,3 +186,62 @@ it("shows a templated run only on its original floor and keeps the new floor's s
     await switchFloor(card, 0);
     expect([badge(0), badge(2)]).toEqual(["1", "2"]);
 });
+
+it("keeps rooms picked on a replacement camera in the same preset", async () => {
+    useHarnessClock();
+    const hass = withSecondCamera(fixtureHass(loadSyntheticFixture()));
+    const answer = delayService(hass);
+    const settings = config({ map_modes: [roomMode("Rooms")] });
+    const card = await mountCard(settings, hass);
+    await card.fireMapLoad();
+    await click(card, ".room-0-wrapper .room-outline");
+    await click(card, ".map-actions-item.main");
+    card.element.setConfig({ ...settings, map_source: { camera: SECOND_CAMERA } });
+    await settle(card.element);
+    await card.fireMapLoad();
+    await click(card, ".room-7-wrapper .room-outline");
+    expect(selectedRooms(card)).toEqual(["7"]);
+    answer();
+    await settle(card.element);
+    expect(selectedRooms(card)).toEqual(["7"]);
+});
+
+it.each([undefined, 1])(
+    "uses the original camera's first known floor during rendering (initial id %s)",
+    async initial => {
+        useHarnessClock();
+        const hass = fixtureHass(loadSyntheticFixture());
+        const settings = config({
+            map_modes: [
+                roomMode("Rooms", {
+                    cleaning_order: true,
+                    service_call_schema: {
+                        service: "test.run",
+                        service_data: { rooms: "[[selection]]" },
+                        evaluate_data_as_template: true,
+                    },
+                }),
+            ],
+        });
+        const camera = settings.map_source.camera!;
+        const attributes = hass.states[camera].attributes;
+        attributes.map_id = initial;
+        let answer!: (message: unknown) => void;
+        hass.connection.subscribeMessage = vi.fn(async (callback: (message: unknown) => void) => {
+            answer = callback;
+            return () => undefined;
+        }) as never;
+        const card = await mountCard(settings, hass);
+        await card.fireMapLoad();
+        await click(card, ".room-0-wrapper .room-outline");
+        await click(card, ".map-actions-item.main");
+        const showFloor = (id: number) =>
+            card.updateHass(withState(card.hass, camera, { attributes: { ...attributes, map_id: id } }).hass);
+        await showFloor(initial === undefined ? 1 : 2);
+        answer({ result: { rooms: ["0"] } });
+        await settle(card.element);
+        expect(loadActiveRoomRun(settings.entity)?.mapId).toBe("map_id=1");
+        await showFloor(2);
+        expect(card.shadowRoot.querySelector(".room-0-wrapper .room-order")).toBeNull();
+    },
+);

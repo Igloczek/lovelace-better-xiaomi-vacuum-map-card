@@ -41,10 +41,11 @@ export function getRoomRunModeKey(mode: MapMode): string {
  * camera show the same map, so they share its run, and a camera that switches between the maps of
  * a multi-map vacuum tells them apart by its map id attribute.
  */
-export function getShownMap(card: XiaomiVacuumMapCard): { map: string; mapId: string | undefined } {
+export function getShownMap(card: XiaomiVacuumMapCard) {
     const source = card._getCurrentPreset()?.map_source;
     const camera = source?.camera;
     return {
+        camera,
         map: roomRunModeKey(camera ? ["camera", camera] : ["image", source?.image ?? ""]),
         mapId: camera ? getCameraReportedMapId(card._hass?.states[camera]?.attributes) : undefined,
     };
@@ -124,7 +125,10 @@ export function prepareActiveRoomRun(
     shownMap = getShownMap(card),
 ): ActiveRoomRun {
     const stateObj = card._hass?.states[entity];
-    const { map, mapId } = shownMap;
+    const { map, camera } = shownMap;
+    // If the floor was unknown at Start, only the original camera can supply it at dispatch.
+    const mapId =
+        shownMap.mapId ?? (camera ? getCameraReportedMapId(card._hass?.states[camera]?.attributes) : undefined);
     return {
         entity,
         roomIds,
