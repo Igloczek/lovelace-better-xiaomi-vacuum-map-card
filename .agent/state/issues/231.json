@@ -18,11 +18,11 @@
     {
       "id": "original",
       "summary": "Pull request from an external contributor. As reported there: `evaluate_data_as_template` was ignored in the `activate` call of a preset, so the raw template text was sent. Request: render templates in activate calls. Proposed behaviour in the pull request: render the data first; if rendering fails, send nothing and show the error.",
-      "status": "fix-in-build",
+      "status": "test-passing",
       "evidence": {
-        "at": "2026-12-27T02:16:54Z",
-        "by": "Build #231",
-        "version": "v1.25.0-alpha.231.1"
+        "at": "2026-12-27T02:20:42Z",
+        "by": "workflow:1ca23f79ebc18dc59f7d882df722f986/agent",
+        "test": "test/regressions/preset-activate-template.test.ts > sends the rendered data of a templated activation"
       },
       "log": [
         {
@@ -36,6 +36,12 @@
           "at": "2026-12-27T02:16:54Z",
           "by": "Build #231",
           "version": "v1.25.0-alpha.231.1"
+        },
+        {
+          "status": "test-passing",
+          "at": "2026-12-27T02:20:42Z",
+          "by": "workflow:1ca23f79ebc18dc59f7d882df722f986/agent",
+          "test": "test/regressions/preset-activate-template.test.ts > sends the rendered data of a templated activation"
         }
       ]
     }
@@ -97,6 +103,11 @@
       "at": "2026-12-27T02:20:14Z",
       "by": "workflow:1ca23f79ebc18dc59f7d882df722f986",
       "action": "position"
+    },
+    {
+      "at": "2026-12-27T02:20:42Z",
+      "by": "workflow:1ca23f79ebc18dc59f7d882df722f986/agent",
+      "action": "item set original"
     }
   ]
 }
