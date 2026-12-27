@@ -468,3 +468,56 @@ it("ignores an older vacuum snapshot while inheriting a newer lookup", async () 
     ]);
     await receiver.cleanup();
 });
+
+it.each([false, true])("retries legacy validation without fetching the dock again (persisted %s)", async persisted => {
+    const { card, finish, api } = await reopenPending();
+    legacyWrite(100, 200, 300);
+    api.mockRejectedValueOnce(new Error("offline"));
+    if (persisted) {
+        const move = snapshot(400, short, short);
+        move.callApi = api;
+        await card.updateHass(move);
+    }
+    await finish("docked");
+    expect(loadLivePath(key)?.points[0]).toEqual([100, 100]);
+    const next = snapshot(500, short, long);
+    next.callApi = api;
+    await card.updateHass(next);
+    expect(loadLivePath(key)?.points.map(p => p[0])).toEqual(persisted ? [200, 300, 400, 500] : [200, 300, 500]);
+    expect(api.mock.calls.map(call => call[1].split("/")[0])).toEqual(["history", "states", "states"]);
+    await card.cleanup();
+});
+
+it("waits for the camera to catch up with the new run", async () => {
+    useHarnessClock();
+    await points(snapshot(100, start, start));
+    const hass = withHistory(snapshot(100, short, short), "docked");
+    hass.states[CAMERA] = snapshot(100, start, start).states[CAMERA];
+    const card = await openCard(hass);
+    expect(card.element.livePath?.points).toEqual([]);
+    const stillBehind = snapshot(100, short, short);
+    stillBehind.states[CAMERA] = hass.states[CAMERA];
+    await card.updateHass(stillBehind);
+    expect(loadLivePath(key)?.points).toEqual([]);
+    await card.updateHass(snapshot(200, short, short));
+    expect(loadLivePath(key)?.points).toEqual([[200, 200]]);
+    await card.cleanup();
+});
+
+it.each([true, false])("records a fresh camera point while the vacuum lags (pending %s)", async pending => {
+    const { card, finish } = await reopenPending();
+    if (!pending) await finish("docked");
+    const lag = snapshot(300, start, start, "docked");
+    lag.states[CAMERA] = snapshot(300, short, long).states[CAMERA];
+    await card.updateHass(lag);
+    expect(loadLivePath(key)?.vacuumState).toBe("cleaning");
+    expect(loadLivePath(key)?.seenAt).toBe(Date.parse(short));
+    if (pending) await finish("docked");
+    await card.updateHass(snapshot(400, short, long));
+    expect(loadLivePath(key)?.points).toEqual([
+        [200, 200],
+        [300, 300],
+        [400, 400],
+    ]);
+    await card.cleanup();
+});

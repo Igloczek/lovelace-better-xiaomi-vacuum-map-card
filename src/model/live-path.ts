@@ -24,6 +24,8 @@ export interface LivePathTrack {
     readonly vacuumState?: string;
     /** When the track last advanced (ms, Home Assistant's clock); missing on tracks stored before it was kept. */
     readonly seenAt?: number;
+    /** Position sources can lag behind a confirmed run boundary. */
+    readonly lastRunEnd?: number;
     /** Unclassified positions and the vacuum state change at each observation, until history resolves. */
     readonly pending?: { start: number; end: number; legacy?: boolean; samples: [number, number, number][] };
 }
@@ -70,6 +72,7 @@ export function classifiedTrack(track: LivePathTrack, boundary?: number): LivePa
             if (time > boundary && (!last || last[0] !== x || last[1] !== y)) points.push([x, y]);
         }
         result.points = points;
+        result.lastRunEnd = boundary;
     }
     return result;
 }
@@ -159,7 +162,7 @@ export function advanceLivePath(
         (track.seenAt !== undefined || seenAt === undefined)
     )
         return track;
-    return { points, vacuumState, ...time };
+    return { points, vacuumState, ...time, lastRunEnd: track.lastRunEnd };
 }
 
 export const LIVE_PATH_STORE_KEY = "better-xiaomi-vacuum-map-card-live-path";
@@ -198,6 +201,7 @@ function isTrack(value: unknown): value is LivePathTrack {
                 (track.pending.legacy === undefined || typeof track.pending.legacy === "boolean") &&
                 Array.isArray(track.pending.samples) &&
                 track.pending.samples.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)))) &&
+        (track.lastRunEnd === undefined || (Number.isFinite(track.lastRunEnd) && track.lastRunEnd >= 0)) &&
         (track.seenAt === undefined || (Number.isFinite(track.seenAt) && track.seenAt >= 0))
     );
 }

@@ -9,3 +9,5 @@ Updated 2026-12-27. [PR #252](https://github.com/Igloczek/lovelace-better-xiaomi
 For overlapping lookups, a peer can save the identical timestamped continuation after a Recorder failure. That fallback does not disprove a recorded dock. A changed cleaning transition during a lookup needs a wider history interval and fresh sample times, even when the vacuum state string stays the same. A failed storage write leaves the previous value in place, so compare against that value before discarding in-memory samples.
 
 A tab can receive a new pending path before Home Assistant sends it the new vacuum state. Ignore stale positions during the lookup and after classification until the vacuum catches up. Persist observations made after a legacy append with the continuation and its validation requirement, so a pause or reload loses neither.
+
+Compare the position source's own update time with the pending transition or the last confirmed dock or idle timestamp. The camera and vacuum can each update first. A failed state check after a legacy append leaves the full route visible and the recorded boundary available for a retry on the next update.
