@@ -66,6 +66,12 @@
       "by": "workflow:7777a1b8ae6e087ffd1bdf3975c7e666",
       "text": "Keep the PR’s capture of the starting map before template rendering. With automatic clearing enabled, preserve only fresh selections made after Clear or a mode or preset switch, including switching away and back. When Home Assistant accepts the run, clear the submitted selection even after same-mode edits, repeat changes or a configuration refresh. No contributor action is needed.",
       "evidence": "Both delayed-response tests failed on master and passed at 628fffb3. New selections survived mode and preset switches, and the templated run appeared only on its starting map."
+    },
+    {
+      "at": "2026-12-27T16:31:57Z",
+      "by": "workflow:a4d873f023ac41f1b821f7973e3fd08e",
+      "text": "Keep the PR’s capture of the starting map before template rendering. With automatic clearing enabled, preserve only fresh selections made after Clear or a mode or preset switch, including switching away and back. When Home Assistant accepts the run, clear the submitted selection even after same-mode edits, repeat changes or a configuration refresh. No contributor action is needed.",
+      "evidence": "Three delayed-response tests failed on 88f92e45 and passed on 7584b0c7. The new selection survived. With cleaning_order enabled, the two-camera test showed run numbers for the submitted rooms only on the starting map."
     }
   ],
   "flags": [],
@@ -162,6 +168,11 @@
       "at": "2026-12-27T16:25:33Z",
       "by": "workflow:a4d873f023ac41f1b821f7973e3fd08e",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-27T16:31:57Z",
+      "by": "workflow:a4d873f023ac41f1b821f7973e3fd08e",
+      "action": "position"
     }
   ],
   "pending": {
