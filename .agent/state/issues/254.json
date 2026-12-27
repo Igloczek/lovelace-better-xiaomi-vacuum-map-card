@@ -20,9 +20,9 @@
       "summary": "Adding a Roomba+ vacuum through the card picker selects Xiaomi Miio actions that Roomba+ does not support. The Roomba+ guide gives the unrecognized platform name johnnyh1975_roomba_plus. The contributor asks for automatic Roomba+ detection and the correct platform name in the documentation.",
       "status": "test-passing",
       "evidence": {
-        "at": "2026-12-27T11:15:05Z",
-        "by": "Build #254",
-        "test": "Independent batch rerun of test/regressions/stub-config.test.ts plus four temporary Vitest probes. On 80362ad5 five failed and eleven passed. On 60646b906ad7c64101fe51cd128b8ebdbe39dae1 all 16 passed. generateConfig and getStubConfig select johnnyh1975/ha_roomba_plus instead of Xiaomi Miio, detection table and guide heading match, both parsed YAML cards pass validateConfig and resolve vacuum_clean_segment to roomba_plus.clean_room. Only generateConfig is committed."
+        "at": "2026-12-27T17:41:49Z",
+        "by": "workflow:df68588e7cfdd7f164598bd2c1492b00/agent",
+        "test": "test/regressions/stub-config.test.ts roomba_plus case plus temporary Vitest picker, table and heading, example 0 and example 1 checks. Five red on 5fa7695a, all 16 green on 60646b90."
       },
       "log": [
         {
@@ -36,6 +36,12 @@
           "at": "2026-12-27T11:15:05Z",
           "by": "Build #254",
           "test": "Independent batch rerun of test/regressions/stub-config.test.ts plus four temporary Vitest probes. On 80362ad5 five failed and eleven passed. On 60646b906ad7c64101fe51cd128b8ebdbe39dae1 all 16 passed. generateConfig and getStubConfig select johnnyh1975/ha_roomba_plus instead of Xiaomi Miio, detection table and guide heading match, both parsed YAML cards pass validateConfig and resolve vacuum_clean_segment to roomba_plus.clean_room. Only generateConfig is committed."
+        },
+        {
+          "status": "test-passing",
+          "at": "2026-12-27T17:41:49Z",
+          "by": "workflow:df68588e7cfdd7f164598bd2c1492b00/agent",
+          "test": "test/regressions/stub-config.test.ts roomba_plus case plus temporary Vitest picker, table and heading, example 0 and example 1 checks. Five red on 5fa7695a, all 16 green on 60646b90."
         }
       ]
     }
@@ -124,6 +130,11 @@
       "at": "2026-12-27T17:41:23Z",
       "by": "workflow:df68588e7cfdd7f164598bd2c1492b00",
       "action": "position"
+    },
+    {
+      "at": "2026-12-27T17:41:49Z",
+      "by": "workflow:df68588e7cfdd7f164598bd2c1492b00/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
