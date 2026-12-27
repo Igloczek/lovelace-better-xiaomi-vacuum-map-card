@@ -20,7 +20,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-27T11:18:41Z",
+      "by": "workflow:0e3a49ac6ea5d773e94cb297b59c8eee",
+      "text": "The five Roomba+ readings address a genuine gap in automatic tiles. A decision on the PR is pending council review of the defaults and override IDs, and full sensor matching remains unproven.",
+      "evidence": "The current template defines only map modes. All 144 platform tests passed with the patch, but a synthetic robot ID containing an underscore caused battery, room and progress to disappear despite valid readings. Whether real robots use such IDs is unconfirmed."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -34,6 +41,11 @@
       "at": "2026-12-27T11:15:09Z",
       "by": "workflow:0e3a49ac6ea5d773e94cb297b59c8eee",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-27T11:18:41Z",
+      "by": "workflow:0e3a49ac6ea5d773e94cb297b59c8eee",
+      "action": "position"
     }
   ]
 }
