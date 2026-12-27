@@ -55,14 +55,16 @@
         "from_sensors": [
             {
                 "tile_id": "battery_level",
-                "unique_id_regex": "^roomba_plus_[^_]+_battery$",
+                "relative_to_vacuum": true,
+                "unique_id_regex": "^battery$",
                 "label": "tile.battery_level.label",
                 "icon": "mdi:battery",
                 "unit": "%"
             },
             {
                 "tile_id": "current_room",
-                "unique_id_regex": "^roomba_plus_[^_]+_current_room$",
+                "relative_to_vacuum": true,
+                "unique_id_regex": "^current_room$",
                 "icon": "mdi:map-marker",
                 "conditions": [
                     {
@@ -77,7 +79,8 @@
             },
             {
                 "tile_id": "mission_progress",
-                "unique_id_regex": "^roomba_plus_[^_]+_mission_progress$",
+                "relative_to_vacuum": true,
+                "unique_id_regex": "^mission_progress$",
                 "icon": "mdi:progress-clock",
                 "unit": "%",
                 "conditions": [

@@ -1,4 +1,4 @@
-# Roomba+ (`johnnyh1975_roomba_plus`)
+# Roomba+ (`johnnyh1975/ha_roomba_plus`)
 
 Platform template for the [Roomba+](https://github.com/johnnyh1975/ha_roomba_plus) Home Assistant custom integration — a HACS Gold-quality local-push integration for iRobot Roomba and Braava devices.
 
@@ -26,7 +26,7 @@ Both expose identical attributes.
 ```yaml
 type: custom:better-xiaomi-vacuum-map-card
 entity: vacuum.roomba
-vacuum_platform: johnnyh1975_roomba_plus
+vacuum_platform: johnnyh1975/ha_roomba_plus
 map_source:
   camera: image.roomba_rooms_map
 calibration_source:
@@ -80,14 +80,18 @@ The `clean_room` service accepts both the display name and the `room_id` slug �
 
 ## Tiles
 
-The card finds these on the robot's device:
+Use the Roomba+ vacuum entity itself. The card matches enabled sensors on its device to the vacuum’s full registry ID. The common status and fan speed tiles remain available when reported.
 
 | Tile | Source | Shown |
 |---|---|---|
-| `battery_level` | Battery sensor | always |
+| `battery_level` | Battery sensor | when the sensor is registered and enabled |
 | `current_room` | Current room sensor | while the robot reports a room |
-| `mission_progress` | Mission progress sensor | while there is a mission to report on |
-| `bin_present`, `bin_full` | Attributes of the vacuum | on robots that report their bin |
+| `mission_progress` | Mission progress sensor | when the sensor has a value, including 0% |
+| `bin_present`, `bin_full` | Attributes of the vacuum | each when its attribute is present |
+
+Room and progress hide independently when their sensor is `unknown` or `unavailable`. Roomba+ can keep the last progress value after cleaning until the next mission starts.
+
+Use the IDs above to [override generated tiles](../configuration.md#tile-list-entry-options).
 
 ---
 
@@ -96,7 +100,7 @@ The card finds these on the robot's device:
 ```yaml
 type: custom:better-xiaomi-vacuum-map-card
 entity: vacuum.roomba
-vacuum_platform: johnnyh1975_roomba_plus
+vacuum_platform: johnnyh1975/ha_roomba_plus
 map_source:
   camera: image.roomba_rooms_map
 calibration_source:

@@ -272,6 +272,8 @@ export interface TileFromAttributeTemplate extends TileTemplate {
 }
 
 export interface TileFromSensorTemplate extends TileTemplate {
+    /** Match the sensor key after the vacuum registry unique ID and its separating underscore. */
+    readonly relative_to_vacuum?: boolean;
     readonly unique_id_regex: string;
 }
 

@@ -40,7 +40,7 @@ const SETUP_PLATFORMS = [PlatformGenerator.SETUP_INTEGER_PLATFORM, PlatformGener
 
 interface PlatformTemplateJson {
     tiles?: {
-        from_sensors?: { tile_id?: string; unique_id_regex: string }[];
+        from_sensors?: { tile_id?: string; unique_id_regex: string; relative_to_vacuum?: boolean }[];
         from_attributes?: { tile_id?: string; attribute: string }[];
     };
     icons?: { unique_id_regex?: string; available_values_attribute?: string; icon_mapping?: Record<string, string> }[];
@@ -80,7 +80,7 @@ function registry(entityId: string, uniqueId: string, platform = "integration"):
  * start or end when the pattern is anchored there.
  */
 function uniqueIdFor(regex: string): string {
-    const literal = regex.replace(/\[\^_\]\+/g, "a1b2c3").replace(/[\^$]/g, "");
+    const literal = regex.replace(/[\^$]/g, "");
     const prefix = regex.startsWith("^") ? "" : "a1b2c3_";
     const suffix = regex.endsWith("$") ? "" : "_x9";
     return `${prefix}${literal}${suffix}`.replace(/__+/g, "_");
@@ -139,7 +139,8 @@ function platformWorld(
         const entityId = `sensor.robot_${tile.tile_id}_${index}`;
         const [value, attributes] = sensorState(index);
         states[entityId] = state(entityId, value, attributes);
-        entries.push(registry(entityId, uniqueIdFor(tile.unique_id_regex)));
+        const key = uniqueIdFor(tile.unique_id_regex);
+        entries.push(registry(entityId, tile.relative_to_vacuum ? `a1b2c3_${key}` : key));
     });
     (template.icons ?? [])
         .filter(icon => icon.unique_id_regex)
@@ -195,6 +196,18 @@ describe("platform templates", () => {
 });
 
 describe("the shared device fixture", () => {
+    it.each([
+        ["Roborock", "cleaning_count"],
+        ["johnnyh1975/ha_roomba_plus", "current_room"],
+    ])("%s binds its sensor tile by the template's ID convention", async (platform, tileId) => {
+        const { hass, config } = platformWorld(platform, () => ["42", {}]);
+        const card = await mountCard(config, hass);
+        await settle(card.element, 200);
+        const tile = card.shadowRoot.querySelector(`better-xvmc-tile[data-tile-id="${tileId}"]`);
+        expect(tile?.getAttribute("data-entity")).toContain(`sensor.robot_${tileId}_`);
+        await card.cleanup();
+    });
+
     it("its unrelated entities match no template's entity pattern", () => {
         for (const platform of PLATFORMS) {
             const template = templateJson(platform);
@@ -213,29 +226,119 @@ describe("Roomba+ tiles", () => {
     const ID = "roomba_plus_0123456789ABCDEF";
 
     /** Entities as Roomba+ registers them, its look-alikes included. */
-    async function tiles(sensors: Record<string, string>, vacuum: Record<string, unknown> = {}) {
+    async function mountRobot(
+        sensors: Record<string, string>,
+        vacuum: Record<string, unknown> = {},
+        id = ID,
+        extra: [string, string][] = [],
+        overrides: Partial<XiaomiVacuumMapCardConfig> = {},
+    ) {
         const { hass, config } = platformWorld(PLATFORM, () => ["5", {}]);
         const states: Record<string, HassEntity> = {
             [VACUUM]: state(VACUUM, "cleaning", { status: "Cleaning", ...vacuum }),
             [CAMERA]: hass.states[CAMERA],
         };
-        const entities = [registry(VACUUM, ID), registry(CAMERA, `${ID}_rooms_map`)];
+        const entities = [registry(VACUUM, id), registry(CAMERA, `${id}_rooms_map`)];
+        for (const [entityId, uniqueId] of extra) {
+            states[entityId] = state(entityId, "12");
+            entities.push(registry(entityId, uniqueId));
+        }
         for (const [key, value] of Object.entries(sensors)) {
             const entityId = `sensor.robot_${key}`;
             states[entityId] = state(entityId, value, key === "battery" ? { unit_of_measurement: "%" } : {});
-            entities.push(registry(entityId, `${ID}_${key}`));
+            entities.push(registry(entityId, `${id}_${key}`));
         }
-        const card = await mountCard(config, mockHass({ states, entities }));
+        const card = await mountCard({ ...config, ...overrides }, mockHass({ states, entities }));
         await settle(card.element, 200);
-        const shown = Object.fromEntries(
-            [...card.shadowRoot.querySelectorAll("better-xvmc-tile")].map(t => [
-                t.getAttribute("data-tile-id"),
-                t.querySelector(".tile-value")?.textContent?.trim(),
-            ]),
-        );
-        await card.cleanup();
-        return shown;
+        const shown = () =>
+            Object.fromEntries(
+                [...card.shadowRoot.querySelectorAll("better-xvmc-tile")].map(t => [
+                    t.getAttribute("data-tile-id"),
+                    t.querySelector(".tile-value")?.textContent?.trim(),
+                ]),
+            );
+        return { card, shown };
     }
+
+    async function tiles(...args: Parameters<typeof mountRobot>) {
+        const { card, shown } = await mountRobot(...args);
+        const values = shown();
+        await card.cleanup();
+        return values;
+    }
+
+    it.each([ID, "roomba_plus_A_B", "roomba_plus_A.3+"])("binds only the selected robot %s", async id => {
+        const shown = await tiles(
+            { battery: "81", current_room: "Kitchen", mission_progress: "40" },
+            { fan_speed: "standard" },
+            id,
+            [
+                ["sensor.other_battery", "roomba_plus_OTHER_battery"],
+                ["sensor.other_room", "roomba_plus_OTHER_current_room"],
+                ["sensor.other_progress", "roomba_plus_OTHER_mission_progress"],
+                ["sensor.longer_id", `${id}_x_battery`],
+                ["button.reset", `${id}_battery`],
+            ],
+        );
+        expect(shown).toEqual({
+            status: "Cleaning",
+            fan_speed: "Standard",
+            battery_level: expect.stringMatching(/^81\s?%$/),
+            current_room: "Kitchen",
+            mission_progress: expect.stringMatching(/^40\s?%$/),
+        });
+    });
+
+    it("omits a missing battery despite look-alikes and a matching non-sensor", async () => {
+        expect(
+            await tiles(
+                { battery_cycles: "212", prime_part_battery: "64", reset_battery: "unknown" },
+                { bin_present: false },
+                ID,
+                [
+                    ["button.reset", `${ID}_battery`],
+                    ["sensor.other_battery", "roomba_plus_OTHER_battery"],
+                ],
+            ),
+        ).toEqual({ status: "Cleaning", bin_present: "No" });
+    });
+
+    it("keeps common and bin tiles without a vacuum registry identity", async () => {
+        expect(
+            await tiles({ battery: "81" }, { bin_full: true }, "", [["sensor.other_battery", `${ID}_battery`]]),
+        ).toEqual({ status: "Cleaning", bin_full: "Yes" });
+    });
+
+    it("preserves common battery precedence and user overrides", async () => {
+        expect((await tiles({ battery: "81" }, { battery_level: 92 })).battery_level).toMatch(/^92\s?%$/);
+        const overrides = {
+            append_tiles: true,
+            tiles: [{ tile_id: "battery_level", replace_config: true, remove: true }],
+        };
+        expect(await tiles({ battery: "81", current_room: "Hall" }, {}, ID, [], overrides)).toEqual({
+            status: "Cleaning",
+            current_room: "Hall",
+        });
+    });
+
+    it.each(["unknown", "unavailable"])("hides and restores each live reading independently when %s", async value => {
+        const { card, shown } = await mountRobot({ current_room: "Kitchen", mission_progress: "25" });
+        const update = async (key: string, next: string) =>
+            card.updateHass(withState(card.hass, `sensor.robot_${key}`, { state: next }).hass);
+        await update("current_room", value);
+        expect(shown()).toEqual({ status: "Cleaning", mission_progress: expect.stringMatching(/^25\s?%$/) });
+        await update("current_room", "Hall");
+        expect(shown().current_room).toBe("Hall");
+        await update("mission_progress", value);
+        expect(shown()).toEqual({ status: "Cleaning", current_room: "Hall" });
+        await update("mission_progress", "0");
+        expect(shown()).toEqual({
+            status: "Cleaning",
+            current_room: "Hall",
+            mission_progress: expect.stringMatching(/^0\s?%$/),
+        });
+        await card.cleanup();
+    });
 
     it("shows battery, room, progress and bin, and none of the sensors with a similar id", async () => {
         const shown = await tiles(
