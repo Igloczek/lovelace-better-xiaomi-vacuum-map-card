@@ -157,6 +157,11 @@
       "at": "2026-12-27T10:19:20Z",
       "by": "workflow:1d3ec731ffdca7636a0ec67a0bf4be52",
       "action": "position"
+    },
+    {
+      "at": "2026-12-27T10:20:59Z",
+      "by": "workflow:1d3ec731ffdca7636a0ec67a0bf4be52",
+      "action": "about to post post"
     }
   ],
   "pending": {
@@ -167,6 +172,10 @@
     "160185e40a9238a810661e25a20472bf:post": {
       "hash": "e1752a7be282cca9",
       "at": "2026-12-26T15:32:13Z"
+    },
+    "1d3ec731ffdca7636a0ec67a0bf4be52:post": {
+      "hash": "9ce52ca336791d74",
+      "at": "2026-12-27T10:20:58Z"
     }
   },
   "originalAcceptance": "With a predefined zone or point mode whose list comes from an entity attribute, a malformed item in that list does not break the mode and the valid items stay selectable; and a value containing `$` patterns (like `$&`) appears unchanged in filled templates and in card messages."
