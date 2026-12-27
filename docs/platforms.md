@@ -44,6 +44,7 @@ A card added from the card picker takes its `vacuum_platform` from the vacuum's 
 | `neato`           | `Neato`                                  |
 | `roomba`          | `Roomba`                                 |
 | `deebot`          | `DeebotUniverse/Deebot-4-Home-Assistant` |
+| `roomba_plus`     | `johnnyh1975/ha_roomba_plus`             |
 
 The `roborock` domain is used both by the core Roborock integration and by the older custom
 `humbertogontijo/homeassistant-roborock` integration, and Home Assistant does not tell them apart;

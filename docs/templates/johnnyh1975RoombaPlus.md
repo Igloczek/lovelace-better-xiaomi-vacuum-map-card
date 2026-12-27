@@ -1,4 +1,4 @@
-# Roomba+ (`johnnyh1975_roomba_plus`)
+# Roomba+ (`johnnyh1975/ha_roomba_plus`)
 
 Platform template for the [Roomba+](https://github.com/johnnyh1975/ha_roomba_plus) Home Assistant custom integration â€” a HACS Gold-quality local-push integration for iRobot Roomba and Braava devices.
 
@@ -26,7 +26,7 @@ Both expose identical attributes.
 ```yaml
 type: custom:better-xiaomi-vacuum-map-card
 entity: vacuum.roomba
-vacuum_platform: johnnyh1975_roomba_plus
+vacuum_platform: johnnyh1975/ha_roomba_plus
 map_source:
   camera: image.roomba_rooms_map
 calibration_source:
@@ -83,7 +83,7 @@ The `clean_room` service accepts both the display name and the `room_id` slug â€
 ```yaml
 type: custom:better-xiaomi-vacuum-map-card
 entity: vacuum.roomba
-vacuum_platform: johnnyh1975_roomba_plus
+vacuum_platform: johnnyh1975/ha_roomba_plus
 map_source:
   camera: image.roomba_rooms_map
 calibration_source:
