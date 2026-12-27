@@ -6,7 +6,10 @@
   "kind": "pr",
   "reporter": "johnnyh1975",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:0e3a49ac6ea5d773e94cb297b59c8eee",
+    "since": "2026-12-27T11:15:09Z"
+  },
   "resolution": "fix",
   "problem": "The Roomba+ template shows only common tiles such as status and fan speed. The contributor requests five additional default tiles for battery level, current room, mission progress, bin present and bin full.",
   "acceptance": "With the Roomba+ template, the card retains its common tiles and shows the selected robot’s battery level, current room, mission progress, bin presence and bin full state when reported. Each of room and progress hides independently while its value is unknown or unavailable and appears when valid. An unrelated battery-like entity never supplies the robot’s battery level.",
@@ -26,6 +29,11 @@
       "at": "2026-12-27T11:14:53Z",
       "by": "workflow:0e3a49ac6ea5d773e94cb297b59c8eee/agent",
       "action": "init"
+    },
+    {
+      "at": "2026-12-27T11:15:09Z",
+      "by": "workflow:0e3a49ac6ea5d773e94cb297b59c8eee",
+      "action": "claim"
     }
   ]
 }
