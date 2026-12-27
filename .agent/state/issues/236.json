@@ -58,6 +58,14 @@
       "by": "workflow:160185e40a9238a810661e25a20472bf",
       "text": "Keep both changes in PR #236. Skip malformed entries individually so valid zones and points remain selectable, and insert dollar sequences literally in templates and messages. Include selection and service payload regression coverage for entity attributes and JSON states. Correct numeric-string zone midpoint arithmetic for display while preserving the original coordinates and repeats sent to services. No changes are needed from the contributor.",
       "evidence": "All seven regression cases failed on master. Only the two zone midpoint checks failed on the PR head. All seven passed locally after the display correction, covering selection from both sources, unchanged service payloads and literal dollar sequences."
+    },
+    {
+      "at": "2026-12-27T10:19:20Z",
+      "by": "workflow:1d3ec731ffdca7636a0ec67a0bf4be52",
+      "text": "Keep both changes from #236 in replacement PR #250. Skip malformed entries individually so valid zones and points remain selectable, and insert dollar sequences literally in templates and messages. Include selection and service payload regression coverage for entity attributes and JSON states. Correct numeric-string zone midpoint arithmetic for display while preserving the original coordinates and repeats sent to services. No code changes are needed from the contributor. Request confirmation of both reports in #236.",
+      "evidence": "PR #250 retains the contributor’s commit 21f42222. All seven regression cases failed on master and passed on alpha commit 6244a988. Chromium and WebKit midpoint checks passed, and the downloaded asset matched its published digest.",
+      "newEvidence": "GitHub denied write access to the contributor’s fork, so #250 carries their commit with the display correction and tests. Test build v1.25.0-alpha.236.1 is now available from #250.",
+      "replaces": "Keep both changes in PR #236. Skip malformed entries individually so valid zones and points remain selectable, and insert dollar sequences literally in templates and messages. Include selection and service payload regression coverage for entity attributes and JSON states. Correct numeric-string zone midpoint arithmetic for display while preserving the original coordinates and repeats sent to services. No changes are needed from the contributor."
     }
   ],
   "flags": [],
@@ -144,6 +152,11 @@
       "at": "2026-12-27T10:16:42Z",
       "by": "workflow:1d3ec731ffdca7636a0ec67a0bf4be52",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-27T10:19:20Z",
+      "by": "workflow:1d3ec731ffdca7636a0ec67a0bf4be52",
+      "action": "position"
     }
   ],
   "pending": {
