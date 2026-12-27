@@ -139,7 +139,7 @@ const pendingMaps = new WeakMap<
     {
         origin: ReturnType<typeof getShownMap>;
         lastFloor?: string;
-        ambiguous: boolean;
+        leftCamera: boolean;
     }
 >();
 
@@ -147,16 +147,19 @@ export function updatePendingRunMap(card: XiaomiVacuumMapCard): void {
     const pending = pendingMaps.get(card);
     if (!pending?.origin.camera) return;
     const { origin } = pending;
-    const floor = getCameraReportedMapId(card._hass?.states[pending.origin.camera]?.attributes);
+    const visible = card._getCurrentPreset()?.map_source.camera === origin.camera;
+    if (!visible) pending.leftCamera = true;
+    const floor = getCameraReportedMapId(card._hass?.states[origin.camera]?.attributes);
     if (!floor || floor === pending.lastFloor) return;
     const previous = pending.lastFloor;
     pending.lastFloor = floor;
-    const visible = card._getCurrentPreset()?.map_source.camera === origin.camera;
     // A first report from a camera we already left cannot identify the submitted floor.
     if (!previous) {
-        if (visible) origin.mapId = floor;
-        else pending.ambiguous = true;
-    } else if (visible && card._getCurrentMode()?.selectionType === SelectionType.ROOM) {
+        if (!pending.leftCamera) origin.mapId = floor;
+        return;
+    }
+    const mode = card._getCurrentMode();
+    if (visible && mode?.selectionType === SelectionType.ROOM && !mode.hasPredefinedRooms()) {
         clearRoomSelection(card);
         rebuildSelection(card);
     }
@@ -276,7 +279,7 @@ async function sendSelection(
             : [];
     // Another preset can be opened during the template render; the run belongs to this map.
     const shownMap = getShownMap(card);
-    const pending = { origin: shownMap, lastFloor: shownMap.mapId, ambiguous: false };
+    const pending = { origin: shownMap, lastFloor: shownMap.mapId, leftCamera: false };
     if (!showOnly) pendingMaps.set(card, pending);
     let serviceCalls: ServiceCall[];
     try {
@@ -314,7 +317,8 @@ async function sendSelection(
     }
     // Accepted: the run button shows it (a check), right where the user tapped.
     forwardHaptic("success");
-    if (run && !pending.ambiguous) {
+    if (run) {
+        if (shownMap.mapId === undefined && pending.lastFloor !== undefined) run.ambiguousMap = true;
         if (shownMap.mapId !== undefined) run.mapId = shownMap.mapId;
         startActiveRoomRun(card, run);
     }

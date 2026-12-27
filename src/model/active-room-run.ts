@@ -45,6 +45,8 @@ export interface ActiveRoomRun {
      * camera that shows one of several maps. Compared only while the camera reports one.
      */
     mapId?: string;
+    /** Track the accepted command for the vacuum controls even when no map can safely show it. */
+    ambiguousMap?: boolean;
     /**
      * The vacuum's state and its `last_changed` when the call was sent. That report predates the
      * command: a polling integration may still show the previous job. `last_changed` moves only
@@ -177,13 +179,14 @@ export function roomRunModeKey(parts: unknown): string {
 
 /**
  * Whether a run belongs to the map shown: the same map source, and, when the camera reports which
- * of several maps it shows both at Start and now, the same map id. A camera without attributes for
+ * of several maps it shows, a matching recorded map id. A camera without attributes for
  * a moment (unavailable) is not another map. A run without a map predates the field.
  */
 export function isActiveRoomRunOnMap(run: ActiveRoomRun, map: string, mapId: string | undefined): boolean {
+    if (run.ambiguousMap) return false;
     if (run.map === undefined) return true;
     if (run.map !== map) return false;
-    return run.mapId === undefined || mapId === undefined || run.mapId === mapId;
+    return mapId === undefined || run.mapId === mapId;
 }
 
 type ActiveRoomRunStorage = Record<string, ActiveRoomRun>;
@@ -221,6 +224,7 @@ function isActiveRoomRun(value: unknown): value is ActiveRoomRun {
         (run.zones === undefined || (Array.isArray(run.zones) && run.zones.every(isActiveRunZone))) &&
         (run.mode === undefined || typeof run.mode === "string") &&
         (run.map === undefined || typeof run.map === "string") &&
+        (run.ambiguousMap === undefined || typeof run.ambiguousMap === "boolean") &&
         (run.mapId === undefined || typeof run.mapId === "string") &&
         (run.reportedState === undefined || typeof run.reportedState === "string") &&
         (run.reportedChangedAt === undefined || typeof run.reportedChangedAt === "string")
