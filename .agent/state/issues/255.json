@@ -26,6 +26,14 @@
       "by": "workflow:0e3a49ac6ea5d773e94cb297b59c8eee",
       "text": "The five Roomba+ readings address a genuine gap in automatic tiles. A decision on the PR is pending council review of the defaults and override IDs, and full sensor matching remains unproven.",
       "evidence": "The current template defines only map modes. All 144 platform tests passed with the patch, but a synthetic robot ID containing an underscore caused battery, room and progress to disappear despite valid readings. Whether real robots use such IDs is unconfirmed."
+    },
+    {
+      "at": "2026-12-27T11:22:42Z",
+      "by": "build:255",
+      "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
+      "evidence": "Registered template only defines map modes. Three contributor DOM tests failed on 80362ad5 and passed on b15bc00a. Integration publishes the sensors and optional bin attributes. Explicit tiles cannot provide automatic discovery.",
+      "newEvidence": "API council agreed need, defaults and IDs. Exact registry binding under follow-up. Contributor fork dry run returned 403, requiring replacement PR later if changes remain.",
+      "replaces": "The five Roomba+ readings address a genuine gap in automatic tiles. A decision on the PR is pending council review of the defaults and override IDs, and full sensor matching remains unproven."
     }
   ],
   "flags": [],
@@ -45,6 +53,11 @@
     {
       "at": "2026-12-27T11:18:41Z",
       "by": "workflow:0e3a49ac6ea5d773e94cb297b59c8eee",
+      "action": "position"
+    },
+    {
+      "at": "2026-12-27T11:22:42Z",
+      "by": "build:255",
       "action": "position"
     }
   ]
