@@ -46,6 +46,12 @@
       "by": "workflow:e11c75262ed9cf8d215640e1906c75fb",
       "text": "Accept the Roomba+ picker mapping, regression test and documentation corrections as submitted, subject to full verification and review. No changes are requested from the contributor.",
       "evidence": "The integration declares roomba_plus and the card already registers johnnyh1975/ha_roomba_plus. Focused checks failed on master and passed on 60646b90. The picker selected the registered template, the table and guide named it, and both YAML examples validated and selected roomba_plus.clean_room."
+    },
+    {
+      "at": "2026-12-27T17:35:51Z",
+      "by": "workflow:c30c3d2f5da84a462885db4b4a2f30a4",
+      "text": "Accept the Roomba+ picker mapping, regression test and documentation corrections as submitted, subject to full verification and review. No changes are requested from the contributor.",
+      "evidence": "Checks failed on master and passed on 60646b90. The picker selected johnnyh1975/ha_roomba_plus for roomba_plus, the table and guide named that template, and both YAML examples validated and selected roomba_plus.clean_room."
     }
   ],
   "flags": [],
@@ -81,6 +87,11 @@
       "at": "2026-12-27T17:33:19Z",
       "by": "workflow:c30c3d2f5da84a462885db4b4a2f30a4",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-27T17:35:51Z",
+      "by": "workflow:c30c3d2f5da84a462885db4b4a2f30a4",
+      "action": "position"
     }
   ]
 }
