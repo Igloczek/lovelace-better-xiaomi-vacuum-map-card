@@ -143,20 +143,20 @@ Roomba+ **v4.9.2** or later (in beta as of December 2026) puts the robot's posit
 live_path: true
 ```
 
-It is there for robots with a local connection that report their position, once the map is aligned
-(see below) and while the robot is on the map shown. Prime robots do not have it: Roomba+ draws their
+It is there for robots with a local connection, while their position is known on the map shown. Some
+robots need the map to be aligned first (see below). Prime robots do not have it: Roomba+ draws their
 position into the picture itself.
 
 ---
 
 ## Alignment status
 
-Roomba+ first has to line up the robot's positions with the floor plan. Check:
+Room outlines require UmfAligner calibration. Check:
 ```
 {{ state_attr('image.roomba_rooms_map', 'alignment_pending') }}
 ```
 
-`true` means it has not done so yet: `calibration_points` and the rooms can be missing, or the outlines turned. It usually takes two to four runs that pass through doors.
+`true` = pose alignment not yet complete. Coordinates remain accurate in UMF-space fallback mode — XVMC overlays will display correctly regardless.
 
 ---
 
