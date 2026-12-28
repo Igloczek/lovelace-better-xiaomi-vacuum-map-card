@@ -6,7 +6,10 @@
   "kind": "pr",
   "reporter": "johnnyh1975",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:61adf612f2d04f8b7f4839db95566de5",
+    "since": "2026-12-28T23:37:24Z"
+  },
   "resolution": "fix",
   "problem": "The Roomba+ maintainer reports that all three room modes stop at five selected rooms even though clean_room and smart_start accept longer lists. They want to select more than five rooms while retaining configured limits and to update the template guide for Prime robots and live_path.",
   "acceptance": "With no explicit limit, a user can select six or more rooms in each Roomba+ mode (Clean room, two pass and smart start) and the corresponding service receives every selected room in one call. An explicit max_selections still limits selection. The Roomba+ guide explains Prime support and when live_path can use vacuum_position from the Rooms Map, including the required integration version.",
@@ -26,6 +29,11 @@
       "at": "2026-12-28T23:37:07Z",
       "by": "workflow:61adf612f2d04f8b7f4839db95566de5/agent",
       "action": "init"
+    },
+    {
+      "at": "2026-12-28T23:37:24Z",
+      "by": "workflow:61adf612f2d04f8b7f4839db95566de5",
+      "action": "claim"
     }
   ]
 }
