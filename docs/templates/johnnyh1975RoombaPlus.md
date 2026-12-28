@@ -2,7 +2,10 @@
 
 Platform template for the [Roomba+](https://github.com/johnnyh1975/ha_roomba_plus) Home Assistant custom integration — a HACS Gold-quality local-push integration for iRobot Roomba and Braava devices.
 
-**Requires:** Roomba+ **v2.7.3** or later, iRobot cloud credentials configured, SMART-capable robot (i-series, s-series, j-series).
+**Requires:** Roomba+ with the iRobot account added, and one of:
+
+- a robot with Smart Maps (i, s and j series, Braava jet m6), Roomba+ **v2.7.3** or later
+- a Prime robot (Roomba Max, Combo 400 series and others on iRobot's newer cloud protocol), Roomba+ **v4.0.0** or later
 
 ---
 
@@ -131,14 +134,29 @@ Get coordinates from `Developer Tools → Template`:
 
 ---
 
+## Live path
+
+Roomba+ **v4.9.2** or later (in beta as of December 2026) puts the robot's position on the Rooms Map as
+`vacuum_position`, so [`live_path`](../configuration.md#live-path-options) needs no source of its own:
+
+```yaml
+live_path: true
+```
+
+It is there for robots with a local connection that report their position, once the map is aligned
+(see below) and while the robot is on the map shown. Prime robots do not have it: Roomba+ draws their
+position into the picture itself.
+
+---
+
 ## Alignment status
 
-Room outlines require UmfAligner calibration. Check:
+Roomba+ first has to line up the robot's positions with the floor plan. Check:
 ```
 {{ state_attr('image.roomba_rooms_map', 'alignment_pending') }}
 ```
 
-`true` = pose alignment not yet complete. Coordinates remain accurate in UMF-space fallback mode — XVMC overlays will display correctly regardless.
+`true` means it has not done so yet: `calibration_points` and the rooms can be missing, or the outlines turned. It usually takes two to four runs that pass through doors.
 
 ---
 
