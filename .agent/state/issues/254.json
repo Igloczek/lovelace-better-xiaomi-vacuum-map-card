@@ -18,11 +18,11 @@
     {
       "id": "original",
       "summary": "Adding a Roomba+ vacuum through the card picker selects Xiaomi Miio actions that Roomba+ does not support. The Roomba+ guide gives the unrecognized platform name johnnyh1975_roomba_plus. The contributor asks for automatic Roomba+ detection and the correct platform name in the documentation.",
-      "status": "test-passing",
+      "status": "fix-in-build",
       "evidence": {
-        "at": "2026-12-28T01:52:00Z",
+        "at": "2026-12-28T03:51:53Z",
         "by": "Build #254",
-        "test": "On 80362ad5 five failures reproduced the picker fallback and incorrect guide. All 16 targeted checks passed on 60646b90, including test/regressions/stub-config.test.ts and temporary getStubConfig, table, heading, both YAML validation and roomba_plus.clean_room probes. Replacement #257 at d53aea37 merges release workflow pin #241, identical patch e8009edf. scripts/verify --ci including all four visual shards and scripts/guard origin/master passed at d53aea37."
+        "version": "v1.25.0-alpha.254.1"
       },
       "log": [
         {
@@ -48,6 +48,12 @@
           "at": "2026-12-28T01:52:00Z",
           "by": "Build #254",
           "test": "On 80362ad5 five failures reproduced the picker fallback and incorrect guide. All 16 targeted checks passed on 60646b90, including test/regressions/stub-config.test.ts and temporary getStubConfig, table, heading, both YAML validation and roomba_plus.clean_room probes. Replacement #257 at d53aea37 merges release workflow pin #241, identical patch e8009edf. scripts/verify --ci including all four visual shards and scripts/guard origin/master passed at d53aea37."
+        },
+        {
+          "status": "fix-in-build",
+          "at": "2026-12-28T03:51:53Z",
+          "by": "Build #254",
+          "version": "v1.25.0-alpha.254.1"
         }
       ]
     }
@@ -149,6 +155,11 @@
     },
     {
       "at": "2026-12-28T01:52:00Z",
+      "by": "Build #254",
+      "action": "item set original"
+    },
+    {
+      "at": "2026-12-28T03:51:53Z",
       "by": "Build #254",
       "action": "item set original"
     }
