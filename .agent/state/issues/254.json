@@ -20,9 +20,9 @@
       "summary": "Adding a Roomba+ vacuum through the card picker selects Xiaomi Miio actions that Roomba+ does not support. The Roomba+ guide gives the unrecognized platform name johnnyh1975_roomba_plus. The contributor asks for automatic Roomba+ detection and the correct platform name in the documentation.",
       "status": "test-passing",
       "evidence": {
-        "at": "2026-12-27T17:41:49Z",
-        "by": "workflow:df68588e7cfdd7f164598bd2c1492b00/agent",
-        "test": "test/regressions/stub-config.test.ts roomba_plus case plus temporary Vitest picker, table and heading, example 0 and example 1 checks. Five red on 5fa7695a, all 16 green on 60646b90."
+        "at": "2026-12-28T01:52:00Z",
+        "by": "Build #254",
+        "test": "On 80362ad5 five failures reproduced the picker fallback and incorrect guide. All 16 targeted checks passed on 60646b90, including test/regressions/stub-config.test.ts and temporary getStubConfig, table, heading, both YAML validation and roomba_plus.clean_room probes. Replacement #257 at d53aea37 merges release workflow pin #241, identical patch e8009edf. scripts/verify --ci including all four visual shards and scripts/guard origin/master passed at d53aea37."
       },
       "log": [
         {
@@ -42,6 +42,12 @@
           "at": "2026-12-27T17:41:49Z",
           "by": "workflow:df68588e7cfdd7f164598bd2c1492b00/agent",
           "test": "test/regressions/stub-config.test.ts roomba_plus case plus temporary Vitest picker, table and heading, example 0 and example 1 checks. Five red on 5fa7695a, all 16 green on 60646b90."
+        },
+        {
+          "status": "test-passing",
+          "at": "2026-12-28T01:52:00Z",
+          "by": "Build #254",
+          "test": "On 80362ad5 five failures reproduced the picker fallback and incorrect guide. All 16 targeted checks passed on 60646b90, including test/regressions/stub-config.test.ts and temporary getStubConfig, table, heading, both YAML validation and roomba_plus.clean_room probes. Replacement #257 at d53aea37 merges release workflow pin #241, identical patch e8009edf. scripts/verify --ci including all four visual shards and scripts/guard origin/master passed at d53aea37."
         }
       ]
     }
@@ -140,6 +146,11 @@
       "at": "2026-12-28T01:41:29Z",
       "by": "workflow:c792a59325d64594ab61364ed2c23696",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-28T01:52:00Z",
+      "by": "Build #254",
+      "action": "item set original"
     }
   ],
   "pending": {
