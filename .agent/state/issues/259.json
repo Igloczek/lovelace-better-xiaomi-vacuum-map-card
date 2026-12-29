@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+  "issue": 259,
+  "title": "Rooms selected on the map card stay private to the card, so another card on the same dashboard (such as an integration card's start dialog) cannot use them without making the user pick the same rooms a second time. Reporter asks for a supported way for other dashboard cards to know when the selection changes or is cleared (proposing a bubbling, composed CustomEvent carrying entity, camera, selection type, and selected IDs in tapped order, and offering to open a PR once the API is decided).",
+  "kind": "issue",
+  "reporter": "johnnyh1975",
+  "affectedUsers": [],
+  "owner": null,
+  "resolution": "fix",
+  "problem": "Rooms selected on the map card stay private to the card, so another card on the same dashboard (such as an integration card's start dialog) cannot use them without making the user pick the same rooms a second time. Reporter asks for a supported way for other dashboard cards to know when the selection changes or is cleared (proposing a bubbling, composed CustomEvent carrying entity, camera, selection type, and selected IDs in tapped order, and offering to open a PR once the API is decided).",
+  "acceptance": "Another card on the same dashboard can observe the map card's room selection changes and clearing through a supported public interface, scoped per client (not shared across devices via a helper entity), identifying the target vacuum/preset and the selected room IDs in tapped order without reading internal card state or triggering services.",
+  "items": [
+    {
+      "id": "original",
+      "summary": "Rooms selected on the map card stay private to the card, so another card on the same dashboard (such as an integration card's start dialog) cannot use them without making the user pick the same rooms a second time. Reporter asks for a supported way for other dashboard cards to know when the selection changes or is cleared (proposing a bubbling, composed CustomEvent carrying entity, camera, selection type, and selected IDs in tapped order, and offering to open a PR once the API is decided).",
+      "status": "open"
+    }
+  ],
+  "positions": [],
+  "flags": [],
+  "comments": [],
+  "closed": null,
+  "history": [
+    {
+      "at": "2026-12-29T17:37:33Z",
+      "by": "workflow:6aee63f4cfc9ea0f67ead7e5b79f7402/agent",
+      "action": "init"
+    }
+  ]
+}
