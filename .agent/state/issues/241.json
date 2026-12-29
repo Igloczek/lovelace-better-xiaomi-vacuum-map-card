@@ -7,9 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:f129c1834ff8240e176b540a4aedf6b9",
-    "since": "2026-12-29T15:28:03Z",
-    "from": "workflow:5bbc9d80bd03e5c67503a93082520a02"
+    "name": "workflow:61b60b2df6ca6f719e769c3ab406be48",
+    "since": "2026-12-29T22:58:27Z",
+    "from": "workflow:f129c1834ff8240e176b540a4aedf6b9"
   },
   "resolution": "fix",
   "problem": "The release upload action uses a movable tag. The contributor requests pinning it to the commit for the same version, 2.11.5.",
@@ -100,6 +100,11 @@
       "at": "2026-12-29T15:31:01Z",
       "by": "workflow:f129c1834ff8240e176b540a4aedf6b9",
       "action": "position"
+    },
+    {
+      "at": "2026-12-29T22:58:27Z",
+      "by": "workflow:61b60b2df6ca6f719e769c3ab406be48",
+      "action": "claim"
     }
   ],
   "pending": {
