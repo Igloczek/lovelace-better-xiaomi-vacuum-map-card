@@ -46,6 +46,12 @@
       "by": "workflow:2be8bb773b26e295717ae5f183ffc3d6",
       "text": "Pursue the live_path fix in #235 independently of #239. Keep the reopen regression scenario and replace the 15-minute cutoff with evidence that the earlier run ended. Evaluate vacuum state history for ambiguous reopens. Without reliable evidence, preserving the path can still join separate runs, so full acceptance remains open. No changes are needed from the contributor now.",
       "evidence": "In local tests the cutoff joined runs separated by a two-minute dock and discarded valid points after a 30-minute pause or dropout. Recorded docked or idle states distinguished these cases in fixtures. Missing history or timestamps can still leave runs joined."
+    },
+    {
+      "at": "2026-12-29T17:45:07Z",
+      "by": "workflow:61796dfa84d1c4c90e5371f24a92e372",
+      "text": "Pursue the live_path fix in #235 independently of #239. Keep the reopen regression scenario and replace the 15-minute cutoff with evidence that the earlier run ended. Evaluate vacuum state history for ambiguous reopens. Without reliable evidence, preserving the path can still join separate runs, so full acceptance remains open. No changes are needed from the contributor now.",
+      "evidence": "Test build v1.25.0-alpha.235.1 from replacement PR #252 (422f4e79) is published with xiaomi-vacuum-map-card.js attached and all 9 checks green; it uses Home Assistant vacuum state history to separate runs while preserving pauses, with rollback to v1.24.1 verified safe and Recorder/mixed-tab limits documented on the release page. Full acceptance remains open pending contributor confirmation."
     }
   ],
   "flags": [],
@@ -107,6 +113,11 @@
       "at": "2026-12-29T17:42:30Z",
       "by": "workflow:61796dfa84d1c4c90e5371f24a92e372",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-29T17:45:07Z",
+      "by": "workflow:61796dfa84d1c4c90e5371f24a92e372",
+      "action": "position"
     }
   ],
   "pending": {
