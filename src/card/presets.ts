@@ -168,10 +168,16 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
     const keptModeIndex = card.selectedMode;
     // Another preset, or a config re-set that changes this preset's camera, may use a camera that
     // never reports rooms; whether it has room metadata is learnt afresh.
-    const cameraChanged =
-        index !== card.presetIndex || config?.map_source?.camera !== card.currentPreset?.map_source?.camera;
-    if (cameraChanged) {
+    const cameraChanged = config.map_source?.camera !== card.currentPreset?.map_source?.camera;
+    const presetOrCameraChanged = index !== card.presetIndex || cameraChanged;
+    if (presetOrCameraChanged) {
         card.roomMetadataSeen = false;
+    }
+    // Outlines traced on one camera's image say nothing about another's, which may use the same ids.
+    if (cameraChanged) {
+        card.roomColorDetection = undefined;
+        card.lastRoomColorDetectionKey = undefined;
+        card.roomColorDetectionAt = undefined;
     }
     // A reset waiting for a layout box was asked for on the preset we are leaving; applied after the
     // switch it would overwrite this preset's stored view instead.
@@ -190,7 +196,6 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
         forwardHaptic("selection");
     }
     card.mapLocked = config?.map_locked ?? false;
-    card.realScale = 1;
     card.mapScale = 1;
     card.mapX = 0;
     card.mapY = 0;
@@ -202,7 +207,7 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
     // A rebuilt ROOM selection cannot cross to another camera: ids of a re-mapped or different floor
     // mean other rooms. Keep it only when the preset and its camera stayed the same.
     const roomSelectionFromAnotherCamera =
-        cameraChanged && card._getCurrentMode()?.selectionType === SelectionType.ROOM;
+        presetOrCameraChanged && card._getCurrentMode()?.selectionType === SelectionType.ROOM;
     const keepCurrentSelection = keepMode && !roomSelectionFromAnotherCamera;
     // The selectable objects still describe the preset being left until the icons and tiles have
     // loaded and the rebuild below runs, and Lit renders once in between. Drop them now: the render
