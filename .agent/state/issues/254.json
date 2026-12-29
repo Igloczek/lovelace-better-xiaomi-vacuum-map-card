@@ -76,6 +76,12 @@
       "by": "workflow:df68588e7cfdd7f164598bd2c1492b00",
       "text": "Accept the Roomba+ picker mapping, regression test and documentation corrections as submitted, subject to full verification and review. No changes are requested from the contributor.",
       "evidence": "Five focused checks failed on master and all 16 passed on 60646b90. The picker selected johnnyh1975/ha_roomba_plus, the detection table and guide matched, and both YAML examples validated and resolved to roomba_plus.clean_room."
+    },
+    {
+      "at": "2026-12-29T15:13:23Z",
+      "by": "workflow:b8072933b59f1c6a6729ce195c660dd3",
+      "text": "Accept the Roomba+ picker mapping, regression test and documentation corrections as submitted, subject to full verification and review. No changes are requested from the contributor.",
+      "evidence": "Replacement PR #257 (d53aea37) carries the contributor's unchanged Roomba+ picker mapping, regression test, and documentation fixes with CI and CodeRabbit green; prerelease v1.25.0-alpha.254.1 is published from d53aea37 with the verified xiaomi-vacuum-map-card.js asset and recorded as fix-in-build."
     }
   ],
   "flags": [],
@@ -167,6 +173,11 @@
       "at": "2026-12-29T15:11:03Z",
       "by": "workflow:b8072933b59f1c6a6729ce195c660dd3",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-29T15:13:23Z",
+      "by": "workflow:b8072933b59f1c6a6729ce195c660dd3",
+      "action": "position"
     }
   ],
   "pending": {
