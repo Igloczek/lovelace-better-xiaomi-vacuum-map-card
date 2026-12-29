@@ -18,7 +18,20 @@
     {
       "id": "original",
       "summary": "If a vacuum run ended and another one started while the card was closed, `live_path` joined both runs into one path.",
-      "status": "open"
+      "status": "fix-in-build",
+      "evidence": {
+        "at": "2026-12-29T16:07:21Z",
+        "by": "Build #235: Separate persisted live paths across cleaning runs",
+        "version": "v1.25.0-alpha.235.1"
+      },
+      "log": [
+        {
+          "status": "fix-in-build",
+          "at": "2026-12-29T16:07:21Z",
+          "by": "Build #235: Separate persisted live paths across cleaning runs",
+          "version": "v1.25.0-alpha.235.1"
+        }
+      ]
     }
   ],
   "positions": [
@@ -84,6 +97,11 @@
       "at": "2026-12-26T15:44:29Z",
       "by": "workflow:2be8bb773b26e295717ae5f183ffc3d6",
       "action": "post"
+    },
+    {
+      "at": "2026-12-29T16:07:21Z",
+      "by": "Build #235: Separate persisted live paths across cleaning runs",
+      "action": "item set original"
     }
   ],
   "pending": {
