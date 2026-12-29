@@ -58,6 +58,12 @@
       "by": "workflow:ec95f9cbddef096c94838625fac43c16",
       "text": "Keep the contributor’s reciprocal wheel scaling. Replace the shared rounding tolerance with exact wheel scale limits while preserving pointer anchoring. Include regression coverage for both limits from intermediate scales. No action is needed from the contributor.",
       "evidence": "The PR still stalled after a 13 px step followed by 300 px and missed the exact minimum after three 100 px steps. With exact wheel targets, all 46 local Chromium and WebKit zoom tests passed, including rotated pointer anchoring."
+    },
+    {
+      "at": "2026-12-29T15:24:38Z",
+      "by": "workflow:f231ff10a490eafec5bf5a8a24185fac",
+      "text": "Keep the contributor’s reciprocal wheel scaling. Replace the shared rounding tolerance with exact wheel scale limits while preserving pointer anchoring. Include regression coverage for both limits from intermediate scales. No action is needed from the contributor.",
+      "evidence": "Pre-release v1.25.0-alpha.240.1 is published from verified commit 98a92ca2 on replacement PR #249 (opened because push access to the contributor's fork was denied), with xiaomi-vacuum-map-card.js attached and all checks green (Build, Validate HACS, Chromium+WebKit visual tests, and CodeRabbit)."
     }
   ],
   "flags": [],
@@ -129,6 +135,11 @@
       "at": "2026-12-29T15:22:05Z",
       "by": "workflow:f231ff10a490eafec5bf5a8a24185fac",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-29T15:24:38Z",
+      "by": "workflow:f231ff10a490eafec5bf5a8a24185fac",
+      "action": "position"
     }
   ],
   "pending": {
