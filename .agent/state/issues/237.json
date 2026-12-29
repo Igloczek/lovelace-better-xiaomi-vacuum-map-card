@@ -55,7 +55,8 @@
           "by": "workflow:dbbb0aa41238a4667a93d3131d6f9ee2/agent",
           "test": "test/regressions/preset-availability-refresh.test.ts at 4c9657f4 using the contributor’s A/B/C fixture. With B selected, both C visibility transitions failed on master 9d87e71e and passed immediately on the alpha head with B still selected."
         }
-      ]
+      ],
+      "commit": "2150bc6251282903d7619a91daa5fb843f679ccc"
     }
   ],
   "positions": [
@@ -177,6 +178,11 @@
       "at": "2026-12-26T20:08:22Z",
       "by": "workflow:dbbb0aa41238a4667a93d3131d6f9ee2",
       "action": "post"
+    },
+    {
+      "at": "2026-12-29T23:16:25Z",
+      "by": "Chief of staff",
+      "action": "item commit original"
     }
   ],
   "pending": {
