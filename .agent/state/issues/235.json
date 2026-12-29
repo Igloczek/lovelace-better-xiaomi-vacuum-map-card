@@ -31,7 +31,8 @@
           "by": "Build #235: Separate persisted live paths across cleaning runs",
           "version": "v1.25.0-alpha.235.1"
         }
-      ]
+      ],
+      "commit": "a5f124c2ee940dd7c9e809f157828d76c4976665"
     }
   ],
   "positions": [
@@ -133,6 +134,11 @@
       "at": "2026-12-29T17:47:32Z",
       "by": "workflow:61796dfa84d1c4c90e5371f24a92e372",
       "action": "post"
+    },
+    {
+      "at": "2026-12-29T23:16:43Z",
+      "by": "Chief of staff",
+      "action": "item commit original"
     }
   ],
   "pending": {
