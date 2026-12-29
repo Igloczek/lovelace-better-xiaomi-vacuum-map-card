@@ -82,6 +82,12 @@
       "by": "workflow:b8072933b59f1c6a6729ce195c660dd3",
       "text": "Accept the Roomba+ picker mapping, regression test and documentation corrections as submitted, subject to full verification and review. No changes are requested from the contributor.",
       "evidence": "Replacement PR #257 (d53aea37) carries the contributor's unchanged Roomba+ picker mapping, regression test, and documentation fixes with CI and CodeRabbit green; prerelease v1.25.0-alpha.254.1 is published from d53aea37 with the verified xiaomi-vacuum-map-card.js asset and recorded as fix-in-build."
+    },
+    {
+      "at": "2026-12-29T18:16:09Z",
+      "by": "workflow:aca7dfe5cebf211e8c374b114265f3c6",
+      "text": "Accept the Roomba+ picker mapping, regression test and documentation corrections as submitted, subject to full verification and review. No changes are requested from the contributor.",
+      "evidence": "Contributor johnnyh1975 confirmed v1.25.0-alpha.254.1 in #issuecomment-8195182980 on Home Assistant 2026.12.4 with Roomba+ 4.9.1 (card picker selects vacuum_platform: johnnyh1975/ha_roomba_plus with rooms map, Clean room mode, and no console errors). Replacement PR #257 (d53aea37) is green and ready for Build #254 to merge and ship."
     }
   ],
   "flags": [],
@@ -198,6 +204,11 @@
       "at": "2026-12-29T18:13:02Z",
       "by": "workflow:aca7dfe5cebf211e8c374b114265f3c6",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-29T18:16:09Z",
+      "by": "workflow:aca7dfe5cebf211e8c374b114265f3c6",
+      "action": "position"
     }
   ],
   "pending": {
