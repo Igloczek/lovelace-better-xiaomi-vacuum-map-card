@@ -43,7 +43,8 @@
           "by": "mcp:launch:889b20a121fad244234137d32c273f8f238cdc1442032ca3b25007a9cbb845f2",
           "test": "test/regressions/repeats-mode-limit.test.ts"
         }
-      ]
+      ],
+      "commit": "c42ef224a727c3a8169d4ed4adaaa0b97966c274"
     }
   ],
   "positions": [
@@ -155,6 +156,11 @@
       "at": "2026-12-26T21:15:40Z",
       "by": "workflow:950e4b68c164862f433a5338a0497aeb",
       "action": "post"
+    },
+    {
+      "at": "2026-12-29T23:16:34Z",
+      "by": "Chief of staff",
+      "action": "item commit original"
     }
   ],
   "pending": {
