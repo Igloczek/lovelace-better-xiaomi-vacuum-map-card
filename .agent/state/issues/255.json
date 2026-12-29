@@ -103,7 +103,14 @@
       "evidence": "Reporter johnnyh1975 confirmed v1.25.0-alpha.255.1 in Home Assistant 2026.12.4 with Roomba+ 4.9.1 and two simulated robots (https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/255#issuecomment-8195197183), verifying common tile retention, all five tiles, independent room and progress hiding/reappearance, and per-robot battery isolation (\"Works for me, thanks!\"). Replacement PR #256 was squash-merged at 7cac2128e1c55a270ee48138430ac895e84bb40f and released in stable release v1.25.0 with xiaomi-vacuum-map-card.js attached."
     }
   ],
-  "flags": [],
+  "flags": [
+    {
+      "at": "2026-12-29T23:21:55Z",
+      "by": "workflow:2aab896223fecc5896832f61bf5c9b03",
+      "kind": "final-refused",
+      "detail": "REFUSED: the reviewer could not run (Warning: this sign-in ends between 2027-01-04 and 2027-01-07 (in 6 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unatte); failing closed"
+    }
+  ],
   "comments": [
     {
       "kind": "post",
@@ -237,6 +244,11 @@
       "at": "2026-12-29T23:21:31Z",
       "by": "workflow:2aab896223fecc5896832f61bf5c9b03",
       "action": "position"
+    },
+    {
+      "at": "2026-12-29T23:21:55Z",
+      "by": "workflow:2aab896223fecc5896832f61bf5c9b03",
+      "action": "flag final-refused"
     }
   ],
   "pending": {
