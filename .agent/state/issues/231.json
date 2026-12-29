@@ -43,7 +43,8 @@
           "by": "workflow:1ca23f79ebc18dc59f7d882df722f986/agent",
           "test": "test/regressions/preset-activate-template.test.ts > sends the rendered data of a templated activation"
         }
-      ]
+      ],
+      "commit": "44fff573ddda48d7c668a820bf16fcf8f5d712bb"
     }
   ],
   "positions": [
@@ -124,6 +125,11 @@
       "at": "2026-12-27T02:21:58Z",
       "by": "workflow:1ca23f79ebc18dc59f7d882df722f986",
       "action": "post"
+    },
+    {
+      "at": "2026-12-29T23:16:52Z",
+      "by": "Chief of staff",
+      "action": "item commit original"
     }
   ],
   "pending": {
