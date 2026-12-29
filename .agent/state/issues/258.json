@@ -46,6 +46,12 @@
       "by": "workflow:cd8692dcbc486290d28f71c459b75bed",
       "text": "Accept PR #258: remove max_selections from all three Roomba+ room modes while preserving explicit card-level limits, update the Roomba+ template guide for Prime robots and live_path, and route to Build for verification, 6+ room service-call test coverage, CodeRabbit review, and an alpha test build.",
       "evidence": "johnnyh1975_roomba_plus.json sets max_selections: 5 on all three ROOM modes, whereas test/contract/service-contracts.ts confirms roomba_plus.clean_room and roomba_plus.smart_start accept unbounded room lists. MapMode defaults maxSelections to config.max_selections ?? 999 and preserves explicit card-level max_selections. The PR diff is clean and mergeable onto master, and docs/configuration.md#live-path-options resolves."
+    },
+    {
+      "at": "2026-12-29T22:55:05Z",
+      "by": "workflow:663564fec7b86896326031cab33d8bb8",
+      "text": "Accept PR #258: remove max_selections from all three Roomba+ room modes while preserving explicit card-level limits, update the Roomba+ template guide for Prime robots and live_path, and route to Build for verification, 6+ room service-call test coverage, CodeRabbit review, and an alpha test build.",
+      "evidence": "PR #261 (Refs #258, head d745dcb9) removes max_selections: 5 from all three Roomba+ room modes, updates docs/templates/johnnyh1975RoombaPlus.md for Prime robots and live_path, and adds card-level 7-room and explicit-limit tests in test/regressions/roomba-plus-room-limit.test.ts. All CI checks, scripts/verify --ci, scripts/guard origin/master, and CodeRabbit passed, and pre-release v1.25.0-alpha.258.1 is published with xiaomi-vacuum-map-card.js."
     }
   ],
   "flags": [],
@@ -102,6 +108,11 @@
       "at": "2026-12-29T22:52:31Z",
       "by": "workflow:663564fec7b86896326031cab33d8bb8",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-29T22:55:05Z",
+      "by": "workflow:663564fec7b86896326031cab33d8bb8",
+      "action": "position"
     }
   ],
   "pending": {
