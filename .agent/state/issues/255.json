@@ -78,6 +78,12 @@
       "by": "workflow:a81f3188fdb1963e6b17ad56f3f7e145",
       "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
       "evidence": "Replacement PR #256 (c0ab2850) carries the contributor's commit with exact robot-ID sensor matching and docs/tests, passed all 11 CI/Visual/CodeRabbit checks, and was published as prerelease v1.25.0-alpha.255.1 with xiaomi-vacuum-map-card.js attached. No real-device confirmation from johnnyh1975 yet."
+    },
+    {
+      "at": "2026-12-29T18:21:43Z",
+      "by": "workflow:c019000ed511f434a65731e043562541",
+      "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
+      "evidence": "Replacement PR #256 (c0ab2850) matches v1.25.0-alpha.255.1 with all CI, Visual, HACS, and CodeRabbit checks green. Reporter johnnyh1975 confirmed v1.25.0-alpha.255.1 in Home Assistant 2026.12.4 with Roomba+ 4.9.1 and two simulated robots (https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/255#issuecomment-8195197183), verifying common tile retention, all five tiles, independent room and progress hiding/reappearance, and per-robot battery isolation (\"Works for me, thanks!\")."
     }
   ],
   "flags": [],
@@ -189,6 +195,11 @@
       "at": "2026-12-29T18:18:41Z",
       "by": "workflow:c019000ed511f434a65731e043562541",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-29T18:21:43Z",
+      "by": "workflow:c019000ed511f434a65731e043562541",
+      "action": "position"
     }
   ],
   "pending": {
