@@ -39,6 +39,12 @@
       "by": "workflow:f129c1834ff8240e176b540a4aedf6b9",
       "text": "Accept the one-line pin of the release upload action to the upstream 2.11.5 commit as proposed. No contributor changes are needed.",
       "evidence": "PR #241 merged into master as commit ebb7ace06b509e2f847f66a562de537da0c6afed on 2026-12-28. The one-line diff in .github/workflows/release.yml pins svenstaro/upload-release-action to 29e53e917877a24fad85510ded594ab3c9ca12de (matching the peeled upstream 2.11.5 tag) with upload settings unchanged, and subsequent Release workflow runs succeeded."
+    },
+    {
+      "at": "2026-12-29T23:01:04Z",
+      "by": "workflow:61b60b2df6ca6f719e769c3ab406be48",
+      "text": "Accept the one-line pin of the release upload action to the upstream 2.11.5 commit as proposed. No contributor changes are needed.",
+      "evidence": "PR #241 merged into master as commit ebb7ace06b509e2f847f66a562de537da0c6afed on 2026-12-28. The one-line change in .github/workflows/release.yml pins svenstaro/upload-release-action to 29e53e917877a24fad85510ded594ab3c9ca12de (matching the peeled upstream 2.11.5 tag) with upload settings unchanged, and five subsequent Release workflow runs succeeded."
     }
   ],
   "flags": [],
@@ -105,6 +111,11 @@
       "at": "2026-12-29T22:58:27Z",
       "by": "workflow:61b60b2df6ca6f719e769c3ab406be48",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-29T23:01:04Z",
+      "by": "workflow:61b60b2df6ca6f719e769c3ab406be48",
+      "action": "position"
     }
   ],
   "pending": {
