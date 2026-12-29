@@ -60,6 +60,11 @@
       "kind": "post",
       "url": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/235#issuecomment-8096896952",
       "at": "2026-12-26T15:44:27Z"
+    },
+    {
+      "kind": "post",
+      "url": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/235#issuecomment-8194514229",
+      "at": "2026-12-29T17:47:31Z"
     }
   ],
   "closed": null,
@@ -123,6 +128,11 @@
       "at": "2026-12-29T17:47:29Z",
       "by": "workflow:61796dfa84d1c4c90e5371f24a92e372",
       "action": "about to post post"
+    },
+    {
+      "at": "2026-12-29T17:47:32Z",
+      "by": "workflow:61796dfa84d1c4c90e5371f24a92e372",
+      "action": "post"
     }
   ],
   "pending": {
