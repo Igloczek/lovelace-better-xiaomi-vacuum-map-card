@@ -18,7 +18,8 @@
     {
       "id": "original",
       "summary": "The release upload action uses a movable tag. The contributor requests pinning it to the commit for the same version, 2.11.5.",
-      "status": "open"
+      "status": "open",
+      "commit": "ebb7ace06b509e2f847f66a562de537da0c6afed"
     }
   ],
   "positions": [
@@ -116,6 +117,11 @@
       "at": "2026-12-29T23:01:04Z",
       "by": "workflow:61b60b2df6ca6f719e769c3ab406be48",
       "action": "position"
+    },
+    {
+      "at": "2026-12-29T23:01:30Z",
+      "by": "workflow:61b60b2df6ca6f719e769c3ab406be48/agent",
+      "action": "item commit original"
     }
   ],
   "pending": {
