@@ -92,6 +92,7 @@ import {
 } from "./card/map-view";
 import { generateConfig, getStubConfig } from "./card/stub-config";
 import {
+    cancelPresetActivation,
     executePresetsActivation,
     generateIconsAndTiles,
     getAllAvailablePresets,
@@ -414,10 +415,12 @@ export class XiaomiVacuumMapCard extends LitElement {
         this.oldConfig = isOldConfig(config);
         this.configErrors = [];
         if (this.oldConfig) {
+            cancelPresetActivation(this);
             return;
         }
         this.configErrors = validateConfig(this.config);
         if (this.configErrors.length > 0) {
+            cancelPresetActivation(this);
             return;
         }
         this.watchedEntities = getWatchedEntities(this.config);
@@ -536,6 +539,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         // Its timer would outlive the card; a re-attached card starts with the control at rest.
         this.mapRefreshFeedback.reset();
         this.actionFeedback.reset();
+        cancelPresetActivation(this);
         resetActivities(this);
         this.floatingFeedbackObserver?.disconnect();
         this.floatingFeedbackObserver = undefined;
