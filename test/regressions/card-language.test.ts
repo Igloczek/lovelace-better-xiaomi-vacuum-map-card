@@ -35,7 +35,7 @@ function hassIn(language: string): MockHass {
 
 /** The same `hass` the user had, after switching their Home Assistant language. */
 function switchedTo(hass: MockHass, language: string): MockHass {
-    return { ...hass, language, locale: { ...hass.locale, language } } as MockHass;
+    return { ...hass, language, locale: { ...hass.locale, language } };
 }
 
 function config(extra: Partial<XiaomiVacuumMapCardConfig> = {}): XiaomiVacuumMapCardConfig {
@@ -110,5 +110,34 @@ describe("generated texts use the card's language", () => {
         await settle(handle.element);
 
         expectWrittenIn(handle, "de");
+    });
+});
+
+describe("Home Assistant locale codes", () => {
+    it.each([
+        ["nb", "Sonerengjøring", "Batteri", "Lokaliser"],
+        ["zh-Hans", "划区清扫", "剩余电量", "定位"],
+        ["es-419", "Limpiar zona", "Batería", "Localizar"],
+        ["zh-Hant", "劃區清掃", "剩餘電量", "定位"],
+        ["pt-BR", "Limpar zona", "Bateria", "Localizar"],
+        ["xx", "Zone cleanup", "Battery", "Locate"],
+    ])("renders %s without a card override", async (language, zone, battery, locate) => {
+        const handle = await mountCard(config(), hassIn(language));
+        await settle(handle.element);
+
+        const texts = generatedTexts(handle);
+        expect(texts.modes).toContain(zone);
+        expect(texts.tiles).toContain(battery);
+        expect(texts.icons).toContain(locate);
+    });
+
+    it("keeps an explicit alias when Home Assistant changes language", async () => {
+        const handle = await mountCard(config({ language: "nb" }), hassIn("zh-Hans"));
+        await settle(handle.element);
+        expect(generatedTexts(handle).tiles).toContain("Batteri");
+
+        await handle.updateHass(switchedTo(handle.hass, "es-419"));
+        await settle(handle.element);
+        expect(generatedTexts(handle).tiles).toContain("Batteri");
     });
 });
