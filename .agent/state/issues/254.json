@@ -178,12 +178,21 @@
       "at": "2026-12-29T15:13:23Z",
       "by": "workflow:b8072933b59f1c6a6729ce195c660dd3",
       "action": "position"
+    },
+    {
+      "at": "2026-12-29T15:15:09Z",
+      "by": "workflow:b8072933b59f1c6a6729ce195c660dd3",
+      "action": "about to post post"
     }
   ],
   "pending": {
     "c30c3d2f5da84a462885db4b4a2f30a4:post": {
       "hash": "386fbe9bf34ccbf5",
       "at": "2026-12-27T17:37:09Z"
+    },
+    "b8072933b59f1c6a6729ce195c660dd3:post": {
+      "hash": "5f880cfb37585d84",
+      "at": "2026-12-29T15:15:07Z"
     }
   }
 }
