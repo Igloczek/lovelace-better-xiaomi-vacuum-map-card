@@ -55,7 +55,8 @@
           "by": "workflow:03f5c758f2eb21ca53b082cc263f9447/agent",
           "test": "test/regressions/preset-switch-room-outlines.test.ts — swapped shared IDs before and after load and equal geometry with a blank second image, red on 9d87e71e and green on bee002b9 (v1.25.0-alpha.238.1)."
         }
-      ]
+      ],
+      "commit": "dd80f251bfd484793ca2020da0b861aabc840c3c"
     }
   ],
   "positions": [
@@ -265,6 +266,11 @@
       "at": "2026-12-26T19:12:02Z",
       "by": "workflow:03f5c758f2eb21ca53b082cc263f9447",
       "action": "post"
+    },
+    {
+      "at": "2026-12-29T23:16:15Z",
+      "by": "Chief of staff",
+      "action": "item commit original"
     }
   ],
   "pending": {
