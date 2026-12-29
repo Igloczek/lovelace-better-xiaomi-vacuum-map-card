@@ -95,6 +95,12 @@
       "by": "workflow:c019000ed511f434a65731e043562541",
       "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
       "evidence": "Replacement PR #256 (c0ab2850) matches v1.25.0-alpha.255.1 with all CI, Visual, HACS, and CodeRabbit checks green. Reporter johnnyh1975 confirmed v1.25.0-alpha.255.1 in Home Assistant 2026.12.4 with Roomba+ 4.9.1 and two simulated robots (https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/255#issuecomment-8195197183), verifying common tile retention, all five tiles, independent room and progress hiding/reappearance, and per-robot battery isolation (\"Works for me, thanks!\")."
+    },
+    {
+      "at": "2026-12-29T23:21:31Z",
+      "by": "workflow:2aab896223fecc5896832f61bf5c9b03",
+      "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
+      "evidence": "Reporter johnnyh1975 confirmed v1.25.0-alpha.255.1 in Home Assistant 2026.12.4 with Roomba+ 4.9.1 and two simulated robots (https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/255#issuecomment-8195197183), verifying common tile retention, all five tiles, independent room and progress hiding/reappearance, and per-robot battery isolation (\"Works for me, thanks!\"). Replacement PR #256 was squash-merged at 7cac2128e1c55a270ee48138430ac895e84bb40f and released in stable release v1.25.0 with xiaomi-vacuum-map-card.js attached."
     }
   ],
   "flags": [],
@@ -226,6 +232,11 @@
       "at": "2026-12-29T23:19:08Z",
       "by": "workflow:2aab896223fecc5896832f61bf5c9b03",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-29T23:21:31Z",
+      "by": "workflow:2aab896223fecc5896832f61bf5c9b03",
+      "action": "position"
     }
   ],
   "pending": {
