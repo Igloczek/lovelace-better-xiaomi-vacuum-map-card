@@ -72,6 +72,12 @@
       "by": "build:255",
       "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
       "evidence": "Replacement PR #256 preserves b15bc00a. On fa67b291 the full CI verification and guard passed with 7/7 changed runtime lines exercised. Four equal-length robot ID cases failed without the prefix check and all 281 targeted tests passed after restoration. At 300 px both Chromium and WebKit showed seven tiles with the two long sensor titles fully visible. Awaiting CI and review before alpha, no reporter confirmation."
+    },
+    {
+      "at": "2026-12-29T15:18:56Z",
+      "by": "workflow:a81f3188fdb1963e6b17ad56f3f7e145",
+      "text": "Accept all five automatic Roomba+ tiles with the submitted override IDs and existing common tile precedence. Keep room and progress independently conditional, protect selected robot identity, and clarify battery availability and retained progress. No new option or author action.",
+      "evidence": "Replacement PR #256 (c0ab2850) carries the contributor's commit with exact robot-ID sensor matching and docs/tests, passed all 11 CI/Visual/CodeRabbit checks, and was published as prerelease v1.25.0-alpha.255.1 with xiaomi-vacuum-map-card.js attached. No real-device confirmation from johnnyh1975 yet."
     }
   ],
   "flags": [],
@@ -158,6 +164,11 @@
       "at": "2026-12-29T15:16:32Z",
       "by": "workflow:a81f3188fdb1963e6b17ad56f3f7e145",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-29T15:18:56Z",
+      "by": "workflow:a81f3188fdb1963e6b17ad56f3f7e145",
+      "action": "position"
     }
   ],
   "pending": {
