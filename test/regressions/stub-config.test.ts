@@ -36,6 +36,7 @@ describe("generateConfig", () => {
         ["dreame_vacuum", "Tasshack/dreame-vacuum"],
         ["xiaomi_miot", "al-one/hass-xiaomi-miot"],
         ["deebot", "DeebotUniverse/Deebot-4-Home-Assistant"],
+        ["roomba_plus", "johnnyh1975/ha_roomba_plus"],
     ])("picks the platform from the vacuum's %s integration", (integration, platform) => {
         const hass = mockHass({
             states: {
