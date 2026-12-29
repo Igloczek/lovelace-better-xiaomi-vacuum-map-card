@@ -173,10 +173,17 @@ export class TilesGenerator {
     ): Promise<TileConfig[]> {
         const entityRegistryEntries = await getAllEntitiesFromTheSameDevice(hass, vacuumEntityId);
         if (entityRegistryEntries.length > 0) {
+            const vacuumId = entityRegistryEntries.find(e => e.entity_id === vacuumEntityId)?.unique_id;
+            const prefix = vacuumId ? `${vacuumId}_` : undefined;
             return PlatformGenerator.getTilesFromSensorsTemplates(platform)
                 .map(t => ({
                     tile: t,
-                    entity: entityRegistryEntries.filter(e => String(e.unique_id ?? "").match(t.unique_id_regex)),
+                    entity: entityRegistryEntries.filter(e => {
+                        const id = String(e.unique_id ?? "");
+                        if (!t.relative_to_vacuum) return id.match(t.unique_id_regex);
+                        if (!prefix || !e.entity_id.startsWith("sensor.") || !id.startsWith(prefix)) return false;
+                        return id.slice(prefix.length).match(t.unique_id_regex);
+                    }),
                 }))
                 .flatMap(v =>
                     v.entity.map(e =>
@@ -299,7 +306,7 @@ export class TilesGenerator {
     }
 
     private static cleanup(tileConfig: TileTemplate): Record<string, unknown> {
-        const toRemove = ["unique_id_regex", "translation_keys", "duration_unit"];
+        const toRemove = ["unique_id_regex", "relative_to_vacuum", "translation_keys", "duration_unit"];
         const e = tileConfig as unknown as Record<string, unknown>;
         for (const key in e) {
             if (Object.prototype.hasOwnProperty.call(e, key) && toRemove.includes(key)) {
