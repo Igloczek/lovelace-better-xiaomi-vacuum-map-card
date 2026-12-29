@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.25.0
+
+### Added
+
+- Adding a card from the card picker for a Roomba+ vacuum (`roomba_plus`) now selects the
+  `johnnyh1975/ha_roomba_plus` platform automatically, and the Roomba+ documentation and examples
+  use the same platform name. Thanks to johnnyh1975.
+- The Roomba+ platform template now adds status tiles automatically for battery level, current
+  room, mission progress and bin state, hiding room and progress tiles while their sensors are
+  unavailable. Thanks to johnnyh1975.
+
 ## 1.24.1
 
 ### Fixed

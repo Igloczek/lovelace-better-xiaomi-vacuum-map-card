@@ -1,9 +1,10 @@
 # Supported vacuum platforms
 
-*Better Xiaomi Vacuum Map Card* carries the upstream platform templates with three changes:
+*Better Xiaomi Vacuum Map Card* carries the upstream platform templates with four changes:
 duration tiles convert from the unit the sensor reports, the Deebot total cleaning time has its
-own `tile_id` (`total_cleaning_time`) so it is no longer dropped, and the templates whose
-integration follows the room order set [`cleaning_order`](#cleaning-order-per-platform). A
+own `tile_id` (`total_cleaning_time`) so it is no longer dropped, Roomba+ has
+[tiles](templates/johnnyh1975RoombaPlus.md#tiles), and the templates whose integration follows the
+room order set [`cleaning_order`](#cleaning-order-per-platform). A
 platform page lists the templates it provides, the entities the card discovers and the service
 calls it uses. Set the platform in a preset with `vacuum_platform` and leave everything else as the
 page shows.
@@ -44,6 +45,7 @@ A card added from the card picker takes its `vacuum_platform` from the vacuum's 
 | `neato`           | `Neato`                                  |
 | `roomba`          | `Roomba`                                 |
 | `deebot`          | `DeebotUniverse/Deebot-4-Home-Assistant` |
+| `roomba_plus`     | `johnnyh1975/ha_roomba_plus`             |
 
 The `roborock` domain is used both by the core Roborock integration and by the older custom
 `humbertogontijo/homeassistant-roborock` integration, and Home Assistant does not tell them apart;

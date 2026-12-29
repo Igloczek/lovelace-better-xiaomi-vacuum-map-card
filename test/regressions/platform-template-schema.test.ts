@@ -115,7 +115,7 @@ const TILE_NOT_READ = ["entity", "translations", "replace_config", "remove"] as 
 )[];
 const ATTRIBUTE_TILE_KEYS = [...TILE_KEYS, "attribute"] as const;
 /** A sensor tile shows the sensor's state: the generator sets `attribute` to `undefined`. */
-const SENSOR_TILE_KEYS = [...TILE_KEYS, "unique_id_regex"] as const;
+const SENSOR_TILE_KEYS = [...TILE_KEYS, "unique_id_regex", "relative_to_vacuum"] as const;
 const ATTRIBUTE_TILE_EXHAUSTIVE: Exhaustive<
     TileFromAttributeTemplate,
     (typeof ATTRIBUTE_TILE_KEYS)[number] | (typeof TILE_NOT_READ)[number]
@@ -328,6 +328,7 @@ function checkTile(check: TemplateChecker, path: string, value: unknown, fromSen
         : check.keys(path, value, ATTRIBUTE_TILE_KEYS, TILE_NOT_READ);
     check.required(path, tile, fromSensor ? ["tile_id", "unique_id_regex"] : ["tile_id", "attribute", "icon"]);
     if (fromSensor) check.regex(`${path}.unique_id_regex`, tile.unique_id_regex);
+    if (fromSensor) check.type(`${path}.relative_to_vacuum`, tile.relative_to_vacuum, "boolean");
     check.translated(`${path}.label`, tile.label);
     check.unit(`${path}.unit`, tile.unit);
     check.type(`${path}.multiplier`, tile.multiplier, "number");

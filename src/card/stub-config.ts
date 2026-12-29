@@ -16,6 +16,7 @@ const INTEGRATION_PLATFORMS: Record<string, string> = {
     neato: PlatformGenerator.NEATO_PLATFORM,
     roomba: PlatformGenerator.ROOMBA_PLATFORM,
     deebot: PlatformGenerator.DEEBOTUNIVERSE_DEEBOT_4_HOME_ASSISTANT_PLATFORM,
+    roomba_plus: PlatformGenerator.JOHNNYH1975_ROOMBA_PLUS,
 };
 
 interface Candidate {

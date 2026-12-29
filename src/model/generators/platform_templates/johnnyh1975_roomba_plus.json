@@ -50,5 +50,66 @@
                 }
             }
         }
+    },
+    "tiles": {
+        "from_sensors": [
+            {
+                "tile_id": "battery_level",
+                "relative_to_vacuum": true,
+                "unique_id_regex": "^battery$",
+                "label": "tile.battery_level.label",
+                "icon": "mdi:battery",
+                "unit": "%"
+            },
+            {
+                "tile_id": "current_room",
+                "relative_to_vacuum": true,
+                "unique_id_regex": "^current_room$",
+                "icon": "mdi:map-marker",
+                "conditions": [
+                    {
+                        "entity": "[[entity_id]]",
+                        "value_not": "unknown"
+                    },
+                    {
+                        "entity": "[[entity_id]]",
+                        "value_not": "unavailable"
+                    }
+                ]
+            },
+            {
+                "tile_id": "mission_progress",
+                "relative_to_vacuum": true,
+                "unique_id_regex": "^mission_progress$",
+                "icon": "mdi:progress-clock",
+                "unit": "%",
+                "conditions": [
+                    {
+                        "entity": "[[entity_id]]",
+                        "value_not": "unknown"
+                    },
+                    {
+                        "entity": "[[entity_id]]",
+                        "value_not": "unavailable"
+                    }
+                ]
+            }
+        ],
+        "from_attributes": [
+            {
+                "tile_id": "bin_present",
+                "attribute": "bin_present",
+                "label": "tile.bin_present.label",
+                "icon": "mdi:delete-restore",
+                "translation_keys": ["true", "false"]
+            },
+            {
+                "tile_id": "bin_full",
+                "attribute": "bin_full",
+                "label": "tile.bin_full.label",
+                "icon": "mdi:delete",
+                "translation_keys": ["true", "false"]
+            }
+        ]
     }
 }

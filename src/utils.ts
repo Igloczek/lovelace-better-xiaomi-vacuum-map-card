@@ -66,6 +66,16 @@ export function getDynamicPredefinedSelectionItems(hass: HomeAssistantFixed | un
     }
 }
 
+/** Whether an item of an entity's list starts with `count` coordinates: finite numbers, or text that is one. */
+export function hasCoordinates(item: unknown, count: number): boolean {
+    if (!Array.isArray(item) || item.length < count) return false;
+    return item
+        .slice(0, count)
+        .every(
+            v => (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) && Number.isFinite(Number(v)),
+        );
+}
+
 /**
  * A whole number written as a number or as text (`2`, `"2"`, `" 2 "`, `"2.0"`), or undefined for
  * anything else: `null`, `""`, a list, a boolean, `1.5` or a word, which `Number()` alone would

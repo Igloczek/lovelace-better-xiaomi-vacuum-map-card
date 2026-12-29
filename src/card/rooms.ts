@@ -257,8 +257,8 @@ export function detectRoomColors(card: XiaomiVacuumMapCard): void {
         card.roomColorDetection = converter ? RoomColorDetector.detect(image, rooms, converter) : undefined;
         card.roomColorDetectionAt = card.roomColorDetection ? Date.now() : undefined;
     }
-    if (!card.roomColorDetection && !previousDetection) return;
 
+    // Even an unreadable snapshot can arrive with new room bounds under the same ids.
     card._refreshRoomsAfterColorDetection();
 }
 

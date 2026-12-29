@@ -22,6 +22,61 @@ export interface LivePathTrack {
     readonly points: [number, number][];
     /** The vacuum state when the track last advanced; a change into a run starts a new track. */
     readonly vacuumState?: string;
+    /** When the track last advanced (ms, Home Assistant's clock); missing on tracks stored before it was kept. */
+    readonly seenAt?: number;
+    /** Position sources can lag behind a confirmed run boundary. */
+    readonly lastRunEnd?: number;
+    readonly positionAt?: number;
+    /** Unclassified positions and their source timestamps, until history resolves. */
+    readonly pending?: { start: number; end: number; legacy?: boolean; samples: [number, number, number][] };
+}
+
+/** A reload can span more than one gap. Only positions after the last recorded end belong to the run. */
+export function recordedRunEnd(history: unknown, entity: string, start: number, end: number): number | undefined {
+    let latest: number | undefined;
+    if (!Array.isArray(history)) return undefined;
+    for (const group of history) {
+        if (!Array.isArray(group)) continue;
+        for (const row of group) {
+            if (row?.entity_id !== entity || (row.state !== "docked" && row.state !== "idle")) continue;
+            const time = Date.parse(row.last_changed);
+            if (time > (latest ?? start) && time < end) latest = time;
+        }
+    }
+    return latest;
+}
+
+export function pendingTrack(
+    track: LivePathTrack,
+    position: VacuumPosition | undefined,
+    start: number,
+    end: number,
+    sampleTime = end,
+): LivePathTrack {
+    let samples = track.pending?.samples ?? [];
+    const last = samples.at(-1);
+    if (
+        position &&
+        isRunState(track.vacuumState) &&
+        (!last || last[0] !== position.x || last[1] !== position.y || last[2] !== sampleTime)
+    ) {
+        samples = thin([...samples, [position.x, position.y, sampleTime] as [number, number, number]]);
+    }
+    return { ...track, pending: { start, end, samples, legacy: track.pending?.legacy } };
+}
+
+export function classifiedTrack(track: LivePathTrack, boundary?: number): LivePathTrack {
+    const { pending, ...result } = track;
+    if (pending && boundary !== undefined) {
+        const points: [number, number][] = [];
+        for (const [x, y, time] of pending.samples) {
+            const last = points.at(-1);
+            if (time > boundary && (!last || last[0] !== x || last[1] !== y)) points.push([x, y]);
+        }
+        result.points = points;
+        result.lastRunEnd = boundary;
+    }
+    return result;
 }
 
 /** Vacuum states in which the robot is on a run: the track grows. */
@@ -59,7 +114,7 @@ export function readVacuumPosition(value: unknown): VacuumPosition | undefined {
     return a === undefined ? { x, y } : { x, y, a };
 }
 
-function thin(points: [number, number][]): [number, number][] {
+function thin<T>(points: T[]): T[] {
     if (points.length <= LIVE_PATH_MAX_POINTS) return points;
     const last = points[points.length - 1];
     const thinned = points.filter((_, i) => i % 2 === 0);
@@ -84,14 +139,16 @@ export function advanceLivePath(
     track: LivePathTrack | undefined,
     position: VacuumPosition | undefined,
     vacuumState: string | undefined,
+    seenAt?: number,
 ): LivePathTrack | undefined {
     const onRun = isRunState(vacuumState);
     const wasOnRun = isRunState(track?.vacuumState);
     // `unavailable`/`unknown` say nothing about the run: a polling integration drops out mid-clean.
     const stateKnown = vacuumState !== undefined && vacuumState !== "unavailable" && vacuumState !== "unknown";
     if (!stateKnown) return track;
+    const time = seenAt !== undefined ? { seenAt } : {};
     if (onRun && (!track || !wasOnRun)) {
-        return { points: position ? [[position.x, position.y]] : [], vacuumState };
+        return { points: position ? [[position.x, position.y]] : [], vacuumState, ...time };
     }
     if (!track) return undefined;
     let points = track.points;
@@ -101,8 +158,13 @@ export function advanceLivePath(
             points = thin([...points, [position.x, position.y]]);
         }
     }
-    if (points === track.points && track.vacuumState === vacuumState) return track;
-    return { points, vacuumState };
+    if (
+        points === track.points &&
+        track.vacuumState === vacuumState &&
+        (track.seenAt !== undefined || seenAt === undefined)
+    )
+        return track;
+    return { points, vacuumState, ...time, lastRunEnd: track.lastRunEnd, positionAt: track.positionAt };
 }
 
 export const LIVE_PATH_STORE_KEY = "better-xiaomi-vacuum-map-card-live-path";
@@ -131,7 +193,19 @@ function isTrack(value: unknown): value is LivePathTrack {
         !!track &&
         Array.isArray(track.points) &&
         track.points.every(p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1])) &&
-        (track.vacuumState === undefined || typeof track.vacuumState === "string")
+        (track.vacuumState === undefined || typeof track.vacuumState === "string") &&
+        (track.pending === undefined ||
+            (!!track.pending &&
+                Number.isFinite(track.pending.start) &&
+                Number.isFinite(track.pending.end) &&
+                track.pending.start >= 0 &&
+                track.pending.start < track.pending.end &&
+                (track.pending.legacy === undefined || typeof track.pending.legacy === "boolean") &&
+                Array.isArray(track.pending.samples) &&
+                track.pending.samples.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)))) &&
+        (track.positionAt === undefined || (Number.isFinite(track.positionAt) && track.positionAt >= 0)) &&
+        (track.lastRunEnd === undefined || (Number.isFinite(track.lastRunEnd) && track.lastRunEnd >= 0)) &&
+        (track.seenAt === undefined || (Number.isFinite(track.seenAt) && track.seenAt >= 0))
     );
 }
 
@@ -149,14 +223,15 @@ export function loadLivePath(key: string): LivePathTrack | undefined {
 const checkedTracks = new WeakMap<object, boolean>();
 
 /** Stores or, with `undefined`, removes a track. Storage failures only lose the path across a reload. */
-export function saveLivePath(key: string, track: LivePathTrack | undefined): void {
+export function saveLivePath(key: string, track: LivePathTrack | undefined): boolean {
     try {
         const storage = { ...read() };
         if (track) storage[key] = track;
         else delete storage[key];
         if (Object.keys(storage).length === 0) window.localStorage.removeItem(LIVE_PATH_STORE_KEY);
         else window.localStorage.setItem(LIVE_PATH_STORE_KEY, JSON.stringify(storage));
+        return true;
     } catch {
-        return;
+        return false;
     }
 }
