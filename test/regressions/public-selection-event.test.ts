@@ -310,6 +310,67 @@ describe("public selection event (issue #259)", () => {
         await settle(handle.element);
         expect(events).toHaveLength(2);
         expect(events[1].detail.selection).toEqual(events[0].detail.selection);
+
+        // If the selected room disappears while detached, reconnect emits a clear event.
+        const camera = config.map_source.camera!;
+        const oldRooms = { ...(handle.element.hass!.states[camera].attributes.rooms as Record<string, unknown>) };
+        delete oldRooms[String(events[0].detail.selection[0])];
+        handle.element.remove();
+        handle.element.hass = withState(handle.element.hass! as never, camera, {
+            attributes: { ...handle.element.hass!.states[camera].attributes, rooms: oldRooms },
+        }).hass;
+        parent.appendChild(handle.element);
+        await settle(handle.element);
+        expect(events).toHaveLength(3);
+        expect(events[2].detail.selection).toEqual([]);
+    });
+
+    it("does not overwrite a nested listener update triggered during a previous-identity clear event", async () => {
+        useHarnessClock();
+        const events = capturePublicEvents();
+        const fixture = loadSyntheticFixture();
+        const base = fixtureConfig(fixture);
+        const hass = withSecondCamera(withSecondVacuum(fixtureHass(fixture)));
+        const config: XiaomiVacuumMapCardConfig = {
+            ...base,
+            preset_name: "Downstairs",
+            action_handler_id: "nested_map",
+            map_modes: [mode({ selection_type: "ROOM", id_type: "string", max_repeats: 3 })],
+            additional_presets: [
+                {
+                    ...base,
+                    preset_name: "Upstairs",
+                    entity: SECOND_VACUUM,
+                    map_source: { camera: SECOND_CAMERA },
+                    map_modes: [mode({ selection_type: "ROOM", id_type: "string", max_repeats: 3 })],
+                },
+            ],
+        };
+        const handle = await mountCard(config, hass);
+        cleanups.push(() => handle.cleanup());
+
+        await handle.element.selectableRooms[0].click();
+        await settle(handle.element);
+        expect(events).toHaveLength(1);
+
+        // Synchronously increment repeats when the clear event for preset 0 fires.
+        let triggered = false;
+        const listener = (event: Event): void => {
+            const detail = (event as CustomEvent<SelectionEventDetail>).detail;
+            if (!triggered && detail.entity === base.entity && detail.selection.length === 0) {
+                triggered = true;
+                fireLovelaceAction("repeats.increment", "nested_map");
+            }
+        };
+        window.addEventListener(EVENT_PUBLIC_SELECTION, listener);
+        cleanups.push(() => window.removeEventListener(EVENT_PUBLIC_SELECTION, listener));
+
+        await selectPreset(handle, 1);
+        await settle(handle.element);
+
+        expect(triggered).toBe(true);
+        expect(events.at(-1)?.detail.entity).toBe(SECOND_VACUUM);
+        expect(events.at(-1)?.detail.repeats).toBe(2);
     });
 
     it("does not emit spurious boot event when connected before hass with default map_modes", async () => {

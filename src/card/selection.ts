@@ -574,10 +574,13 @@ export function emitPublicSelection(card: XiaomiVacuumMapCard): void {
         return;
     }
     const identityChanged = previous.identityKey !== identityKey;
+    lastPublicSelection.set(card, record);
     if (identityChanged && previous.hasSelection) {
         dispatchPublicSelection(card, { ...previous.clearDetail, selection: [] });
+        if (lastPublicSelection.get(card) !== record) {
+            return;
+        }
     }
-    lastPublicSelection.set(card, record);
     if (identityChanged && !record.hasSelection) {
         return;
     }
@@ -585,7 +588,12 @@ export function emitPublicSelection(card: XiaomiVacuumMapCard): void {
 }
 
 export function resetPublicSelection(card: XiaomiVacuumMapCard): void {
-    lastPublicSelection.delete(card);
+    const previous = lastPublicSelection.get(card);
+    if (previous?.hasSelection) {
+        lastPublicSelection.set(card, { ...previous, key: "" });
+    } else {
+        lastPublicSelection.delete(card);
+    }
 }
 
 export function selectionChanged(card: XiaomiVacuumMapCard): void {
