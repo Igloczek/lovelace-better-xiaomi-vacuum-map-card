@@ -20,7 +20,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-29T17:40:17Z",
+      "by": "workflow:6aee63f4cfc9ea0f67ead7e5b79f7402",
+      "text": "Valid in-scope feature request for a public per-client outbound selection interface; requires an adversarial council in Build #259 to decide whether and what public event API to expose before proposing an API shape or implementing.",
+      "evidence": "src/card/selection.ts:452-464 emits EVENT_SELECTION_CHANGED only when card.isInEditor is true via the internal editor window protocol (src/card/editor-protocol.ts); src/card/events.ts only handles inbound ll-custom events, leaving no outbound public selection interface for sibling dashboard cards. AGENTS.md classifies events as public API requiring council agreement before proposal or implementation."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -34,6 +41,11 @@
       "at": "2026-12-29T17:37:51Z",
       "by": "workflow:6aee63f4cfc9ea0f67ead7e5b79f7402",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-29T17:40:17Z",
+      "by": "workflow:6aee63f4cfc9ea0f67ead7e5b79f7402",
+      "action": "position"
     }
   ]
 }
