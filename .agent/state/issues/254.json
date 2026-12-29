@@ -18,11 +18,13 @@
     {
       "id": "original",
       "summary": "Adding a Roomba+ vacuum through the card picker selects Xiaomi Miio actions that Roomba+ does not support. The Roomba+ guide gives the unrecognized platform name johnnyh1975_roomba_plus. The contributor asks for automatic Roomba+ detection and the correct platform name in the documentation.",
-      "status": "fix-in-build",
+      "status": "reporter-confirmed",
       "evidence": {
-        "at": "2026-12-28T03:51:53Z",
-        "by": "Build #254",
-        "version": "v1.25.0-alpha.254.1"
+        "at": "2026-12-29T18:16:48Z",
+        "by": "johnnyh1975",
+        "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/254#issuecomment-8195182980",
+        "quote": "A new card from the card picker gets `vacuum_platform: johnnyh1975/ha_roomba_plus`, the robot's own rooms map and the \"Clean room\" mode. With 1.24.1 the same steps gave `Xiaomi Miio`. No console errors from the card.",
+        "commentAt": "2026-12-29T18:11:39Z"
       },
       "log": [
         {
@@ -54,6 +56,14 @@
           "at": "2026-12-28T03:51:53Z",
           "by": "Build #254",
           "version": "v1.25.0-alpha.254.1"
+        },
+        {
+          "status": "reporter-confirmed",
+          "at": "2026-12-29T18:16:48Z",
+          "by": "johnnyh1975",
+          "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/254#issuecomment-8195182980",
+          "quote": "A new card from the card picker gets `vacuum_platform: johnnyh1975/ha_roomba_plus`, the robot's own rooms map and the \"Clean room\" mode. With 1.24.1 the same steps gave `Xiaomi Miio`. No console errors from the card.",
+          "commentAt": "2026-12-29T18:11:39Z"
         }
       ]
     }
@@ -209,6 +219,11 @@
       "at": "2026-12-29T18:16:09Z",
       "by": "workflow:aca7dfe5cebf211e8c374b114265f3c6",
       "action": "position"
+    },
+    {
+      "at": "2026-12-29T18:16:51Z",
+      "by": "workflow:aca7dfe5cebf211e8c374b114265f3c6/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
