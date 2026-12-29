@@ -7,8 +7,9 @@
   "reporter": "johnnyh1975",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:61adf612f2d04f8b7f4839db95566de5",
-    "since": "2026-12-28T23:37:24Z"
+    "name": "workflow:cd8692dcbc486290d28f71c459b75bed",
+    "since": "2026-12-29T19:11:12Z",
+    "from": "workflow:61adf612f2d04f8b7f4839db95566de5"
   },
   "resolution": "fix",
   "problem": "The Roomba+ maintainer reports that all three room modes stop at five selected rooms even though clean_room and smart_start accept longer lists. They want to select more than five rooms while retaining configured limits and to update the template guide for Prime robots and live_path.",
@@ -33,6 +34,11 @@
     {
       "at": "2026-12-28T23:37:24Z",
       "by": "workflow:61adf612f2d04f8b7f4839db95566de5",
+      "action": "claim"
+    },
+    {
+      "at": "2026-12-29T19:11:12Z",
+      "by": "workflow:cd8692dcbc486290d28f71c459b75bed",
       "action": "claim"
     }
   ]
