@@ -107,7 +107,14 @@
       "evidence": "Contributor johnnyh1975 confirmed v1.25.0-alpha.254.1 in #issuecomment-8195182980 (card picker selects vacuum_platform: johnnyh1975/ha_roomba_plus with rooms map, Clean room mode, and no console errors). Replacement PR #257 merged at fe541fe7a5affc3eb11833429774d6fd89521c39 and shipped in published stable release v1.25.0 with the uploaded xiaomi-vacuum-map-card.js asset and matching docs/platforms.md and docs/templates/johnnyh1975RoombaPlus.md."
     }
   ],
-  "flags": [],
+  "flags": [
+    {
+      "at": "2026-12-29T23:17:57Z",
+      "by": "workflow:be9b62bd1b9e2f929b24676a92e31d02",
+      "kind": "final-refused",
+      "detail": "REFUSED: the reviewer could not run (Warning: this sign-in ends between 2027-01-04 and 2027-01-07 (in 6 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unatte); failing closed"
+    }
+  ],
   "comments": [
     {
       "kind": "post",
@@ -246,6 +253,11 @@
       "at": "2026-12-29T23:17:33Z",
       "by": "workflow:be9b62bd1b9e2f929b24676a92e31d02",
       "action": "position"
+    },
+    {
+      "at": "2026-12-29T23:17:57Z",
+      "by": "workflow:be9b62bd1b9e2f929b24676a92e31d02",
+      "action": "flag final-refused"
     }
   ],
   "pending": {
