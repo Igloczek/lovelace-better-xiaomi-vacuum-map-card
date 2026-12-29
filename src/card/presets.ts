@@ -19,6 +19,7 @@ import { isCameraRoomsKnown } from "../model/source-availability";
 import { isUnavailableState } from "../localize/hass/entity";
 import { SelectionType } from "../model/map_mode/selection-type";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
+import { advanceCardLivePathOnUpdate } from "./live-path";
 import { getConfiguredRotation } from "./map-view";
 import { selectionChanged } from "./selection";
 import {
@@ -239,6 +240,7 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
 
     card.presetIndex = index;
     card.currentPreset = config;
+    if (card.hass) advanceCardLivePathOnUpdate(card);
     card.internalVariables = getInternalVariables(config);
 
     // Every call supersedes the generation of an earlier one, whatever preset it was for.
