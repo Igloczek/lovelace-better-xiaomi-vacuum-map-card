@@ -18,11 +18,13 @@
     {
       "id": "original",
       "summary": "The Roomba+ template shows only common tiles such as status and fan speed. The contributor requests five additional default tiles for battery level, current room, mission progress, bin present and bin full.",
-      "status": "fix-in-build",
+      "status": "reporter-confirmed",
       "evidence": {
-        "at": "2026-12-28T02:50:31Z",
-        "by": "build:255",
-        "version": "v1.25.0-alpha.255.1"
+        "at": "2026-12-29T18:22:22Z",
+        "by": "johnnyh1975",
+        "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/255#issuecomment-8195197183",
+        "quote": "Works for me, thanks!",
+        "commentAt": "2026-12-29T18:12:10Z"
       },
       "log": [
         {
@@ -30,6 +32,14 @@
           "at": "2026-12-28T02:50:31Z",
           "by": "build:255",
           "version": "v1.25.0-alpha.255.1"
+        },
+        {
+          "status": "reporter-confirmed",
+          "at": "2026-12-29T18:22:22Z",
+          "by": "johnnyh1975",
+          "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/255#issuecomment-8195197183",
+          "quote": "Works for me, thanks!",
+          "commentAt": "2026-12-29T18:12:10Z"
         }
       ]
     }
@@ -200,6 +210,11 @@
       "at": "2026-12-29T18:21:43Z",
       "by": "workflow:c019000ed511f434a65731e043562541",
       "action": "position"
+    },
+    {
+      "at": "2026-12-29T18:22:25Z",
+      "by": "workflow:c019000ed511f434a65731e043562541/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
