@@ -25,6 +25,12 @@ export const EVENT_ROOM_CONFIG_GET = "better-map-card-room-config-get";
 export const EVENT_ROOM_CONFIG = "better-map-card-room-config";
 export const EVENT_SERVICE_CALL_GET = "better-map-card-service-call-get";
 export const EVENT_SERVICE_CALL = "better-map-card-service-call";
+/**
+ * Public outbound selection event dispatched on the card element (`bubbles: true, composed: true`)
+ * whenever the active selection changes outside the card editor. Kept separate from the internal
+ * `better-map-card-*` editor window protocol above.
+ */
+export const EVENT_PUBLIC_SELECTION = "better-xiaomi-vacuum-map-card-selection";
 export const EVENT_LOVELACE_DOM = "ll-custom";
 export const EVENT_LOVELACE_DOM_DETAIL = "xiaomi_vacuum_map_card";
 

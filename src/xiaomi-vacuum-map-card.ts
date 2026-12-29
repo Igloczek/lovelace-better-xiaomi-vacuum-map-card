@@ -154,7 +154,15 @@ import {
     renderMapFeedback,
     scheduleFloatingFeedback,
 } from "./card/action-feedback";
-import { createContext, drawSelection, getSelection, setCurrentMode, updateSelectables } from "./card/selection";
+import {
+    createContext,
+    drawSelection,
+    emitPublicSelection,
+    getSelection,
+    resetPublicSelection,
+    setCurrentMode,
+    updateSelectables,
+} from "./card/selection";
 import { cardStyles } from "./card/styles";
 import { placeDefaultRectangle } from "./card/zones";
 import { pressable } from "./pressable-directive";
@@ -511,6 +519,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         connectActiveRun(this);
         connectLivePath(this);
         this._updateElements();
+        emitPublicSelection(this);
         // A load that arrived while the card was detached is replayed once the first render has
         // produced the image and canvas elements again.
         if (this.mapImageLoadedWhileDetached) {
@@ -561,6 +570,7 @@ export class XiaomiVacuumMapCard extends LitElement {
             zoomerContent.style.transitionDuration = "0s";
         }
         this._flushMapView();
+        resetPublicSelection(this);
         this.connected = false;
     }
 

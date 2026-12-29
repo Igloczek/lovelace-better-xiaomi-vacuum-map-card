@@ -62,6 +62,7 @@ that merges cleanly but breaks a row here is a failed sync.
 | [Card module layout](../../../FORK.md#card-module-layout) | `src/xiaomi-vacuum-map-card.ts`, `src/card/*.ts` | `npx tsc --noEmit`, `npm test`, visual suite screenshots unchanged |
 | [Upstream sync skill](../../../FORK.md#upstream-sync-skill) | `.agents/skills/sync-upstream/` | This file and `SKILL.md` still present and referenced by `AGENTS.md` |
 | [Agent problem reports](../../../FORK.md#agent-reports) | `.agents/skills/report-problem/`, `scripts/agent-report/`, `.github/triage.md`, `.github/ISSUE_TEMPLATE/agent_report.yml`, `docs/report-a-problem.md` | `test/agent-report.test.ts`; issue forms keep the agent-report entry |
+| [Public selection event](../../../FORK.md#public-selection-event) | `EVENT_PUBLIC_SELECTION` in `src/const.ts`; `SelectionEventDetail`, `emitPublicSelection`, `resetPublicSelection` and `selectionChanged` in `src/card/selection.ts`; `REPEATS_*` notifications in `src/card/events.ts`; connect/disconnect hooks in `src/xiaomi-vacuum-map-card.ts`; `docs/configuration.md#selection-event` | `test/regressions/public-selection-event.test.ts` |
 
 ## Rules for a clean merge
 

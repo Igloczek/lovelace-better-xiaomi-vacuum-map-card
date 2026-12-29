@@ -2,7 +2,7 @@ import { svg, SVGTemplateResult } from "lit";
 import { forwardHaptic } from "custom-card-helpers";
 import type { PredefinedPointConfig, RoomOutlinesMode } from "../types/types";
 import { PredefinedZoneConfig, VariablesStorage } from "../types/types";
-import { EVENT_SELECTION_CHANGED } from "../const";
+import { EVENT_PUBLIC_SELECTION, EVENT_SELECTION_CHANGED } from "../const";
 import { dispatchEditorEvent } from "./editor-protocol";
 import { ManualRectangle } from "../model/map_objects/manual-rectangle";
 import { Context } from "../model/map_objects/context";
@@ -455,9 +455,143 @@ function dropKeptUnavailableRooms(card: XiaomiVacuumMapCard): void {
     }
 }
 
+export interface SelectionEventDetail {
+    readonly entity: string | undefined;
+    readonly camera: string | undefined;
+    readonly preset_index: number | undefined;
+    readonly preset_name: string | undefined;
+    readonly action_handler_id: string | undefined;
+    readonly selection_type: string | undefined;
+    readonly selection: unknown[];
+    readonly repeats: number;
+}
+
+interface PublicSelectionRecord {
+    readonly key: string;
+    readonly identityKey: string;
+    readonly hasSelection: boolean;
+    readonly clearDetail: SelectionEventDetail;
+}
+
+const lastPublicSelection = new WeakMap<XiaomiVacuumMapCard, PublicSelectionRecord>();
+
+/**
+ * Unrepeated, defensively copied selection items for the public selection event. Unlike
+ * `getSelection`, this never duplicates items under `RepeatsType.REPEAT` or appends the repeat
+ * count under `RepeatsType.INTERNAL` (`repeats` is carried as its own field).
+ */
+function getRawSelection(card: XiaomiVacuumMapCard, mode: MapMode | undefined): unknown[] {
+    if (!mode) return [];
+    let selection: unknown[] = [];
+    switch (mode.selectionType) {
+        case SelectionType.MANUAL_RECTANGLE:
+        case SelectionType.MANUAL_ROTATABLE_RECTANGLE:
+            selection = card.selectedManualRectangles.map(r => [...r.toVacuum(null)]);
+            break;
+        case SelectionType.PREDEFINED_RECTANGLE:
+            selection = card.selectedPredefinedRectangles.flatMap(r => r.toVacuum(null).map(z => [...z]));
+            break;
+        case SelectionType.ROOM:
+            selection = getUsableSelectedRooms(card, mode).map(r => mode.toServiceRoomId(r.toVacuum()));
+            break;
+        case SelectionType.MANUAL_PATH:
+            selection = card.selectedManualPath.toVacuum(null).map(p => [...p]);
+            break;
+        case SelectionType.MANUAL_POINT:
+            selection = card.selectedManualPoint ? [...card.selectedManualPoint.toVacuum(null)] : [];
+            break;
+        case SelectionType.PREDEFINED_POINT:
+            selection = card.selectedPredefinedPoints.flatMap(p => [...p.toVacuum(null)]);
+            break;
+    }
+    return selection;
+}
+
+function buildSelectionEventDetail(card: XiaomiVacuumMapCard): SelectionEventDetail {
+    const preset = card._getCurrentPreset();
+    const mode = card._getCurrentMode();
+    return {
+        entity: preset?.entity,
+        camera: preset?.map_source?.camera,
+        preset_index: card.presetIndex,
+        preset_name: preset?.preset_name,
+        action_handler_id: card.config?.action_handler_id,
+        selection_type: mode ? SelectionType[mode.selectionType] : undefined,
+        selection: getRawSelection(card, mode),
+        repeats: card.repeats,
+    };
+}
+
+function dispatchPublicSelection(card: XiaomiVacuumMapCard, detail: SelectionEventDetail): void {
+    card.dispatchEvent(
+        new CustomEvent<SelectionEventDetail>(EVENT_PUBLIC_SELECTION, {
+            bubbles: true,
+            composed: true,
+            detail,
+        }),
+    );
+}
+
+/**
+ * Emits the public selection event when the card is live (connected, outside the editor, with a
+ * valid config and `hass`) and the payload actually changed. On a preset or config switch away from
+ * a non-empty selection, emits a clear event carrying the previous identity first.
+ */
+export function emitPublicSelection(card: XiaomiVacuumMapCard): void {
+    if (
+        !card.connected ||
+        card.isInEditor ||
+        !card.config ||
+        !card.hass ||
+        card.oldConfig ||
+        card.configErrors.length > 0
+    ) {
+        return;
+    }
+    const detail = buildSelectionEventDetail(card);
+    const key = JSON.stringify(detail);
+    const identityKey = JSON.stringify([
+        detail.entity ?? null,
+        detail.camera ?? null,
+        detail.preset_index ?? null,
+        detail.action_handler_id ?? null,
+    ]);
+    const record: PublicSelectionRecord = {
+        key,
+        identityKey,
+        hasSelection: detail.selection.length > 0,
+        clearDetail: { ...detail, selection: [] },
+    };
+    const previous = lastPublicSelection.get(card);
+    if (!previous) {
+        lastPublicSelection.set(card, record);
+        if (record.hasSelection) {
+            dispatchPublicSelection(card, detail);
+        }
+        return;
+    }
+    if (previous.key === key) {
+        return;
+    }
+    const identityChanged = previous.identityKey !== identityKey;
+    if (identityChanged && previous.hasSelection) {
+        dispatchPublicSelection(card, { ...previous.clearDetail, selection: [] });
+    }
+    lastPublicSelection.set(card, record);
+    if (identityChanged && !record.hasSelection) {
+        return;
+    }
+    dispatchPublicSelection(card, detail);
+}
+
+export function resetPublicSelection(card: XiaomiVacuumMapCard): void {
+    lastPublicSelection.delete(card);
+}
+
 export function selectionChanged(card: XiaomiVacuumMapCard): void {
     dropKeptUnavailableRooms(card);
     selectionChangedFeedback(card);
+    emitPublicSelection(card);
 
     // Only the editor shows the selection; the card computes it when a run starts.
     if (card.isInEditor) {

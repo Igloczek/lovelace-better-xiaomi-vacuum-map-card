@@ -1480,6 +1480,44 @@ This card handles following actions:
         action: selection.clear
   ```
 
+## Selection event
+
+Whenever the card's active selection or repeat count changes on a live dashboard (outside the card
+editor), the card element dispatches a bubbling, composed `CustomEvent` named
+`better-xiaomi-vacuum-map-card-selection`. Other cards on the same dashboard can listen for it on
+`window` (or `document`) without sharing helper state across devices or reading private card
+properties.
+
+```js
+window.addEventListener("better-xiaomi-vacuum-map-card-selection", (event) => {
+  const { entity, selection_type, selection } = event.detail;
+  if (entity !== myVacuumEntity) return;
+  this.selectedRooms = selection_type === "ROOM" ? selection : [];
+});
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `entity` | `string \| undefined` | Vacuum entity of the active preset. |
+| `camera` | `string \| undefined` | `map_source.camera` of the active preset (`undefined` for a static `image`). |
+| `preset_index` | `number \| undefined` | Zero-based index of the active preset. |
+| `preset_name` | `string \| undefined` | `preset_name` of the active preset, when configured. |
+| `action_handler_id` | `string \| undefined` | Card's configured `action_handler_id`, when set (for disambiguation or sending `ll-custom` actions such as `selection.clear`). |
+| `selection_type` | `string \| undefined` | Active mode's selection type (e.g. `"ROOM"`, `"MANUAL_RECTANGLE"`, `"PREDEFINED_RECTANGLE"`, `"MANUAL_POINT"`, `"PREDEFINED_POINT"`, `"MANUAL_PATH"`, `"MANUAL_ROTATABLE_RECTANGLE"`). |
+| `selection` | `unknown[]` | Deep-copied, unrepeated, usable selection items. For `"ROOM"`, room IDs in tapped order with the mode's `id_type` applied (excluding stale or unsendable rooms). |
+| `repeats` | `number` | Current repeat count (`>= 1`), reported separately rather than duplicated or appended inside `selection`. |
+
+Notes for listeners:
+
+- Match on `event.detail` fields (`entity`, `camera`, `preset_index`, `action_handler_id`), not
+  `event.target`: Shadow DOM retargets `event.target` across shadow roots.
+- When tracking `"ROOM"` selections, clear your stored rooms whenever `detail.selection_type !== "ROOM"`
+  (as in the snippet above) so switching to another mode clears the previous room list even if the
+  new mode immediately selects a default zone.
+- Duplicate updates from background refreshes are suppressed, and switching presets or changing
+  card identity while a selection is active first emits a clear event (`selection: []`) carrying
+  the previous preset's identity.
+
 ## FAQ
 
 - **Make sure to check
