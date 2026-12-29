@@ -65,7 +65,8 @@
           "quote": "A new card from the card picker gets `vacuum_platform: johnnyh1975/ha_roomba_plus`, the robot's own rooms map and the \"Clean room\" mode. With 1.24.1 the same steps gave `Xiaomi Miio`. No console errors from the card.",
           "commentAt": "2026-12-29T18:11:39Z"
         }
-      ]
+      ],
+      "commit": "fe541fe7a5affc3eb11833429774d6fd89521c39"
     }
   ],
   "positions": [
@@ -224,6 +225,11 @@
       "at": "2026-12-29T18:16:51Z",
       "by": "workflow:aca7dfe5cebf211e8c374b114265f3c6/agent",
       "action": "item set original"
+    },
+    {
+      "at": "2026-12-29T18:26:52Z",
+      "by": "Build #254",
+      "action": "item commit original"
     }
   ],
   "pending": {
