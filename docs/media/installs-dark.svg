@@ -10,7 +10,7 @@
     <text x="18" y="24" fill="#f0f6fc" font-size="13.5" font-weight="600">Installs per release</text>
     <text x="18" y="40" fill="#8b949e" font-size="11">Stable releases live ≥ 24h · updated daily</text>
     <rect x="507.2" y="13" width="164.8" height="22" rx="11" fill="#161b22" stroke="#30363d" />
-    <text x="589.6" y="27.5" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="600">5,098 total downloads</text>
+    <text x="589.6" y="27.5" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="600">5,526 total downloads</text>
     <line x1="46" y1="178.0" x2="662" y2="178.0" stroke="#21262d" stroke-width="1" />
     <text x="38" y="181.5" text-anchor="end" fill="#8b949e" font-size="10.5">0</text>
     <line x1="46" y1="157.3" x2="662" y2="157.3" stroke="#21262d" stroke-width="1" />
@@ -25,8 +25,8 @@
     <text x="38" y="78.2" text-anchor="end" fill="#8b949e" font-size="10.5">1000</text>
     <line x1="46" y1="54.0" x2="662" y2="54.0" stroke="#21262d" stroke-width="1" />
     <text x="38" y="57.5" text-anchor="end" fill="#8b949e" font-size="10.5">1200</text>
-    <path d="M56.0,175.0 C64.3,174.2 89.1,172.1 105.7,170.3 C122.2,168.4 138.8,166.0 155.3,163.8 C171.9,161.7 188.4,159.3 205.0,157.4 C221.6,155.6 238.1,154.6 254.7,152.8 C271.2,151.0 287.8,147.2 304.3,146.5 C320.9,145.7 337.4,147.9 354.0,148.2 C370.6,148.6 387.1,151.0 403.7,148.7 C420.2,146.3 436.8,136.8 453.3,134.0 C469.9,131.1 486.4,131.5 503.0,131.5 C519.6,131.5 536.1,141.5 552.7,133.8 C569.2,126.0 585.8,89.9 602.3,84.9 C618.9,79.9 643.7,100.5 652.0,103.6 L652.0,178.0 L56.0,178.0 Z" fill="url(#installs-grad-dark)" />
-    <path d="M56.0,175.0 C64.3,174.2 89.1,172.1 105.7,170.3 C122.2,168.4 138.8,166.0 155.3,163.8 C171.9,161.7 188.4,159.3 205.0,157.4 C221.6,155.6 238.1,154.6 254.7,152.8 C271.2,151.0 287.8,147.2 304.3,146.5 C320.9,145.7 337.4,147.9 354.0,148.2 C370.6,148.6 387.1,151.0 403.7,148.7 C420.2,146.3 436.8,136.8 453.3,134.0 C469.9,131.1 486.4,131.5 503.0,131.5 C519.6,131.5 536.1,141.5 552.7,133.8 C569.2,126.0 585.8,89.9 602.3,84.9 C618.9,79.9 643.7,100.5 652.0,103.6" fill="none" stroke="#41bdf5" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M56.0,175.0 C64.3,174.2 89.1,172.1 105.7,170.3 C122.2,168.4 138.8,166.0 155.3,163.8 C171.9,161.7 188.4,159.3 205.0,157.4 C221.6,155.6 238.1,154.6 254.7,152.8 C271.2,151.0 287.8,147.2 304.3,146.5 C320.9,145.7 337.4,147.9 354.0,148.2 C370.6,148.6 387.1,151.0 403.7,148.7 C420.2,146.3 436.8,136.8 453.3,134.0 C469.9,131.1 486.4,131.5 503.0,131.5 C519.6,131.5 536.1,141.5 552.7,133.8 C569.2,126.0 585.8,90.8 602.3,84.9 C618.9,79.0 643.7,96.3 652.0,98.6 L652.0,178.0 L56.0,178.0 Z" fill="url(#installs-grad-dark)" />
+    <path d="M56.0,175.0 C64.3,174.2 89.1,172.1 105.7,170.3 C122.2,168.4 138.8,166.0 155.3,163.8 C171.9,161.7 188.4,159.3 205.0,157.4 C221.6,155.6 238.1,154.6 254.7,152.8 C271.2,151.0 287.8,147.2 304.3,146.5 C320.9,145.7 337.4,147.9 354.0,148.2 C370.6,148.6 387.1,151.0 403.7,148.7 C420.2,146.3 436.8,136.8 453.3,134.0 C469.9,131.1 486.4,131.5 503.0,131.5 C519.6,131.5 536.1,141.5 552.7,133.8 C569.2,126.0 585.8,90.8 602.3,84.9 C618.9,79.0 643.7,96.3 652.0,98.6" fill="none" stroke="#41bdf5" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
     <circle cx="56.0" cy="175.0" r="4.2" fill="#41bdf5" stroke="#0d1117" stroke-width="1.8" />
     <circle cx="105.7" cy="170.3" r="4.2" fill="#41bdf5" stroke="#0d1117" stroke-width="1.8" />
     <circle cx="155.3" cy="163.8" r="4.2" fill="#41bdf5" stroke="#0d1117" stroke-width="1.8" />
@@ -40,8 +40,8 @@
     <circle cx="552.7" cy="133.8" r="4.2" fill="#41bdf5" stroke="#0d1117" stroke-width="1.8" />
     <circle cx="602.3" cy="84.9" r="4.2" fill="#41bdf5" stroke="#0d1117" stroke-width="1.8" />
     <text x="602.3" y="75.9" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">901</text>
-    <circle cx="652.0" cy="103.6" r="4.2" fill="#41bdf5" stroke="#0d1117" stroke-width="1.8" />
-    <text x="652.0" y="94.6" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">720</text>
+    <circle cx="652.0" cy="98.6" r="4.2" fill="#41bdf5" stroke="#0d1117" stroke-width="1.8" />
+    <text x="652.0" y="89.6" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="600">768</text>
     <text x="56.0" y="195.0" text-anchor="middle" fill="#8b949e" font-size="10.5">v1.10.0</text>
     <text x="155.3" y="195.0" text-anchor="middle" fill="#8b949e" font-size="10.5">v1.16.1</text>
     <text x="254.7" y="195.0" text-anchor="middle" fill="#8b949e" font-size="10.5">v1.18.0</text>
