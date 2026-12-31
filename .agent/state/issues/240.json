@@ -7,9 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:f231ff10a490eafec5bf5a8a24185fac",
-    "since": "2026-12-29T15:22:05Z",
-    "from": "workflow:ec95f9cbddef096c94838625fac43c16"
+    "name": "workflow:2894fa519de6ab38ed2056fcec514055",
+    "since": "2026-12-31T19:14:51Z",
+    "from": "workflow:f231ff10a490eafec5bf5a8a24185fac"
   },
   "resolution": "fix",
   "problem": "Large zoom-out steps on the map (trackpad pinch from 100 px, wheel from 300 px) are ignored, and normal wheel steps stop before the minimum scale. The author submits a pull request for this and asks for it to be merged.",
@@ -161,6 +161,11 @@
       "at": "2026-12-29T23:15:33Z",
       "by": "Chief of staff",
       "action": "item commit original"
+    },
+    {
+      "at": "2026-12-31T19:14:51Z",
+      "by": "workflow:2894fa519de6ab38ed2056fcec514055",
+      "action": "claim"
     }
   ],
   "pending": {
