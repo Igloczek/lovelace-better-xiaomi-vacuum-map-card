@@ -92,6 +92,7 @@ import {
 } from "./card/map-view";
 import { generateConfig, getStubConfig } from "./card/stub-config";
 import {
+    cancelPresetActivation,
     executePresetsActivation,
     generateIconsAndTiles,
     getAllAvailablePresets,
@@ -100,6 +101,7 @@ import {
     getPreviousPresetIndex,
     openNextPreset,
     openPreviousPreset,
+    presetConditionsChanged,
     refreshDefaultModes,
     setPresetIndex,
     updateCalibration,
@@ -252,7 +254,7 @@ export class XiaomiVacuumMapCard extends LitElement {
     /** The robot's current position from the `live_path` source. */
     livePosition?: VacuumPosition;
     /** The store key and state objects `livePath` was last read with (see `advanceCardLivePathOnUpdate`). */
-    livePathReadFor?: { key: string; vacuum?: HassEntity; position?: HassEntity };
+    livePathReadFor?: { key: string; attribute?: string; vacuum?: HassEntity; position?: HassEntity };
     /** The vacuum and its state object `activeRoomRun` was last read with (see `advanceCardActiveRunOnUpdate`). */
     activeRoomRunReadFor?: { entity: string; stateObj?: HassEntity };
     /**
@@ -413,10 +415,12 @@ export class XiaomiVacuumMapCard extends LitElement {
         this.oldConfig = isOldConfig(config);
         this.configErrors = [];
         if (this.oldConfig) {
+            cancelPresetActivation(this);
             return;
         }
         this.configErrors = validateConfig(this.config);
         if (this.configErrors.length > 0) {
+            cancelPresetActivation(this);
             return;
         }
         this.watchedEntities = getWatchedEntities(this.config);
@@ -535,6 +539,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         // Its timer would outlive the card; a re-attached card starts with the control at rest.
         this.mapRefreshFeedback.reset();
         this.actionFeedback.reset();
+        cancelPresetActivation(this);
         resetActivities(this);
         this.floatingFeedbackObserver?.disconnect();
         this.floatingFeedbackObserver = undefined;
@@ -639,6 +644,9 @@ export class XiaomiVacuumMapCard extends LitElement {
         // The discovered map refresh button is no configured entity: unavailable while the
         // extractor reloads, back afterwards.
         if (mapRefreshButtonChanged(this, oldHass)) {
+            return true;
+        }
+        if (presetConditionsChanged(this, oldHass)) {
             return true;
         }
         return hasConfigOrAnyEntityChanged(this.watchedEntities, changedProps, false, this.hass);

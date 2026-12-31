@@ -64,6 +64,10 @@ const languages: Record<string, unknown> = {
     uk: uk,
     zh: zh,
     "zh-Hant": zhHant,
+    // Home Assistant's own codes for translations stored under another name.
+    "es-419": es,
+    nb: nbNo,
+    "zh-Hans": zh,
 };
 
 function localizeString(string: string, search = "", replace = "", lang: Language = "", fallback = string): string {
@@ -88,7 +92,7 @@ function localizeString(string: string, search = "", replace = "", lang: Languag
 
     translated = translated ?? fallback;
     if (search !== "" && replace !== "") {
-        translated = translated.replace(search, replace);
+        translated = translated.replace(search, () => replace);
     }
     return translated;
 }

@@ -1,10 +1,11 @@
 import { forwardHaptic } from "custom-card-helpers";
 import type { IconActionConfig, ReplacedKey, TileConfig } from "../types/types";
 import { CalibrationPoint, CardPresetConfig, VariablesStorage } from "../types/types";
+import type { HomeAssistantFixed } from "../types/fixes";
 import { EMPTY_MAP_MODE } from "../const";
 import { cardLanguage } from "../localize/localize";
 import { areConditionsMet } from "../conditions";
-import { getWatchedEntities } from "../watched-entities";
+import { checkIfEntitiesChanged, getWatchedEntities } from "../watched-entities";
 import { MapMode } from "../model/map_mode/map-mode";
 import { PlatformGenerator } from "../model/generators/platform-generator";
 import { GeneratorWrapper } from "../model/generators/generator-wrapper";
@@ -14,16 +15,26 @@ import { sortByOrder } from "../model/generators/override-list";
 import { CoordinatesConverter } from "../model/map_objects/coordinates-converter";
 import { CalibrationResult, normalizeCalibration } from "../model/map_objects/calibration";
 import { ServiceCallSchema } from "../model/map_mode/service-call-schema";
+import type { ServiceCall } from "../model/map_mode/service-call";
+import { renderServiceCall } from "../model/map_mode/render-service-call";
+import { errorMessage } from "../utils";
 import { isCameraRoomsKnown } from "../model/source-availability";
 import { isUnavailableState } from "../localize/hass/entity";
 import { SelectionType } from "../model/map_mode/selection-type";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
+import { advanceCardLivePathOnUpdate } from "./live-path";
 import { getConfiguredRotation } from "./map-view";
 import { selectionChanged } from "./selection";
-import { captureCurrentSelection, clearPresetSelection, clearRoomSelection, setCurrentMode } from "./selection";
+import {
+    captureCurrentSelection,
+    clearPresetSelection,
+    clearRoomSelection,
+    setCurrentMode,
+    setSelectedModeIndex,
+} from "./selection";
 import { callServiceForReason } from "./run";
-import { PRESET_PLACE, reportFailure } from "./action-feedback";
-import { beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
+import { clearPresetWaiting, feedbackAt, PRESET_PLACE, reportFailure } from "./action-feedback";
+import { type ActivityHandle, beginActivity, isActivityRunning, unchangedTitle } from "./control-activity";
 
 /**
  * Reads the preset's calibration from its source and normalises it (`normalizeCalibration`):
@@ -94,6 +105,16 @@ export function getAllAvailablePresets(card: XiaomiVacuumMapCard): CardPresetCon
     return available.length === 0 ? allPresets.slice(0, 1) : available;
 }
 
+/**
+ * True when an entity of any preset's `conditions` changed. `watchedEntities` holds only the shown
+ * preset's entities, while the conditions of the others decide which presets are offered.
+ */
+export function presetConditionsChanged(card: XiaomiVacuumMapCard, oldHass: HomeAssistantFixed | undefined): boolean {
+    if (card.oldConfig || card.configErrors.length > 0 || !oldHass || !card.hass) return false;
+    const entities = getAllPresets(card).flatMap(p => (p.conditions ?? []).flatMap(c => c.entity ?? []));
+    return checkIfEntitiesChanged(entities, oldHass, card.hass);
+}
+
 export function getPreviousPresetIndex(card: XiaomiVacuumMapCard): number {
     const current = card.presetIndex;
     if (current === undefined) return -1;
@@ -137,6 +158,23 @@ export function openNextPreset(card: XiaomiVacuumMapCard): void {
 /** The latest `setPresetIndex` call per card; an icon and tile generation of an older one is dropped. */
 const presetGenerations = new WeakMap<XiaomiVacuumMapCard, number>();
 
+/** All presets share one control. Its handle distinguishes visits even after switching back. */
+const activations = new WeakMap<XiaomiVacuumMapCard, ActivityHandle>();
+
+/** Sent calls outlive the shared control when the user visits another preset. */
+const sentActivations = new WeakMap<XiaomiVacuumMapCard, Map<string, number>>();
+
+function activationKey(preset: CardPresetConfig | undefined): string {
+    return JSON.stringify([preset?.preset_name, preset?.entity, preset?.activate]);
+}
+
+export function cancelPresetActivation(card: XiaomiVacuumMapCard): void {
+    activations.get(card)?.failed();
+    activations.delete(card);
+    clearPresetWaiting(card);
+    if (feedbackAt(card, PRESET_PLACE)?.tone === "failure") card.actionFeedbackPlace = { kind: "previous-preset" };
+}
+
 /** Cards whose preset was set before hass: their mode is set up by the first hass, not kept. */
 const modeAwaitingHass = new WeakSet<XiaomiVacuumMapCard>();
 
@@ -168,15 +206,24 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
     const keptModeIndex = card.selectedMode;
     // Another preset, or a config re-set that changes this preset's camera, may use a camera that
     // never reports rooms; whether it has room metadata is learnt afresh.
-    const cameraChanged =
-        index !== card.presetIndex || config?.map_source?.camera !== card.currentPreset?.map_source?.camera;
-    if (cameraChanged) {
+    const cameraChanged = config.map_source?.camera !== card.currentPreset?.map_source?.camera;
+    const presetOrCameraChanged = index !== card.presetIndex || cameraChanged;
+    if (presetOrCameraChanged) {
         card.roomMetadataSeen = false;
+    }
+    // Outlines traced on one camera's image say nothing about another's, which may use the same ids.
+    if (cameraChanged) {
+        card.roomColorDetection = undefined;
+        card.lastRoomColorDetectionKey = undefined;
+        card.roomColorDetectionAt = undefined;
     }
     // A reset waiting for a layout box was asked for on the preset we are leaving; applied after the
     // switch it would overwrite this preset's stored view instead.
     if (index !== card.presetIndex) {
         card.pendingMapViewReset = false;
+    }
+    if (index !== card.presetIndex || activationKey(config) !== activationKey(card.currentPreset)) {
+        cancelPresetActivation(card);
     }
     // must happen before the reset below, so that the reset is not persisted for the preset we are leaving
     card.restoredMapViewKey = undefined;
@@ -190,7 +237,6 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
         forwardHaptic("selection");
     }
     card.mapLocked = config?.map_locked ?? false;
-    card.realScale = 1;
     card.mapScale = 1;
     card.mapX = 0;
     card.mapY = 0;
@@ -198,11 +244,11 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
     card.modes = getModes(card, config);
     const keepMode = keptType !== undefined && card.modes[keptModeIndex]?.selectionType === keptType;
     const modeIndex = keepMode ? keptModeIndex : 0;
-    card.selectedMode = modeIndex;
+    setSelectedModeIndex(card, modeIndex);
     // A rebuilt ROOM selection cannot cross to another camera: ids of a re-mapped or different floor
     // mean other rooms. Keep it only when the preset and its camera stayed the same.
     const roomSelectionFromAnotherCamera =
-        cameraChanged && card._getCurrentMode()?.selectionType === SelectionType.ROOM;
+        presetOrCameraChanged && card._getCurrentMode()?.selectionType === SelectionType.ROOM;
     const keepCurrentSelection = keepMode && !roomSelectionFromAnotherCamera;
     // The selectable objects still describe the preset being left until the icons and tiles have
     // loaded and the rebuild below runs, and Lit renders once in between. Drop them now: the render
@@ -217,6 +263,7 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
 
     card.presetIndex = index;
     card.currentPreset = config;
+    if (card.hass) advanceCardLivePathOnUpdate(card);
     card.internalVariables = getInternalVariables(config);
 
     // Every call supersedes the generation of an earlier one, whatever preset it was for.
@@ -341,37 +388,46 @@ export function refreshDefaultModes(card: XiaomiVacuumMapCard): void {
 export function executePresetsActivation(card: XiaomiVacuumMapCard): void {
     const preset = card.currentPreset;
     if (!preset?.activate || isActivityRunning(card, PRESET_PLACE, "tap")) return;
+    const key = activationKey(preset);
+    const sent = sentActivations.get(card) ?? new Map<string, number>();
+    if ((sent.get(key) ?? 0) > Date.now()) return;
+    sentActivations.set(card, sent);
+    clearPresetWaiting(card);
     const schema = new ServiceCallSchema(preset.activate);
     const serviceCall = schema.apply(preset.entity, [], 0, {});
     const name = preset.preset_name ?? "";
-    const unchanged = unchangedTitle(card, serviceCall.domain, serviceCall.serviceData, serviceCall.target);
     const activity = beginActivity(card, PRESET_PLACE, {
         variant: "control",
         action: "tap",
         name: name || undefined,
         runs: serviceCall.domain === "script",
+        deferAnswerTimeout: true,
     });
-    void callServiceForReason(
-        card,
-        serviceCall.domain,
-        serviceCall.service,
-        serviceCall.serviceData,
-        serviceCall.target,
-    ).then(failure => {
-        if (failure === undefined) {
-            activity.accepted(unchanged);
-            return;
-        }
+    activations.set(card, activity);
+    const failed = (reason: string): void => {
         activity.failed();
-        reportFailure(
-            card,
-            {
-                place: PRESET_PLACE,
-                title: card._localize(["feedback.activation_failed", "{0}", name]),
-            },
-            failure,
-        );
-    });
+        const title = card._localize(["feedback.activation_failed", "{0}", name]);
+        const current = activations.get(card) === activity;
+        reportFailure(card, { place: current ? PRESET_PLACE : { kind: "previous-preset" }, title }, reason);
+    };
+    const send = async ({ domain, service, serviceData, target }: ServiceCall): Promise<void> => {
+        if (activations.get(card) !== activity) return;
+        const unchanged = unchangedTitle(card, domain, serviceData, target);
+        const deadline = activity.startAnswerTimeout();
+        sent.set(key, deadline);
+        const failure = await callServiceForReason(card, domain, service, serviceData, target);
+        if (sent.get(key) === deadline) sent.delete(key);
+        if (activations.get(card) === activity) clearPresetWaiting(card);
+        if (failure !== undefined) failed(failure);
+        else if (activations.get(card) === activity) activity.accepted(unchanged);
+    };
+    if (schema.evaluateDataAsTemplate && serviceCall.serviceData && card.hass) {
+        renderServiceCall(card.hass, serviceCall).then(send, (e: unknown) => {
+            if (activations.get(card) === activity) failed(errorMessage(e));
+        });
+    } else {
+        void send(serviceCall);
+    }
 }
 
 export function setPreset(card: XiaomiVacuumMapCard, config: CardPresetConfig): void {
