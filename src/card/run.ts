@@ -25,8 +25,8 @@ import {
 } from "./action-feedback";
 import {
     clearRoomSelection,
-    rebuildSelection,
     getUsableSelectedRooms,
+    rebuildSelection,
     selectionChanged,
     setCurrentMode,
 } from "./selection";
@@ -219,7 +219,7 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         // Accepted: an icon-only check on the run button for a moment. It replaces an older refusal.
         if (activity) {
             activity.accepted();
-        } else if (!showOnly) {
+        } else {
             showActionFeedback(card, place, {
                 tone: "success",
                 icon: "mdi:check",

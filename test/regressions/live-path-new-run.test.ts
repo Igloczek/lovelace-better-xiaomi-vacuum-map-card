@@ -609,3 +609,20 @@ it("restores the camera marker when a peer confirms a pause", async () => {
     expect(receiver.element.livePosition?.x).toBe(200);
     await receiver.cleanup();
 });
+
+it.each([
+    ["start and end", 8.7e15, 8.8e15],
+    ["end", Date.parse(start), 8.8e15],
+])("starts afresh when the stored lookup's %s cannot be a date", async (_name, from, end) => {
+    useHarnessClock();
+    window.localStorage.setItem(
+        LIVE_PATH_STORE_KEY,
+        JSON.stringify({
+            [key]: { points: [[100, 100]], vacuumState: "cleaning", pending: { start: from, end, samples: [] } },
+        }),
+    );
+    const hass = withHistory(snapshot(200, long, long), "docked");
+    expect(await points(hass)).toEqual([[200, 200]]);
+    expect(hass.callApi).not.toHaveBeenCalled();
+    expect(loadLivePath(key)?.pending).toBeUndefined();
+});
