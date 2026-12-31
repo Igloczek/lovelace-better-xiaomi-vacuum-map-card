@@ -7,8 +7,9 @@
   "reporter": "johnnyh1975",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:6aee63f4cfc9ea0f67ead7e5b79f7402",
-    "since": "2026-12-29T17:37:51Z"
+    "name": "workflow:a625cdd12e4b2fd01b45f890848fe21a",
+    "since": "2026-12-31T23:51:32Z",
+    "from": "workflow:6aee63f4cfc9ea0f67ead7e5b79f7402"
   },
   "resolution": "fix",
   "problem": "Rooms selected on the map card stay private to the card, so another card on the same dashboard (such as an integration card's start dialog) cannot use them without making the user pick the same rooms a second time. Reporter asks for a supported way for other dashboard cards to know when the selection changes or is cleared (proposing a bubbling, composed CustomEvent carrying entity, camera, selection type, and selected IDs in tapped order, and offering to open a PR once the API is decided).",
@@ -75,6 +76,11 @@
       "at": "2026-12-31T23:50:31Z",
       "by": "Build #259",
       "action": "item set original"
+    },
+    {
+      "at": "2026-12-31T23:51:32Z",
+      "by": "workflow:a625cdd12e4b2fd01b45f890848fe21a",
+      "action": "claim"
     }
   ]
 }
