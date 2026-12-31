@@ -67,6 +67,14 @@
       "evidence": "PR #250 retains the contributor’s commit 21f42222. All seven regression cases failed on master and passed on alpha commit 6244a988. Chromium and WebKit midpoint checks passed, and the downloaded asset matched its published digest.",
       "newEvidence": "GitHub denied write access to the contributor’s fork, so #250 carries their commit with the display correction and tests. Test build v1.25.0-alpha.236.1 is now available from #250.",
       "replaces": "Keep both changes in PR #236. Skip malformed entries individually so valid zones and points remain selectable, and insert dollar sequences literally in templates and messages. Include selection and service payload regression coverage for entity attributes and JSON states. Correct numeric-string zone midpoint arithmetic for display while preserving the original coordinates and repeats sent to services. No changes are needed from the contributor."
+    },
+    {
+      "at": "2026-12-31T18:57:49Z",
+      "by": "workflow:f2de3925d52cfe31f6b4d1f9b624e995",
+      "text": "Both changes from #236 were merged through replacement PR #250 and shipped in v1.26.0: malformed entries are skipped individually so valid zones and points remain selectable, and dollar sequences are inserted literally in templates and messages. Zone icon midpoints are calculated numerically for display, while services receive the original coordinates and repeats. Close #236 as a duplicate of #250. No contributor confirmation is required for this fix, and none is claimed. The dollar-sequence report stays tracked in #242.",
+      "evidence": "test/regressions/malformed-dynamic-values.test.ts fails 7 of 7 cases on the commit before #250 and passes 7 of 7 on v1.26.0, covering zones and points from entity attributes and JSON states. v1.26.0 contains merge commit 1501a131, which credits the contributor as co-author, and the published asset contains the coordinate filter.",
+      "newEvidence": "PR #250 was merged on 2026-12-29 and shipped in v1.26.0 on 2026-12-31. The maintainer's decision of 2026-12-29 lets logic fixes proven by our own red-first test ship without the reporter's confirmation and names this pull request, so the earlier request for confirmation no longer applies. The test build v1.25.0-alpha.236.1 has been removed.",
+      "replaces": "Keep both changes from #236 in replacement PR #250. Skip malformed entries individually so valid zones and points remain selectable, and insert dollar sequences literally in templates and messages. Include selection and service payload regression coverage for entity attributes and JSON states. Correct numeric-string zone midpoint arithmetic for display while preserving the original coordinates and repeats sent to services. No code changes are needed from the contributor. Request confirmation of both reports in #236."
     }
   ],
   "flags": [],
@@ -183,6 +191,11 @@
       "at": "2026-12-31T18:54:57Z",
       "by": "workflow:f2de3925d52cfe31f6b4d1f9b624e995",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T18:57:49Z",
+      "by": "workflow:f2de3925d52cfe31f6b4d1f9b624e995",
+      "action": "position"
     }
   ],
   "pending": {
