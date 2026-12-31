@@ -6,7 +6,10 @@
   "kind": "issue",
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:646d2ec1a487b08da324c89bb83b74b0",
+    "since": "2026-12-31T19:21:29Z"
+  },
   "resolution": "fix",
   "problem": "Dollar sequences change when inserted into templates and messages",
   "acceptance": "Dollar sequences including $& stay literal in filled templates, embedded service data and localized messages.",
@@ -61,6 +64,11 @@
       "at": "2026-12-31T18:31:57Z",
       "by": "Chief of staff",
       "action": "item commit original"
+    },
+    {
+      "at": "2026-12-31T19:21:29Z",
+      "by": "workflow:646d2ec1a487b08da324c89bb83b74b0",
+      "action": "claim"
     }
   ]
 }
