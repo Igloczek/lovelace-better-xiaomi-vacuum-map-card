@@ -47,6 +47,12 @@
       "by": "workflow:8fc1512f80c3f40700c48bada3573bca",
       "text": "Accept: generated cards on the core Roborock integration should include status and battery tiles by default, read from the vacuum's own status and battery sensors. The registry data received is enough to start; no new configuration option is needed.",
       "evidence": "Released in v1.27.0 (PR #263, commit 108a8424). `test/regressions/roborock-core-tiles.test.ts` uses registry data from three owners (#53, #120, #151), in both registry orders: 29 of 29 tests pass on the release commit, and 14 fail with the previous Roborock template. The published card file contains the new sensor patterns. Not confirmed on a physical Roborock."
+    },
+    {
+      "at": "2026-12-31T21:25:01Z",
+      "by": "workflow:c42d1d22a223bcc6421bcfd28736679e",
+      "text": "Accept: generated cards on the core Roborock integration should include status and battery tiles by default, read from the vacuum's own status and battery sensors. The registry data received is enough to start; no new configuration option is needed.",
+      "evidence": "Released in v1.27.0 (PR #263, commit 108a8424). `test/regressions/roborock-core-tiles.test.ts` uses registry data from three owners (#53, #120, #151) with synthetic states: 29 of 29 tests pass at 2b47dd4a, and 14 fail with the previous Roborock template. The published card file contains the new sensor patterns. Not confirmed on a physical Roborock."
     }
   ],
   "flags": [],
@@ -108,6 +114,11 @@
       "at": "2026-12-31T21:22:42Z",
       "by": "workflow:c42d1d22a223bcc6421bcfd28736679e",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T21:25:01Z",
+      "by": "workflow:c42d1d22a223bcc6421bcfd28736679e",
+      "action": "position"
     }
   ],
   "pending": {
