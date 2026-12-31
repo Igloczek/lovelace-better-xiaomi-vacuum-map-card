@@ -8,7 +8,6 @@
                 "selection_type": "ROOM",
                 "cleaning_order": true,
                 "repeats_type": "NONE",
-                "max_selections": 5,
                 "service_call_schema": {
                     "service": "roomba_plus.clean_room",
                     "service_data": {
@@ -24,7 +23,6 @@
                 "selection_type": "ROOM",
                 "cleaning_order": true,
                 "repeats_type": "NONE",
-                "max_selections": 5,
                 "service_call_schema": {
                     "service": "roomba_plus.clean_room",
                     "service_data": {
@@ -40,7 +38,6 @@
                 "icon": "mdi:door-closed",
                 "selection_type": "ROOM",
                 "repeats_type": "NONE",
-                "max_selections": 5,
                 "service_call_schema": {
                     "service": "roomba_plus.smart_start",
                     "service_data": {

@@ -2,7 +2,10 @@
 
 Platform template for the [Roomba+](https://github.com/johnnyh1975/ha_roomba_plus) Home Assistant custom integration — a HACS Gold-quality local-push integration for iRobot Roomba and Braava devices.
 
-**Requires:** Roomba+ **v2.7.3** or later, iRobot cloud credentials configured, SMART-capable robot (i-series, s-series, j-series).
+**Requires:** Roomba+ with the iRobot account added, and one of:
+
+- a robot with Smart Maps (i, s and j series, Braava jet m6), Roomba+ **v2.7.3** or later
+- a Prime robot (Roomba Max, Combo 400 series and others on iRobot's newer cloud protocol), Roomba+ **v4.0.0** or later
 
 ---
 
@@ -147,6 +150,21 @@ Get coordinates from `Developer Tools → Template`:
 ```
 {{ state_attr('image.roomba_rooms_map', 'rooms') | tojson(indent=2) }}
 ```
+
+---
+
+## Live path
+
+Roomba+ **v4.9.2** or later (in beta as of December 2026) puts the robot's position on the Rooms Map as
+`vacuum_position`, so [`live_path`](../configuration.md#live-path-options) needs no source of its own:
+
+```yaml
+live_path: true
+```
+
+It is there for robots with a local connection, while their position is known on the map shown. Some
+robots need the map to be aligned first (see below). Prime robots do not have it: Roomba+ draws their
+position into the picture itself.
 
 ---
 
