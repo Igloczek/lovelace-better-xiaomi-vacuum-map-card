@@ -77,6 +77,14 @@
       "by": "workflow:dbbb0aa41238a4667a93d3131d6f9ee2",
       "text": "Accept #237’s approach of checking condition entities across all presets. Keep the appearance test and extend coverage to disappearance, selection fallback and unrelated state updates. No changes are needed from the contributor now.",
       "evidence": "With B selected, both visibility checks failed on master. All nine focused tests passed on the alpha commit, including C appearing and disappearing immediately while B stayed selected."
+    },
+    {
+      "at": "2026-12-31T19:02:32Z",
+      "by": "workflow:650947ba330040489c623aaa0172a586",
+      "text": "Close #237 as a duplicate of #246, which carries the contributor's commit and shipped in v1.26.0. The card now checks the condition entities of all presets, so a preset appears or disappears as soon as its conditions change, whichever preset is open. No contributor confirmation is required for this fix, and none is claimed. No changes are needed from the contributor.",
+      "evidence": "#246 merged as 2150bc62 with co-author credit and is in v1.26.0. With preset B open, the tests in test/regressions/preset-availability-refresh.test.ts for C appearing and disappearing fail without the fix; all 9 tests in the file pass on the v1.26.0 source. These are simulated card tests; the contributor has not confirmed the fix on their setup.",
+      "newEvidence": "Replacement PR #246 was merged on 2026-12-29 and shipped in v1.26.0 on 2026-12-31. The maintainer's 2026-12-29 decision, which names this pull request, lets logic fixes proven by our own red-first test ship without the reporter's confirmation, so the earlier request to test before merging no longer applies. The test build v1.25.0-alpha.237.1 has been removed.",
+      "replaces": "Accept #237’s approach of checking condition entities across all presets. Keep the appearance test and extend coverage to disappearance, selection fallback and unrelated state updates. No changes are needed from the contributor now."
     }
   ],
   "flags": [],
@@ -188,6 +196,11 @@
       "at": "2026-12-31T19:00:19Z",
       "by": "workflow:650947ba330040489c623aaa0172a586",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T19:02:32Z",
+      "by": "workflow:650947ba330040489c623aaa0172a586",
+      "action": "position"
     }
   ],
   "pending": {
