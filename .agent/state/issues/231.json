@@ -59,6 +59,12 @@
       "by": "workflow:1ca23f79ebc18dc59f7d882df722f986",
       "text": "Accept the shared renderer for preset activation, including reporting render failures without sending a call. Adapt #231 so switching presets lets the new preset activate once and discards late results and errors from the previous render. Keep duplicate-tap protection for the same preset. No changes are needed from the contributor.",
       "evidence": "The activation regression sent literal Jinja on master and rendered data on #253. All 25 focused tests passed on the alpha source, including a delayed render where only the newly selected preset activated once."
+    },
+    {
+      "at": "2026-12-31T18:37:36Z",
+      "by": "workflow:6a5b7d6d1b23822a92af79f84e9b790c",
+      "text": "Accept the shared renderer for preset activation, including reporting render failures without sending a call. Adapt #231 so switching presets lets the new preset activate once and discards late results and errors from the previous render. Keep duplicate-tap protection for the same preset. No changes are needed from the contributor.",
+      "evidence": "#253 merged this with the contributor credited as co-author, and it shipped in v1.26.0. The activation regression test sends literal Jinja on the commit before the merge and rendered data on v1.26.0, where all 25 tests in its file pass."
     }
   ],
   "flags": [],
@@ -135,6 +141,11 @@
       "at": "2026-12-31T18:32:59Z",
       "by": "workflow:6a5b7d6d1b23822a92af79f84e9b790c",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T18:37:36Z",
+      "by": "workflow:6a5b7d6d1b23822a92af79f84e9b790c",
+      "action": "position"
     }
   ],
   "pending": {
