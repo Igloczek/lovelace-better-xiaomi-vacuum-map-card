@@ -46,6 +46,14 @@
       "by": "workflow:6aee63f4cfc9ea0f67ead7e5b79f7402",
       "text": "Valid in-scope feature request for a public per-client outbound selection interface; requires an adversarial council in Build #259 to decide whether and what public event API to expose before proposing an API shape or implementing.",
       "evidence": "src/card/selection.ts:452-464 emits EVENT_SELECTION_CHANGED only when card.isInEditor is true via the internal editor window protocol (src/card/editor-protocol.ts); src/card/events.ts only handles inbound ll-custom events, leaving no outbound public selection interface for sibling dashboard cards. AGENTS.md classifies events as public API requiring council agreement before proposal or implementation."
+    },
+    {
+      "at": "2026-12-31T23:53:31Z",
+      "by": "workflow:a625cdd12e4b2fd01b45f890848fe21a",
+      "text": "Accepted: the card gets an always-on public event, better-xiaomi-vacuum-map-card-selection, that tells other cards on the same dashboard what is selected, in tapped order. It is sent on every change including clearing, and the current state is sent once, even when empty, when the card is ready, each time it is attached to the page again and after a preset switch. PR #260 stays unmerged until the reporter confirms test build v1.28.0-alpha.259.1 with their companion card.",
+      "evidence": "The v1.28.0-alpha.259.1 tag and the PR #260 head are the same commit (eab7e7d3), and the published file contains the event. src/card/selection.ts announces every attach and preset switch, even when empty. test/regressions/public-selection-event.test.ts passes on that commit (24 of 24). The event is documented in docs/configuration.md#selection-event at the tag. On PR #260 (2026-12-30) the reporter tried 31fca1d and described the History and dashboard-save gap this build addresses.",
+      "newEvidence": "The API council required by the earlier position has agreed on the event (recorded in PR #260). The reporter then tried commit 31fca1d and found that a window listener kept old rooms after History and back or a dashboard save, and the council revised the design to announce empty states too. That version is now published as v1.28.0-alpha.259.1.",
+      "replaces": "Valid in-scope feature request for a public per-client outbound selection interface; requires an adversarial council in Build #259 to decide whether and what public event API to expose before proposing an API shape or implementing."
     }
   ],
   "flags": [],
@@ -81,6 +89,11 @@
       "at": "2026-12-31T23:51:32Z",
       "by": "workflow:a625cdd12e4b2fd01b45f890848fe21a",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T23:53:31Z",
+      "by": "workflow:a625cdd12e4b2fd01b45f890848fe21a",
+      "action": "position"
     }
   ]
 }
