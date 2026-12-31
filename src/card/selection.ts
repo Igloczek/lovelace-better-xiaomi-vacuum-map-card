@@ -18,6 +18,7 @@ import { dismissActiveRoomRun, getActiveRunZones } from "./active-run";
 import { getActiveRoomOrder, isActiveRoomRunShownLocked } from "./active-run";
 import { isAreaId } from "../model/room-config";
 import { configuredRoomIds, getAreas, getLiveRoomIds, isRoomIdSendable, modeTargetsAreas } from "./rooms";
+import { getAllAvailablePresets, getAllPresets } from "./presets";
 import { areaOutlinesKey } from "./area-mapping";
 import { buildSelectableRooms } from "./rooms";
 import { placeDefaultRectangle } from "./zones";
@@ -467,13 +468,31 @@ export interface SelectionEventDetail {
 }
 
 interface PublicSelectionRecord {
+    /** The payload last sent; empty once the card was detached, so the next one is always sent. */
     readonly key: string;
     readonly identityKey: string;
     readonly hasSelection: boolean;
     readonly clearDetail: SelectionEventDetail;
 }
 
-const lastPublicSelection = new WeakMap<XiaomiVacuumMapCard, PublicSelectionRecord>();
+interface PublicSelectionState {
+    /** The current preset reached its final mode; until then an empty selection says nothing yet. */
+    presetReady: boolean;
+    /** The announcement queued by the latest attach has run; changes before it are part of it. */
+    attachSettled: boolean;
+    last?: PublicSelectionRecord;
+}
+
+const publicSelectionStates = new WeakMap<XiaomiVacuumMapCard, PublicSelectionState>();
+
+function publicSelectionState(card: XiaomiVacuumMapCard): PublicSelectionState {
+    let state = publicSelectionStates.get(card);
+    if (!state) {
+        state = { presetReady: false, attachSettled: false };
+        publicSelectionStates.set(card, state);
+    }
+    return state;
+}
 
 /**
  * Unrepeated, defensively copied selection items for the public selection event. Unlike
@@ -533,13 +552,16 @@ function dispatchPublicSelection(card: XiaomiVacuumMapCard, detail: SelectionEve
 }
 
 /**
- * Emits the public selection event when the card is live (connected, outside the editor, with a
- * valid config and `hass`) and the payload actually changed. On a preset or config switch away from
- * a non-empty selection, emits a clear event carrying the previous identity first.
+ * Sends the public selection event when the card is live (attached, outside the editor, with a
+ * valid config and `hass`) and its state differs from the last one sent, so the last event always
+ * describes what the card shows now. Every attach and every new identity (preset, vacuum, camera)
+ * is announced once, even when empty; leaving an identity with a selection clears it first.
  */
 export function emitPublicSelection(card: XiaomiVacuumMapCard): void {
+    const state = publicSelectionState(card);
     if (
         !card.connected ||
+        !state.attachSettled ||
         card.isInEditor ||
         !card.config ||
         !card.hass ||
@@ -556,44 +578,48 @@ export function emitPublicSelection(card: XiaomiVacuumMapCard): void {
         detail.preset_index ?? null,
         detail.action_handler_id ?? null,
     ]);
-    const record: PublicSelectionRecord = {
-        key,
-        identityKey,
-        hasSelection: detail.selection.length > 0,
-        clearDetail: { ...detail, selection: [] },
-    };
-    const previous = lastPublicSelection.get(card);
-    if (!previous) {
-        lastPublicSelection.set(card, record);
-        if (record.hasSelection) {
-            dispatchPublicSelection(card, detail);
-        }
+    const hasSelection = detail.selection.length > 0;
+    const last = state.last;
+    if (last?.key === key) return;
+    if (last?.hasSelection && last.identityKey !== identityKey) {
+        state.last = undefined;
+        dispatchPublicSelection(card, last.clearDetail);
+        // A listener may have changed or detached the card: read its state again.
+        emitPublicSelection(card);
         return;
     }
-    if (previous.key === key) {
-        return;
-    }
-    const identityChanged = previous.identityKey !== identityKey;
-    lastPublicSelection.set(card, record);
-    if (identityChanged && previous.hasSelection) {
-        dispatchPublicSelection(card, { ...previous.clearDetail, selection: [] });
-        if (lastPublicSelection.get(card) !== record) {
-            return;
-        }
-    }
-    if (identityChanged && !record.hasSelection) {
-        return;
-    }
+    const announced = !!last?.key && last.identityKey === identityKey;
+    if (!announced && !hasSelection && !isPresetSettled(card, state)) return;
+    state.last = { key, identityKey, hasSelection, clearDetail: { ...detail, selection: [] } };
     dispatchPublicSelection(card, detail);
 }
 
+/** False while the preset is set up, or when the next update replaces it with an available one. */
+function isPresetSettled(card: XiaomiVacuumMapCard, state: PublicSelectionState): boolean {
+    const preset = card.presetIndex === undefined ? undefined : getAllPresets(card)[card.presetIndex];
+    return state.presetReady && !!preset && getAllAvailablePresets(card).includes(preset);
+}
+
+export function setPublicSelectionReady(card: XiaomiVacuumMapCard, ready: boolean): void {
+    publicSelectionState(card).presetReady = ready;
+}
+
+/**
+ * Queues the announcement of an attach. It is not sent synchronously, so a companion card attached
+ * after this one in the same view is already listening; a detach cancels it.
+ */
+export function announcePublicSelection(card: XiaomiVacuumMapCard): void {
+    card._scheduleDelayedCallback(() => {
+        publicSelectionState(card).attachSettled = true;
+        emitPublicSelection(card);
+    }, 0);
+}
+
+/** After a detach the next attach announces again, and can still clear what was selected before. */
 export function resetPublicSelection(card: XiaomiVacuumMapCard): void {
-    const previous = lastPublicSelection.get(card);
-    if (previous?.hasSelection) {
-        lastPublicSelection.set(card, { ...previous, key: "" });
-    } else {
-        lastPublicSelection.delete(card);
-    }
+    const state = publicSelectionState(card);
+    state.attachSettled = false;
+    if (state.last) state.last = { ...state.last, key: "" };
 }
 
 export function selectionChanged(card: XiaomiVacuumMapCard): void {

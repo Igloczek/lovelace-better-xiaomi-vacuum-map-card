@@ -110,6 +110,7 @@ export class PredefinedMultiRectangle extends PredefinedMapObject {
         if (await this._context.runImmediately()) {
             this._selected = false;
             deleteFromArray(this._context.selectedPredefinedRectangles(), this);
+            this._context.selectionChanged();
             return;
         }
         forwardHaptic("selection");

@@ -1488,11 +1488,20 @@ editor), the card element dispatches a bubbling, composed `CustomEvent` named
 `window` (or `document`) without sharing helper state across devices or reading private card
 properties.
 
+Each event is a full snapshot of what that card shows now: replace your stored state with it, and
+expect repeats. The card also sends its current selection, even when empty, once when it is ready,
+each time it is attached to the page again, and after a preset switch.
+
 ```js
+let sourceCard;
 window.addEventListener("better-xiaomi-vacuum-map-card-selection", (event) => {
+  const card = event.composedPath()[0];
   const { entity, selection_type, selection } = event.detail;
-  if (entity !== myVacuumEntity) return;
-  this.selectedRooms = selection_type === "ROOM" ? selection : [];
+  const rooms = entity === myVacuumEntity && selection_type === "ROOM" ? selection : [];
+  // Another map card with nothing selected for us does not replace a card still on the page.
+  if (rooms.length === 0 && card !== sourceCard && sourceCard?.isConnected) return;
+  sourceCard = card;
+  selectedRooms = rooms;
 });
 ```
 
@@ -1507,16 +1516,23 @@ window.addEventListener("better-xiaomi-vacuum-map-card-selection", (event) => {
 | `selection` | `unknown[]` | Deep-copied, unrepeated, usable selection items. For `"ROOM"`, room IDs in tapped order with the mode's `id_type` applied (excluding stale or unsendable rooms). |
 | `repeats` | `number` | Current repeat count (`>= 1`), reported separately rather than duplicated or appended inside `selection`. |
 
+The shape of `selection` depends on `selection_type`: room ids for `"ROOM"`, `[x1, y1, x2, y2]` items
+for rectangles (`[x1, y1, … x4, y4]` corners for `"MANUAL_ROTATABLE_RECTANGLE"`), `[x, y]` items for
+`"MANUAL_PATH"`, and one flat `[x, y]` for `"MANUAL_POINT"` and `"PREDEFINED_POINT"`.
+
 Notes for listeners:
 
-- Match on `event.detail` fields (`entity`, `camera`, `preset_index`, `action_handler_id`), not
-  `event.target`: Shadow DOM retargets `event.target` across shadow roots.
-- When tracking `"ROOM"` selections, clear your stored rooms whenever `detail.selection_type !== "ROOM"`
-  (as in the snippet above) so switching to another mode clears the previous room list even if the
-  new mode immediately selects a default zone.
-- Duplicate updates from background refreshes are suppressed, and switching presets or changing
-  card identity while a selection is active first emits a clear event (`selection: []`) carrying
-  the previous preset's identity.
+- Several map cards can show the same vacuum. Read `event.composedPath()[0]` during the event to tell
+  them apart; `event.target` is retargeted across shadow roots.
+- Only the active preset is announced. A new card can start on another preset, so handle events for
+  other entities as in the example instead of returning early.
+- Home Assistant creates a new card, with nothing selected, after you visit another page or save the
+  dashboard. The new card's first event replaces the old rooms.
+- Nothing is sent when a card is removed. If your card needs the map to be on the page, check
+  `sourceCard?.isConnected` before using the rooms.
+- A listener added after the announcement gets the next change, not the current state.
+- Switching presets while something is selected first sends an empty selection for the preset being
+  left, then the state of the new one. Background refreshes that change nothing send nothing.
 
 ## FAQ
 

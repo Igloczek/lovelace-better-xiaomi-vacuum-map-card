@@ -91,6 +91,7 @@ export class PredefinedPoint extends PredefinedMapObject {
         if (await this._context.runImmediately()) {
             this._selected = false;
             deleteFromArray(this._context.selectedPredefinedPoint(), this);
+            this._context.selectionChanged();
             return;
         }
         this.update();

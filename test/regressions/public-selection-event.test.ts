@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EVENT_LOVELACE_DOM, EVENT_LOVELACE_DOM_DETAIL, EVENT_PUBLIC_SELECTION } from "../../src/const";
 import type { SelectionEventDetail } from "../../src/card/selection";
@@ -10,6 +12,7 @@ import {
     fixtureHass,
     loadSyntheticFixture,
     mountCard,
+    type MountStep,
     SECOND_CAMERA,
     SECOND_VACUUM,
     selectPreset,
@@ -66,7 +69,7 @@ function fireLovelaceAction(action: string, actionHandlerId = "this", data?: Rec
 }
 
 describe("public selection event (issue #259)", () => {
-    it("emits a bubbling, composed CustomEvent on room tap in tapped order and on clear, with no boot noise", async () => {
+    it("emits a bubbling, composed CustomEvent on room tap in tapped order and on clear, after one empty announcement at boot", async () => {
         useHarnessClock();
         const events = capturePublicEvents();
         const fixture = loadSyntheticFixture();
@@ -79,8 +82,8 @@ describe("public selection event (issue #259)", () => {
         const handle = await mountCard(config, fixtureHass(fixture));
         cleanups.push(() => handle.cleanup());
 
-        // Freshly booted card with empty selection emits nothing.
-        expect(events).toHaveLength(0);
+        // A freshly booted card says once that nothing is selected.
+        expect(events.splice(0).map(event => event.detail.selection)).toEqual([[]]);
 
         // Tap room 2, then room 0: order must be tapped order ["2", "0"].
         const rooms = handle.element.selectableRooms;
@@ -125,6 +128,7 @@ describe("public selection event (issue #259)", () => {
         };
         const handle = await mountCard(config, fixtureHass(fixture));
         cleanups.push(() => handle.cleanup());
+        events.splice(0);
 
         await handle.element.selectableRooms[0].click();
         await settle(handle.element);
@@ -218,6 +222,7 @@ describe("public selection event (issue #259)", () => {
         };
         const handle = await mountCard(config, hass);
         cleanups.push(() => handle.cleanup());
+        events.splice(0);
 
         await handle.element.selectableRooms[0].click();
         await settle(handle.element);
@@ -226,11 +231,11 @@ describe("public selection event (issue #259)", () => {
         expect(events[0].detail.preset_index).toBe(0);
         expect(events[0].detail.selection).toHaveLength(1);
 
-        // Switch to preset 1 (different entity & camera): must emit clear for preset 0, and no noise for empty preset 1.
+        // Switch to preset 1 (different entity & camera): clears preset 0 first, then announces the empty preset 1.
         await selectPreset(handle, 1);
         await settle(handle.element);
 
-        expect(events).toHaveLength(2);
+        expect(events).toHaveLength(3);
         expect(events[1].detail).toEqual({
             entity: base.entity,
             camera: base.map_source.camera,
@@ -242,15 +247,17 @@ describe("public selection event (issue #259)", () => {
             repeats: 1,
         });
 
+        expect(events[2].detail).toMatchObject({ entity: SECOND_VACUUM, preset_index: 1, selection: [] });
+
         // Selecting a room on preset 1 emits preset 1's entity, camera, preset_index, preset_name.
         await handle.element.selectableRooms[0].click();
         await settle(handle.element);
-        expect(events).toHaveLength(3);
-        expect(events[2].detail.entity).toBe(SECOND_VACUUM);
-        expect(events[2].detail.camera).toBe(SECOND_CAMERA);
-        expect(events[2].detail.preset_index).toBe(1);
-        expect(events[2].detail.preset_name).toBe("Upstairs");
-        expect(events[2].detail.selection).toHaveLength(1);
+        expect(events).toHaveLength(4);
+        expect(events[3].detail.entity).toBe(SECOND_VACUUM);
+        expect(events[3].detail.camera).toBe(SECOND_CAMERA);
+        expect(events[3].detail.preset_index).toBe(1);
+        expect(events[3].detail.preset_name).toBe("Upstairs");
+        expect(events[3].detail.selection).toHaveLength(1);
     });
 
     it("deep-clones selection so listener mutations cannot corrupt card state or deduplication", async () => {
@@ -269,6 +276,7 @@ describe("public selection event (issue #259)", () => {
         };
         const handle = await mountCard(config, fixtureHass(fixture));
         cleanups.push(() => handle.cleanup());
+        events.splice(0);
 
         const polygon = handle.element.shadowRoot!.querySelector<SVGPolygonElement>(".predefined-rectangle")!;
         polygon.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
@@ -297,6 +305,7 @@ describe("public selection event (issue #259)", () => {
         };
         const handle = await mountCard(config, fixtureHass(fixture));
         cleanups.push(() => handle.cleanup());
+        events.splice(0);
 
         await handle.element.selectableRooms[0].click();
         await settle(handle.element);
@@ -348,6 +357,7 @@ describe("public selection event (issue #259)", () => {
         };
         const handle = await mountCard(config, hass);
         cleanups.push(() => handle.cleanup());
+        events.splice(0);
 
         await handle.element.selectableRooms[0].click();
         await settle(handle.element);
@@ -373,22 +383,266 @@ describe("public selection event (issue #259)", () => {
         expect(events.at(-1)?.detail.repeats).toBe(2);
     });
 
-    it("does not emit spurious boot event when connected before hass with default map_modes", async () => {
+    const ORDERS: MountStep[][] = [
+        ["config", "hass", "attach"],
+        ["hass", "config", "attach"],
+        ["attach", "config", "hass"],
+        ["attach", "hass", "config"],
+    ];
+
+    it.each(ORDERS)("announces a booted card exactly once, in its final preset (%s, %s, %s)", async (...order) => {
         useHarnessClock();
         const events = capturePublicEvents();
         const fixture = loadSyntheticFixture();
-        const config = fixtureConfig(fixture);
-        // Simulate standard Lovelace mount order: connect -> setConfig -> hass.
-        const card = document.createElement("better-xiaomi-vacuum-map-card");
-        document.body.appendChild(card);
-        cleanups.push(() => card.remove());
-        card.setConfig(config);
+        const base = fixtureConfig(fixture);
+        const hass = withSecondCamera(withSecondVacuum(fixtureHass(fixture)));
+        const plain = await mountCard({ ...base, map_modes: [mode({ selection_type: "ROOM" })] }, hass, { order });
+        cleanups.push(() => plain.cleanup());
+        expect(events.splice(0).map(event => event.detail)).toMatchObject([
+            { entity: base.entity, preset_index: 0, selection_type: "ROOM", selection: [] },
+        ]);
+
+        // The first preset is not available: only the one the card shows is announced.
+        const unavailable = await mountCard(
+            {
+                ...base,
+                preset_name: "Downstairs",
+                conditions: [{ entity: base.entity, value: "never" }],
+                additional_presets: [
+                    { ...base, preset_name: "Upstairs", entity: SECOND_VACUUM, map_source: { camera: SECOND_CAMERA } },
+                ],
+            } as XiaomiVacuumMapCardConfig,
+            hass,
+            { order },
+        );
+        cleanups.push(() => unavailable.cleanup());
+        expect(events.map(event => event.detail)).toMatchObject([
+            { entity: SECOND_VACUUM, preset_index: 1, selection: [] },
+        ]);
+    });
+
+    it("announces a default selection once, without an empty event before it", async () => {
+        useHarnessClock();
+        const events = capturePublicEvents();
+        const fixture = loadSyntheticFixture();
+        const handle = await mountCard(
+            {
+                ...fixtureConfig(fixture),
+                map_modes: [
+                    mode({
+                        selection_type: "PREDEFINED_RECTANGLE",
+                        predefined_selections: [{ zones: [[100, 100, 300, 300]], default_state: "selected" }],
+                    } as never),
+                ],
+            },
+            fixtureHass(fixture),
+        );
+        cleanups.push(() => handle.cleanup());
+        expect(events.map(event => event.detail.selection)).toEqual([[[100, 100, 300, 300]]]);
+    });
+
+    it("waits for the preset to be set up before it says that nothing is selected", async () => {
+        useHarnessClock();
+        const events = capturePublicEvents();
+        const fixture = loadSyntheticFixture();
+        const config = { ...fixtureConfig(fixture), map_modes: [mode({ selection_type: "ROOM" })] };
+        const handle = await mountCard(config, fixtureHass(fixture));
+        cleanups.push(() => handle.cleanup());
+        const card = handle.element;
+        const parent = card.parentElement!;
+        const generate = card._getIconsAndTiles.bind(card);
+        const releases: Array<() => void> = [];
+        const failures: Array<() => void> = [];
+        card._getIconsAndTiles = (...args) =>
+            new Promise((resolve, reject) => {
+                releases.push(() => void generate(...args).then(resolve));
+                failures.push(() => reject(new Error("generation failed")));
+            });
+        events.splice(0);
+
+        // Another action handler id is another identity, still being set up.
+        card.setConfig({ ...config, action_handler_id: "second" });
+        await settle(card);
+        expect(events).toHaveLength(0);
+        // Detached meanwhile, it says nothing until it is attached again.
+        card.remove();
+        releases.at(-1)!();
+        await settle(card);
+        expect(events).toHaveLength(0);
+        parent.appendChild(card);
+        await settle(card);
+        expect(events.splice(0).map(event => event.detail)).toMatchObject([
+            { action_handler_id: "second", selection: [] },
+        ]);
+
+        // A selection made while the preset is set up is sent at once, and so is its removal.
+        card.setConfig({ ...config, action_handler_id: "third" });
+        await card.selectableRooms[0].click();
+        expect(events.splice(0).map(event => event.detail.selection.length)).toEqual([1]);
+        await card.selectableRooms[0].click();
+        expect(events.splice(0).map(event => event.detail.selection.length)).toEqual([0]);
+        releases.at(-1)!();
+        await settle(card);
         expect(events).toHaveLength(0);
 
-        card.hass = fixtureHass(fixture);
+        // A failed generation still finishes the set-up.
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        cleanups.push(() => consoleError.mockRestore());
+        card.setConfig({ ...config, action_handler_id: "fourth" });
+        failures.at(-1)!();
         await settle(card);
-        // Default mode 0 for a camera with rooms is ROOM with empty selection -> still 0 events!
+        expect(consoleError).toHaveBeenCalled();
+        expect(events.map(event => event.detail)).toMatchObject([{ action_handler_id: "fourth", selection: [] }]);
+    });
+
+    it("announces every attach once, empty or unchanged, to listeners attached after the card too", async () => {
+        useHarnessClock();
+        const events = capturePublicEvents();
+        const fixture = loadSyntheticFixture();
+        const view = document.createElement("div");
+        document.body.appendChild(view);
+        cleanups.push(() => view.remove());
+        const handle = await mountCard(
+            { ...fixtureConfig(fixture), map_modes: [mode({ selection_type: "ROOM" })] },
+            fixtureHass(fixture),
+            { container: view },
+        );
+        cleanups.push(() => handle.cleanup());
+        events.splice(0);
+
+        view.remove();
+        document.body.appendChild(view);
+        // What a companion placed after the map hears once it is attached in the same view.
+        const late = capturePublicEvents();
+        await settle(handle.element);
+        expect(late.map(event => event.detail.selection)).toEqual([[]]);
+        expect(events.splice(0)).toHaveLength(1);
+
+        // Two moves in one go are one announcement.
+        const other = document.createElement("div");
+        document.body.appendChild(other);
+        cleanups.push(() => other.remove());
+        other.appendChild(handle.element);
+        view.appendChild(handle.element);
+        await settle(handle.element);
+        expect(events).toHaveLength(1);
+    });
+
+    it("announces an empty preset after a switch from an empty preset", async () => {
+        useHarnessClock();
+        const events = capturePublicEvents();
+        const fixture = loadSyntheticFixture();
+        const base = fixtureConfig(fixture);
+        const handle = await mountCard(
+            {
+                ...base,
+                preset_name: "Downstairs",
+                additional_presets: [
+                    { ...base, preset_name: "Upstairs", entity: SECOND_VACUUM, map_source: { camera: SECOND_CAMERA } },
+                ],
+            } as XiaomiVacuumMapCardConfig,
+            withSecondCamera(withSecondVacuum(fixtureHass(fixture))),
+        );
+        cleanups.push(() => handle.cleanup());
+        events.splice(0);
+        await selectPreset(handle, 1);
+        expect(events.map(event => event.detail)).toMatchObject([{ entity: SECOND_VACUUM, selection: [] }]);
+    });
+
+    it("says nothing for an invalid or old-style config", async () => {
+        useHarnessClock();
+        const events = capturePublicEvents();
+        const fixture = loadSyntheticFixture();
+        const base = fixtureConfig(fixture);
+        for (const config of [
+            { ...base, map_source: {} },
+            { ...base, map_image: "/local/map.png" },
+        ]) {
+            const handle = await mountCard(config as never, fixtureHass(fixture));
+            cleanups.push(() => handle.cleanup());
+            expect(handle.element.oldConfig || handle.element.configErrors.length > 0).toBe(true);
+        }
         expect(events).toHaveLength(0);
+    });
+
+    it.each([
+        ["PREDEFINED_POINT", { predefined_selections: [{ position: [500, 600] }] }, ".predefined-point-icon-wrapper"],
+        [
+            "PREDEFINED_RECTANGLE",
+            { predefined_selections: [{ zones: [[100, 100, 300, 300]] }] },
+            ".predefined-rectangle",
+        ],
+    ])("ends empty after a %s tap that runs immediately and keeps the selection", async (type, extra, target) => {
+        useHarnessClock();
+        const events = capturePublicEvents();
+        const fixture = loadSyntheticFixture();
+        const handle = await mountCard(
+            {
+                ...fixtureConfig(fixture),
+                clean_selection_on_start: false,
+                map_modes: [mode({ selection_type: type, run_immediately: true, ...extra } as never)],
+            },
+            fixtureHass(fixture),
+        );
+        cleanups.push(() => handle.cleanup());
+        handle.shadowRoot
+            .querySelector(target)!
+            .dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+        await settle(handle.element);
+        expect(events.some(event => event.detail.selection.length > 0)).toBe(true);
+        expect(events.at(-1)?.detail.selection).toEqual([]);
+    });
+
+    it("keeps the documented listener right across a popup card, a new card and another robot's preset", async () => {
+        useHarnessClock();
+        const fixture = loadSyntheticFixture();
+        const base = fixtureConfig(fixture);
+        const hass = withSecondCamera(withSecondVacuum(fixtureHass(fixture)));
+        const config: XiaomiVacuumMapCardConfig = { ...base, map_modes: [mode({ selection_type: "ROOM" })] };
+        const example = readFileSync("docs/configuration.md", "utf8").match(/```js\n(let sourceCard;[\s\S]*?)```/)![1];
+        const listeners: EventListener[] = [];
+        const companion = new Function(
+            "window",
+            "myVacuumEntity",
+            `let selectedRooms = []; ${example}; return () => selectedRooms;`,
+        )(
+            {
+                addEventListener: (name: string, listener: EventListener) => {
+                    window.addEventListener(name, listener);
+                    listeners.push(listener);
+                },
+            },
+            base.entity,
+        ) as () => unknown[];
+        cleanups.push(() => listeners.forEach(l => window.removeEventListener(EVENT_PUBLIC_SELECTION, l)));
+        const mountInShadow = async (cardConfig: XiaomiVacuumMapCardConfig) => {
+            const host = document.createElement("div");
+            const container = document.createElement("div");
+            host.attachShadow({ mode: "open" }).appendChild(container);
+            document.body.appendChild(host);
+            const handle = await mountCard(cardConfig, hass, { container });
+            cleanups.push(() => host.remove());
+            return { host, handle };
+        };
+
+        const first = await mountInShadow(config);
+        await first.handle.element.selectableRooms[0].click();
+        expect(companion()).toHaveLength(1);
+
+        const popup = await mountInShadow(config);
+        expect(companion()).toHaveLength(1);
+        popup.host.remove();
+
+        // Home Assistant builds a new card after another page or a dashboard save.
+        first.host.remove();
+        const second = await mountInShadow(config);
+        expect(companion()).toEqual([]);
+
+        await second.handle.element.selectableRooms[0].click();
+        expect(companion()).toHaveLength(1);
+        second.host.remove();
+        await mountInShadow({ ...config, entity: SECOND_VACUUM, map_source: { camera: SECOND_CAMERA } });
+        expect(companion()).toEqual([]);
     });
 
     it("emits selection for manual zones and excludes stale/unsendable rooms", async () => {

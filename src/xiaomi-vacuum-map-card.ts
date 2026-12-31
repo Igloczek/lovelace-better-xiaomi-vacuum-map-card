@@ -155,9 +155,9 @@ import {
     scheduleFloatingFeedback,
 } from "./card/action-feedback";
 import {
+    announcePublicSelection,
     createContext,
     drawSelection,
-    emitPublicSelection,
     getSelection,
     resetPublicSelection,
     setCurrentMode,
@@ -519,7 +519,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         connectActiveRun(this);
         connectLivePath(this);
         this._updateElements();
-        emitPublicSelection(this);
+        announcePublicSelection(this);
         // A load that arrived while the card was detached is replayed once the first render has
         // produced the image and canvas elements again.
         if (this.mapImageLoadedWhileDetached) {
