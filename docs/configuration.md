@@ -1531,6 +1531,7 @@ Notes for listeners:
 - Nothing is sent when a card is removed. If your card needs the map to be on the page, check
   `sourceCard?.isConnected` before using the rooms.
 - A listener added after the announcement gets the next change, not the current state.
+- Don't change the map on every event: each change sends another one.
 - Switching presets while something is selected first sends an empty selection for the preset being
   left, then the state of the new one. Background refreshes that change nothing send nothing.
 
