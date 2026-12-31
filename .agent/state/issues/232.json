@@ -65,6 +65,12 @@
       "by": "workflow:950e4b68c164862f433a5338a0497aeb",
       "text": "Keep the contributor’s repeat cap and extend it to apply as soon as a preset or configuration reload selects a mode, before icons and tiles finish loading. Preserve valid counts and leave explicit limits for NONE unchanged. No changes are needed from the author.",
       "evidence": "In test/regressions/repeats-mode-limit.test.ts, #232 still sent 3 repeats against a limit of 2 during preset or configuration loading. #247 passed all seven cases, including immediate runs and valid counts."
+    },
+    {
+      "at": "2026-12-31T18:42:18Z",
+      "by": "workflow:50942b661aae505d8b4c8bf53517c06c",
+      "text": "Keep the contributor’s repeat cap and extend it to apply as soon as a preset or configuration reload selects a mode, before icons and tiles finish loading. Preserve valid counts and leave explicit limits for NONE unchanged. No changes are needed from the author.",
+      "evidence": "#247 carries the contributor's commit with co-author credit, merged as c42ef224 and shipped in v1.26.0. test/regressions/repeats-mode-limit.test.ts passes all seven cases on the release; six fail without the change."
     }
   ],
   "flags": [],
@@ -166,6 +172,11 @@
       "at": "2026-12-31T18:40:13Z",
       "by": "workflow:50942b661aae505d8b4c8bf53517c06c",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T18:42:18Z",
+      "by": "workflow:50942b661aae505d8b4c8bf53517c06c",
+      "action": "position"
     }
   ],
   "pending": {
