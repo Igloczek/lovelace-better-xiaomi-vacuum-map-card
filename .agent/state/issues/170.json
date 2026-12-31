@@ -20,7 +20,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-31T21:20:44Z",
+      "by": "workflow:6c599c8e2c83afae820059e29657b732",
+      "text": "This issue is the maintainer's tracker of upstream reports covered by stable releases of this fork. It stays open. Each stable release that covers an upstream report gets a table row and one short comment here.",
+      "evidence": "RELEASING.md step 8 sets the row and the comment. v1.27.0 is a published stable release containing PR #263, which adds default status and battery tiles for Home Assistant's core Roborock integration, as asked in https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card/issues/908. Its row is in the table."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -34,6 +41,11 @@
       "at": "2026-12-31T21:18:39Z",
       "by": "workflow:6c599c8e2c83afae820059e29657b732",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T21:20:44Z",
+      "by": "workflow:6c599c8e2c83afae820059e29657b732",
+      "action": "position"
     }
   ]
 }
