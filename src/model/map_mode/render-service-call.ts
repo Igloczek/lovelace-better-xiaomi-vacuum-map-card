@@ -6,9 +6,10 @@ import { ServiceCall } from "./service-call";
 /**
  * Renders the data of an `evaluate_data_as_template` call through Home Assistant's template engine.
  * A failed evaluation throws: sending the unevaluated `{{ }}` text to the vacuum would be wrong, and
- * the caller reports the failure instead of doing nothing.
+ * the caller reports the failure instead of doing nothing. A call without data is returned as it is.
  */
 export async function renderServiceCall(hass: HomeAssistantFixed, serviceCall: ServiceCall): Promise<ServiceCall> {
+    if (!serviceCall.serviceData) return serviceCall;
     const template = normalizeJinjaQuotes(JSON.stringify(serviceCall.serviceData));
     let output: string | Record<string, unknown>;
     try {
