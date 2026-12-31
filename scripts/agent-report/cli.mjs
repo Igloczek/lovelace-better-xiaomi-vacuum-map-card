@@ -67,14 +67,14 @@ function connect(baseUrl, token) {
     });
 }
 
-async function fetchCardVersion(baseUrl, token, resources) {
+// Sent without the token: a resource can be on another host (a CDN), and Home Assistant serves its own
+// card files without one.
+async function fetchCardVersion(baseUrl, resources) {
     if (!baseUrl || !Array.isArray(resources)) return null;
     // A stale resource (an old manual copy, a removed HACS path) can sit next to the live one.
     for (const resource of resources.filter(r => /xiaomi-vacuum-map-card/.test(r.url ?? ""))) {
         try {
-            const res = await fetch(new URL(resource.url, baseUrl), {
-                headers: token ? { Authorization: `Bearer ${token}` } : {},
-            });
+            const res = await fetch(new URL(resource.url, baseUrl));
             const version = res.ok ? cardVersionFromBundle(await res.text()) : null;
             if (version) return version;
         } catch {
@@ -98,8 +98,7 @@ async function collect() {
     }
     if (!raw.cards?.length)
         fail("no custom:better-xiaomi-vacuum-map-card or custom:xiaomi-vacuum-map-card found in any dashboard.");
-    const cardVersion =
-        args["card-version"] ?? raw.card_version ?? (await fetchCardVersion(baseUrl, token, raw.resources));
+    const cardVersion = args["card-version"] ?? raw.card_version ?? (await fetchCardVersion(baseUrl, raw.resources));
     const report = buildReport(raw, {
         entity: args.entity,
         card: args.card !== undefined ? Number(args.card) : undefined,

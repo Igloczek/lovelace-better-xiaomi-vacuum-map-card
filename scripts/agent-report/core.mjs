@@ -4,6 +4,8 @@
 // redaction rules that make an unattended report safe to publish are tested in one place
 // (test/agent-report.test.ts).
 
+import { isIPv6 } from "node:net";
+
 export const CARD_TYPE = "custom:better-xiaomi-vacuum-map-card";
 // The upstream name still works when the upstream card is not installed (the fork registers it as
 // an alias), so its dashboards are reports about this card too.
@@ -258,6 +260,24 @@ function pickLogs(log, platforms) {
 const DROP_KEYS =
     /^(access_token|token|refresh_token|password|passwd|secret|api_key|apikey|auth|authorization|cookie|serial|serial_number|sn|mac|mac_address|bssid|ssid|wifi_ssid|ip|ip_address|local_ip|host|email|latitude|longitude|location|address|identifiers|connections|external_url|internal_url|webhook_id|cloudhook_url)$/i;
 
+// A sensor named after one of these holds the private value as its state (`sensor.vacuum_wifi_ssid`).
+const PRIVATE_SENSOR =
+    /(?:^|_)(?:b?ssid|(?:wifi|network|host)_?name|serial(?:_?number)?|sn|mac(?:_address)?|ip(?:_address)?|token)(?:_\d+)?$/;
+
+function isPrivateSensor(id, entry) {
+    const [domain, name] = id.split(".");
+    return (
+        (domain === "sensor" || domain === "text") &&
+        [name, entry?.translation_key, entry?.original_name].some(label =>
+            PRIVATE_SENSOR.test(
+                String(label ?? "")
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "_"),
+            ),
+        )
+    );
+}
+
 // High-confidence secret patterns. These run on everything, including issue bodies in CI.
 const SECRET_PATTERNS = [
     ["jwt", /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, "<redacted-token>"],
@@ -271,6 +291,8 @@ const PERSONAL_PATTERNS = [
     ["email", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "<email>"],
     ["mac", /\b[0-9A-Fa-f]{2}(?:[:-][0-9A-Fa-f]{2}){5}\b/g, "<mac>"],
     ["ipv4", /\b(?!127\.0\.0\.1\b)(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b/g, "<ip>"],
+    // Xiaomi device tokens and Home Assistant's own ids are 32 hex digits.
+    ["hex-token", /(?<![0-9A-Za-z])[0-9A-Fa-f]{32}(?![0-9A-Za-z])/g, "<redacted-token>"],
     ["home-path", /(\/(?:Users|home)\/)[^/\s"']+/g, "$1<user>"],
 ];
 
@@ -296,7 +318,20 @@ function scrubString(s, tally) {
             return repl.replace("$1", args[1] ?? "");
         });
     }
-    return out;
+    return out.replace(IPV6_CANDIDATE, chunk => {
+        const address = chunk.replace(/(?<!:):$/, "");
+        if (!isLikelyIPv6(address)) return chunk;
+        tally.ipv6 = (tally.ipv6 ?? 0) + 1;
+        return `<ip>${chunk.slice(address.length)}`;
+    });
+}
+
+const IPV6_CANDIDATE = /(?<![0-9A-Za-z])[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{0,4}){2,8}(?![0-9A-Za-z])/g;
+
+// CSS pseudo-elements and template slices (`d::bef`, `10::2`) are valid short addresses too.
+function isLikelyIPv6(text) {
+    const groups = text.split(":");
+    return isIPv6(text) && /\d/.test(text) && (groups.length > 3 || groups[0].length > 2);
 }
 
 // Device-specific chunks inside unique_id values (serials, DUIDs, MAC-derived hex). The word
@@ -314,6 +349,15 @@ export function redactReport(report) {
     const entityAliases = new Map();
     const deviceAliases = new Map();
     const idAliases = new Map();
+
+    const registry = new Map(report.registry.map(e => [e.entity_id, e]));
+    const states = Object.fromEntries(
+        Object.entries(report.states).map(([id, s]) => {
+            if (!isPrivateSensor(id, registry.get(id))) return [id, s];
+            tally["private sensor"] = (tally["private sensor"] ?? 0) + 1;
+            return [id, { ...s, state: "<redacted>" }];
+        }),
+    );
 
     // Stable, readable entity aliases: the vacuum and camera keep obvious names, the rest use the
     // integration's translation key, which is what templates and maintainers care about.
@@ -353,7 +397,10 @@ export function redactReport(report) {
             return "<friendly name>";
         }
         if (key === "unique_id" && typeof value === "string") return scrubUniqueId(value, idAliases);
-        if ((key === "device_id" || key === "id") && deviceAliases.has(value)) return deviceAliases.get(value);
+        if (deviceAliases.has(value)) return deviceAliases.get(value);
+        if (key === "resource_url" && typeof value === "string") {
+            value = value.replace(/^(https?:)?\/\/[^/?#]+/i, "$1//<host>");
+        }
         if (typeof value === "string") {
             const aliased = entityRe ? value.replace(entityRe, m => entityAliases.get(m)) : value;
             return scrubString(aliased, tally);
@@ -370,7 +417,7 @@ export function redactReport(report) {
         return value;
     };
 
-    const out = walk(report);
+    const out = walk({ ...report, states });
     out.redactions = [
         ...Object.entries(tally).map(([what, count]) => `${what} ×${count}`),
         `entity ids aliased ×${entityAliases.size}`,
