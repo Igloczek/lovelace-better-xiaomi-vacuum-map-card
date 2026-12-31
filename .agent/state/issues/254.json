@@ -105,6 +105,12 @@
       "by": "workflow:be9b62bd1b9e2f929b24676a92e31d02",
       "text": "Accept the Roomba+ picker mapping, regression test and documentation corrections as submitted, subject to full verification and review. No changes are requested from the contributor.",
       "evidence": "Contributor johnnyh1975 confirmed v1.25.0-alpha.254.1 in #issuecomment-8195182980 (card picker selects vacuum_platform: johnnyh1975/ha_roomba_plus with rooms map, Clean room mode, and no console errors). Replacement PR #257 merged at fe541fe7a5affc3eb11833429774d6fd89521c39 and shipped in published stable release v1.25.0 with the uploaded xiaomi-vacuum-map-card.js asset and matching docs/platforms.md and docs/templates/johnnyh1975RoombaPlus.md."
+    },
+    {
+      "at": "2026-12-31T17:42:43Z",
+      "by": "workflow:58716c0b65d95ef40dbfdedaf846037c",
+      "text": "Accept the Roomba+ picker mapping, regression test and documentation corrections as submitted, subject to full verification and review. No changes are requested from the contributor.",
+      "evidence": "johnnyh1975 confirmed in #issuecomment-8195182980 that a new picker card gets vacuum_platform: johnnyh1975/ha_roomba_plus, where 1.24.1 gave Xiaomi Miio (real Roomba+ integration, simulated robots). Replacement PR #257 merged as fe541fe7, which is in stable v1.25.0, and the published xiaomi-vacuum-map-card.js contains the mapping. On v1.25.0 the roomba_plus regression test passes and fails with Xiaomi Miio when the mapping is removed. The detection table and guide name the same platform, and both YAML examples validate and resolve to roomba_plus.clean_room."
     }
   ],
   "flags": [
@@ -263,6 +269,11 @@
       "at": "2026-12-31T17:40:02Z",
       "by": "workflow:58716c0b65d95ef40dbfdedaf846037c",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T17:42:43Z",
+      "by": "workflow:58716c0b65d95ef40dbfdedaf846037c",
+      "action": "position"
     }
   ],
   "pending": {
