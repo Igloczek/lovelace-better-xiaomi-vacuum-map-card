@@ -1,0 +1,12 @@
+{
+    "entity": {
+        "sensor": {
+            "status": {
+                "state": {
+                    "charging": "Charging",
+                    "segment_cleaning": "Segment cleaning"
+                }
+            }
+        }
+    }
+}

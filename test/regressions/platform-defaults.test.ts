@@ -77,10 +77,13 @@ function registry(entityId: string, uniqueId: string, platform = "integration"):
 
 /**
  * A unique id a real integration would publish for `regex`: the pattern inside an id, or at its
- * start or end when the pattern is anchored there.
+ * start or end when the pattern is anchored there. Look-arounds and optional groups add nothing.
  */
 function uniqueIdFor(regex: string): string {
-    const literal = regex.replace(/[\^$]/g, "");
+    const literal = regex
+        .replace(/\(\?[!=][^)]*\)/g, "")
+        .replace(/\([^)]*\)\?/g, "")
+        .replace(/[\^$]/g, "");
     const prefix = regex.startsWith("^") ? "" : "a1b2c3_";
     const suffix = regex.endsWith("$") ? "" : "_x9";
     return `${prefix}${literal}${suffix}`.replace(/__+/g, "_");

@@ -39,7 +39,7 @@ This file adds only what is specific to Better Xiaomi Vacuum Map Card.
 - **New platform requests:** platform templates come from upstream (`docs/platforms.md`). Check it
   first: the platform may already be supported. Otherwise say what the card can do with the generic
   setup and what the request still needs.
-- **Data requests:** issues the maintainer opened to collect data from users (#48, #50–#53) wait for
+- **Data requests:** issues the maintainer opened to collect data from users (#48, #50–#52) wait for
   outside comments. Record data that arrives in the ledger and tell `Chief of staff` so it can pick
   up the unblocked work. A new data-request issue or doc leads with one short prompt for the user's AI
   agent that links the issue and does not restate it or explain access tokens (example: #50); the
