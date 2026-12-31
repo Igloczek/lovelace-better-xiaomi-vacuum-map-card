@@ -4,7 +4,8 @@ import type { HomeAssistantFixed } from "../types/fixes";
 import type { MapMode } from "../model/map_mode/map-mode";
 import { EVENT_SERVICE_CALL, EVENT_SERVICE_CALL_GET } from "../const";
 import { dispatchEditorEvent, isRequestFor, readEditorEvent } from "./editor-protocol";
-import { prepareActiveRoomRun, startActiveRoomRun } from "./active-run";
+import { getShownMap, prepareActiveRoomRun, startActiveRoomRun } from "./active-run";
+import { AMBIGUOUS_RUN_MAP, UNKNOWN_RUN_FLOOR } from "../model/active-room-run";
 import type { ServiceCall } from "../model/map_mode/service-call";
 import { SelectionType } from "../model/map_mode/selection-type";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
@@ -22,11 +23,16 @@ import {
     ACTION_REFUSAL_MS,
     showActionFeedback,
 } from "./action-feedback";
-import { getUsableSelectedRooms } from "./selection";
+import {
+    clearRoomSelection,
+    rebuildSelection,
+    getUsableSelectedRooms,
+    selectionChanged,
+    setCurrentMode,
+} from "./selection";
 import { ACTIVITY_SUCCESS_MS, ActivityHandle, beginActivity } from "./control-activity";
 import { getUnsendableRoomIds } from "./rooms";
-import { selectionChanged } from "./selection";
-import { setCurrentMode } from "./selection";
+import { getCameraReportedMapId } from "./map-view";
 
 /** How long the run button keeps its icon-only success (a check), in ms: every control's. */
 export const RUN_FEEDBACK_MS = ACTIVITY_SUCCESS_MS;
@@ -129,9 +135,28 @@ export async function handleServiceCallGet(card: XiaomiVacuumMapCard, e?: Event)
     answer({ serviceCall: JSON.stringify(serviceCalls.length === 1 ? serviceCalls[0] : serviceCalls, null, 2) });
 }
 
+const pendingMaps = new WeakMap<XiaomiVacuumMapCard, { camera?: string; lastFloor?: string }>();
+
+export function updatePendingRunMap(card: XiaomiVacuumMapCard): void {
+    const pending = pendingMaps.get(card);
+    if (!pending?.camera) return;
+    const floor = getCameraReportedMapId(card._hass?.states[pending.camera]?.attributes);
+    if (!floor || floor === pending.lastFloor) return;
+    const previous = pending.lastFloor;
+    pending.lastFloor = floor;
+    if (!previous) return;
+    const visible = card._getCurrentPreset()?.map_source.camera === pending.camera;
+    const mode = card._getCurrentMode();
+    if (visible && mode?.selectionType === SelectionType.ROOM && !mode.hasPredefinedRooms()) {
+        clearRoomSelection(card);
+        rebuildSelection(card);
+    }
+}
+
 export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): Promise<void> {
     const currentPreset = card._getCurrentPreset();
     const currentMode = card._getCurrentMode();
+    const { presetIndex, selectedMode, selectionRevision } = card;
     // One run at a time, from the first tap until Home Assistant answered: a templated mode
     // renders through the websocket first, so a guard placed after the render would let a quick
     // second tap render and send the same run again once the first call finished. The spinning
@@ -180,7 +205,10 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         try {
             sent = await sendSelection(card, hass, currentPreset, currentMode, selection, variables, showOnly);
         } finally {
-            if (!showOnly) card.serviceCallInFlight = false;
+            if (!showOnly) {
+                pendingMaps.delete(card);
+                card.serviceCallInFlight = false;
+            }
         }
         if (!sent) {
             activity?.failed();
@@ -200,7 +228,9 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
             });
         }
     }
-    if (currentPreset?.clean_selection_on_start ?? true) {
+    // Switching away and back starts a fresh selection even when both indices match again.
+    const sameMode = card.presetIndex === presetIndex && card.selectedMode === selectedMode;
+    if (sameMode && card.selectionRevision === selectionRevision && (currentPreset?.clean_selection_on_start ?? true)) {
         setCurrentMode(card, card.selectedMode);
     }
     selectionChanged(card);
@@ -235,6 +265,10 @@ async function sendSelection(
         currentMode.isManualRectangleSelection() && (preset.clean_selection_on_start ?? true)
             ? card.selectedManualRectangles.map(r => ({ zone: r.vacuumZone, angle: r.angle }))
             : [];
+    // Another preset can be opened during the template render; the run belongs to this map.
+    const shownMap = getShownMap(card);
+    const pending = { camera: shownMap.camera, lastFloor: shownMap.mapId };
+    if (!showOnly) pendingMaps.set(card, pending);
     let serviceCalls: ServiceCall[];
     try {
         serviceCalls = await currentMode.getServiceCalls(hass, entity, selection, card.repeats, {
@@ -252,9 +286,9 @@ async function sendSelection(
     // The run's baseline is the state shown when the call goes out, not when it is answered.
     const run =
         runRoomIds.length > 0
-            ? prepareActiveRoomRun(card, entity, runRoomIds, currentMode)
+            ? prepareActiveRoomRun(card, entity, runRoomIds, currentMode, undefined, shownMap)
             : runZones.length > 0
-              ? prepareActiveRoomRun(card, entity, [], currentMode, runZones)
+              ? prepareActiveRoomRun(card, entity, [], currentMode, runZones, shownMap)
               : undefined;
     // A sequence goes out one call at a time, each after Home Assistant accepted the one before; a
     // failed step stops the rest, so a vacuum never gets a start without the zone it was given.
@@ -271,7 +305,14 @@ async function sendSelection(
     }
     // Accepted: the run button shows it (a check), right where the user tapped.
     forwardHaptic("success");
-    if (run) startActiveRoomRun(card, run);
+    if (run) {
+        // The same camera can switch floors before its first report.
+        if (shownMap.camera && shownMap.mapId === undefined) {
+            if (pending.lastFloor !== undefined) run.map = AMBIGUOUS_RUN_MAP;
+            else run.mapId = UNKNOWN_RUN_FLOOR;
+        }
+        startActiveRoomRun(card, run);
+    }
     return true;
 }
 

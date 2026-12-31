@@ -207,14 +207,13 @@ export class Room extends PredefinedMapObject {
      */
     private _state(): { stale: boolean; highlighted: boolean; runOrder: number; order: number } {
         const stale = this.stale;
-        // Rooms are sent in click order, so a selected room shows its position in that order. Once
-        // a run has started and the selection is cleared, the rooms of that run look exactly as they
-        // did when selected, numbers included, until the vacuum is done. A tap either is refused
-        // (rooms locked) or drops the run first (see `click`), so the two sources never mix.
-        // The numbers are drawn only where the platform follows the order (see
-        // `MapMode.showsRoomOrder`); elsewhere the rooms are highlighted without a number.
-        const runOrder = this._selected ? 0 : this._context.activeRoomOrder().indexOf(String(this._config.id)) + 1;
-        const position = this._selected ? this._context.selectedRooms().indexOf(this) + 1 : runOrder;
+        // A selection edited during dispatch can outlive the call. Only rooms actually sent
+        // get a run number. Other selected rooms keep their check until the run ends.
+        const activeOrder = this._context.activeRoomOrder();
+        const sentPosition = activeOrder.indexOf(String(this._config.id)) + 1;
+        const runOrder = this._selected ? 0 : sentPosition;
+        const position =
+            this._selected && !activeOrder.length ? this._context.selectedRooms().indexOf(this) + 1 : sentPosition;
         const order = this._context.showRoomOrder() ? position : 0;
         // A room that cannot be cleaned is never drawn as selected, or the card would look ready to
         // send a selection that the service call drops (an empty room list).
