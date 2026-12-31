@@ -180,7 +180,7 @@ E2E_CONTAINER=xvmc-e2e-harness E2E_HA_PORT=8162 COMPOSE_PROJECT_NAME=xvmc-harnes
   npm run e2e:down
 ```
 
-The instance runs the Home Assistant image pinned in `compose.yaml` (2026.12.3). The card supports
+The instance runs the Home Assistant image pinned in `compose.yaml` (2026.12.4). The card supports
 2026.11 and later, so a bump of that pin also runs the whole suite, both engines, on 2026.11.0: change
 the tag in `compose.yaml` locally for that run and put it back.
 
@@ -210,7 +210,7 @@ The manual steps below do the same thing and remain useful for a single step; th
 ```sh
 npm run build
 export XVMC_CONTAINER_USER="$(id -u):$(id -g)"   # rootful Docker only; see below
-docker compose -f test/e2e/compose.yaml up -d      # Home Assistant 2026.12.3 on $E2E_HA_PORT
+docker compose -f test/e2e/compose.yaml up -d      # Home Assistant 2026.12.4 on $E2E_HA_PORT
 node test/e2e/setup.cjs                            # onboarding + storage dashboards
 node test/e2e/connect-github.cjs --restart         # Marketplace GitHub token (GITHUB_TOKEN or gh auth)
 node test/e2e/marketplace-install.cjs              # install from the repository URL (proves the path)

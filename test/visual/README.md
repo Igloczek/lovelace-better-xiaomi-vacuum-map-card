@@ -334,8 +334,8 @@ commit needs a sentence in the pull request explaining what changed in the image
   the reports owned by you, like CI's `--user 1001`. Without it the container runs as root and
   leaves root-owned files in the checkout, which needs a `sudo chown -R` to clean up. The container
   user does not need to own `/ms-playwright`: the image's browsers are readable by every user.
-- **Version bump:** bumping `@playwright/test` means bumping the image tag and `PLAYWRIGHT_VERSION`
-  in `.github/workflows/visual.yml` and regenerating **every** baseline in the new image. The
+- **Version bump:** bumping `@playwright/test` means bumping the image tag, its digest and
+  `PLAYWRIGHT_VERSION` in `.github/workflows/visual.yml` and regenerating **every** baseline in the new image. The
   workflow deliberately has no `playwright install` step, so a version mismatch fails loudly
   (`Executable doesn't exist`, or the explicit guard step) instead of silently downloading a
   different Chromium into the old image and comparing against older baselines.

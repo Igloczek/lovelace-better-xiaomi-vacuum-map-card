@@ -1,17 +1,50 @@
 name: Validate HACS
 
+# Documentation and agent files are checked locally before a push, not here
+# (.agent/oss/topics/engineering.md, "Changes"). Keep the list the same in build.yml, hacs.yaml and
+# visual.yml. On pull requests it is safe only while master requires no status check.
 on:
   push:
+    paths-ignore:
+      - '.agent/**'
+      - 'AGENTS.md'
+      - 'CHANGELOG.md'
+      - 'CONTRIBUTING.md'
+      - 'FORK.md'
+      - 'README.md'
+      - 'RELEASING.md'
+      - 'ROADMAP.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/triage.md'
   pull_request:
+    paths-ignore:
+      - '.agent/**'
+      - 'AGENTS.md'
+      - 'CHANGELOG.md'
+      - 'CONTRIBUTING.md'
+      - 'FORK.md'
+      - 'README.md'
+      - 'RELEASING.md'
+      - 'ROADMAP.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/triage.md'
+
+permissions:
+  contents: read
 
 jobs:
   validate:
     # hacs/action validates the repository the pull request's head is in, so a fork's PR would fail on the fork's tree.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Validate HACS
         # Pinned: an unpinned @main changes the check under every run. This is main as of 2026-06-08.
