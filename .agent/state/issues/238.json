@@ -115,6 +115,14 @@
       "evidence": "The shared-ID switch and blank-image regressions failed on master and passed on bee002b9. The published alpha tag matches that commit, and the downloadable card carries the alpha version.",
       "newEvidence": "Review of #245 at bee002b9 cleared, all eight checks passed, and v1.25.0-alpha.238.1 was published and verified.",
       "replaces": "Keep the camera reset and refresh fallback outlines on a new snapshot when detection fails. PR #245 still needs review of the new head and an alpha before confirmation."
+    },
+    {
+      "at": "2026-12-31T19:07:19Z",
+      "by": "workflow:d54236200877f5ae69f8f6281b3b2aa3",
+      "text": "Close #238 as a duplicate of #245, which carries the contributor's commit and shipped in v1.26.0. Switching to a preset with another camera now drops the previous camera's detected outlines and tap areas at once, before the new image loads. Presets that share a camera keep theirs. No contributor confirmation is required for this fix, and none is claimed. No changes are needed from the contributor.",
+      "evidence": "#245 merged as dd80f251 with co-author credit and is in v1.26.0. In test/regressions/preset-switch-room-outlines.test.ts, the camera switch with swapped room ids and the blank second image with equal geometry both fail on the commit before the merge; all 5 tests in the file pass on the v1.26.0 source. These are simulated card tests; the contributor has not confirmed the fix on their setup.",
+      "newEvidence": "Replacement PR #245 was merged on 2026-12-29 and shipped in v1.26.0 on 2026-12-31. The maintainer's 2026-12-29 decision, which names this pull request, lets logic fixes proven by our own red-first test ship without the reporter's confirmation, so keeping both pull requests open for an alpha confirmation no longer applies. The test build v1.25.0-alpha.238.1 has been removed.",
+      "replaces": "Keep the camera reset and refresh fallback outlines on a new snapshot when detection fails. PR #245 is now available for testing as v1.25.0-alpha.238.1. Keep both pull requests open pending contributor confirmation on #238."
     }
   ],
   "flags": [],
@@ -276,6 +284,11 @@
       "at": "2026-12-31T19:05:01Z",
       "by": "workflow:d54236200877f5ae69f8f6281b3b2aa3",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T19:07:19Z",
+      "by": "workflow:d54236200877f5ae69f8f6281b3b2aa3",
+      "action": "position"
     }
   ],
   "pending": {
