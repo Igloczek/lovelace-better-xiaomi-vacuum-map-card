@@ -20,7 +20,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-31T16:54:25Z",
+      "by": "workflow:d10d7c466a3b4f50113625cac943c252",
+      "text": "Accept: generated cards on the core Roborock integration should include status and battery tiles by default, read from the vacuum's own status and battery sensors. The registry data received is enough to start; no new configuration option is needed.",
+      "evidence": "The generator creates these tiles only from vacuum attributes that core Roborock no longer publishes. Registry dumps from three users (#53, #120, #151) all contain `status_<serial>` and `battery_<serial>` sensors. In a temporary test using the real generator and tile component with synthetic states, anchored patterns selected the right sensors in all three registries, in both orders; unanchored ones could select the mop-attached or charging sensor. Not tested on a real Roborock."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -34,6 +41,11 @@
       "at": "2026-12-31T16:51:16Z",
       "by": "workflow:d10d7c466a3b4f50113625cac943c252",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T16:54:25Z",
+      "by": "workflow:d10d7c466a3b4f50113625cac943c252",
+      "action": "position"
     }
   ]
 }
