@@ -20,9 +20,9 @@
       "summary": "With an additional preset open, a change in another preset's `conditions` did not refresh the card, so the preset list stayed outdated.",
       "status": "test-passing",
       "evidence": {
-        "at": "2026-12-26T20:07:08Z",
-        "by": "workflow:dbbb0aa41238a4667a93d3131d6f9ee2/agent",
-        "test": "test/regressions/preset-availability-refresh.test.ts at 4c9657f4 using the contributor’s A/B/C fixture. With B selected, both C visibility transitions failed on master 9d87e71e and passed immediately on the alpha head with B still selected."
+        "at": "2026-12-31T19:02:46Z",
+        "by": "workflow:650947ba330040489c623aaa0172a586/agent",
+        "test": "test/regressions/preset-availability-refresh.test.ts"
       },
       "log": [
         {
@@ -54,6 +54,12 @@
           "at": "2026-12-26T20:07:08Z",
           "by": "workflow:dbbb0aa41238a4667a93d3131d6f9ee2/agent",
           "test": "test/regressions/preset-availability-refresh.test.ts at 4c9657f4 using the contributor’s A/B/C fixture. With B selected, both C visibility transitions failed on master 9d87e71e and passed immediately on the alpha head with B still selected."
+        },
+        {
+          "status": "test-passing",
+          "at": "2026-12-31T19:02:46Z",
+          "by": "workflow:650947ba330040489c623aaa0172a586/agent",
+          "test": "test/regressions/preset-availability-refresh.test.ts"
         }
       ],
       "commit": "2150bc6251282903d7619a91daa5fb843f679ccc"
@@ -201,6 +207,11 @@
       "at": "2026-12-31T19:02:32Z",
       "by": "workflow:650947ba330040489c623aaa0172a586",
       "action": "position"
+    },
+    {
+      "at": "2026-12-31T19:02:46Z",
+      "by": "workflow:650947ba330040489c623aaa0172a586/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
