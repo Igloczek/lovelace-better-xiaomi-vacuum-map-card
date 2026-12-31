@@ -17,11 +17,11 @@
     {
       "id": "original",
       "summary": "Rooms selected on the map card stay private to the card, so another card on the same dashboard (such as an integration card's start dialog) cannot use them without making the user pick the same rooms a second time. Reporter asks for a supported way for other dashboard cards to know when the selection changes or is cleared (proposing a bubbling, composed CustomEvent carrying entity, camera, selection type, and selected IDs in tapped order, and offering to open a PR once the API is decided).",
-      "status": "test-passing",
+      "status": "fix-in-build",
       "evidence": {
-        "at": "2026-12-29T18:33:31Z",
+        "at": "2026-12-31T23:50:31Z",
         "by": "Build #259",
-        "test": "test/regressions/public-selection-event.test.ts"
+        "version": "v1.28.0-alpha.259.1"
       },
       "log": [
         {
@@ -29,6 +29,12 @@
           "at": "2026-12-29T18:33:31Z",
           "by": "Build #259",
           "test": "test/regressions/public-selection-event.test.ts"
+        },
+        {
+          "status": "fix-in-build",
+          "at": "2026-12-31T23:50:31Z",
+          "by": "Build #259",
+          "version": "v1.28.0-alpha.259.1"
         }
       ]
     }
@@ -62,6 +68,11 @@
     },
     {
       "at": "2026-12-29T18:33:31Z",
+      "by": "Build #259",
+      "action": "item set original"
+    },
+    {
+      "at": "2026-12-31T23:50:31Z",
       "by": "Build #259",
       "action": "item set original"
     }
