@@ -35,6 +35,33 @@ calibration_source:
 
 If you would like, you can hit generate static config. Then, you can set the map_source to the core roborock image instead. Note: If your map changes significantly or if your rooms change, it will not updated, so this really shouldn't be needed.
 
+## Tiles
+
+Without `tiles` (or with `append_tiles: true`) the card shows these tiles. It finds the sensors on the vacuum's device, so there are no entity ids to look up. A disabled sensor has no tile.
+
+| Tile | Source |
+|---|---|
+| `fan_speed` | The vacuum's fan speed |
+| `status` | Status sensor, in Home Assistant's own words (such as "Segment cleaning") |
+| `battery_level` | Battery sensor, with Home Assistant's battery icon for its level |
+| `main_brush_left`, `side_brush_left`, `filter_left`, `sensor_dirty_left` | Hours left before each part needs care |
+| `cleaning_count` | Number of cleanings in total |
+| `cleaned_area`, `cleaning_time` | Area and time of the current or last run |
+
+Some models report mopping statuses that Home Assistant has no text for yet. Those show as Home Assistant shows them, for example `segment_mopping`.
+
+With `append_tiles: true`, your own status or battery tile appears next to the generated one unless it has the same `tile_id` (`status` or `battery_level`). To hide a generated tile:
+
+```yaml
+append_tiles: true
+tiles:
+  - tile_id: status
+    replace_config: true
+    remove: true
+```
+
+More options are in [Tile list entry options](../configuration.md#tile-list-entry-options).
+
 ## Available templates
 
 * ### Room cleaning (`vacuum_clean_segment`)
