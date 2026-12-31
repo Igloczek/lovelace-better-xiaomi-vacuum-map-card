@@ -71,6 +71,14 @@
       "evidence": "Mounted-card tests reproduced English for all three locales with the old lookup. All six cases passed on edc1687b. The published bundle contains the expected version and all three aliases.",
       "newEvidence": "When we last replied, there was no alpha to test. Replacement PR #251 now has a published test build, v1.25.0-alpha.234.1, from edc1687b.",
       "replaces": "Keep the contributor’s exact aliases for Home Assistant’s active language, the stored language used by the card picker and explicit card language overrides. Map nb to Norwegian Bokmål, zh-Hans to Simplified Chinese and es-419 to general Spanish. Clarify the shared translations in the docs and add mounted-card, fallback and override tests. No new setting is needed. A generic regional fallback could select the wrong Chinese script. Carry the contributor’s reviewed commit, tests and documentation together in a replacement PR in this repository based on current master. Keep #234 open for testing. The contributor needs to take no action now."
+    },
+    {
+      "at": "2026-12-31T18:46:59Z",
+      "by": "workflow:215ab8a2e686958c6f20f4cb9e44ca54",
+      "text": "Keep the contributor’s exact aliases for Home Assistant’s active language, the stored language used by the card picker and explicit card language overrides. Map nb to Norwegian Bokmål, zh-Hans to Simplified Chinese and es-419 to general Spanish. No new setting is needed. A generic regional fallback could select the wrong Chinese script. The contributor’s commit, our tests and the documentation were merged together through #251 and shipped in v1.26.0, so #234 closes in favour of #251. No alpha test is needed from the contributor.",
+      "evidence": "#251 merged the contributor’s commit with co-author credit, and it is in v1.26.0. The mounted-card tests for nb, zh-Hans and es-419 show English without the aliases and the translated texts with them; all 78 language tests pass on the released code. The published v1.26.0 file contains all three aliases.",
+      "newEvidence": "When we last replied, #251 was unmerged and we asked for a test of v1.25.0-alpha.234.1. Since then #251 was merged, the fix shipped in the stable v1.26.0, and that test build was removed. Our own test reproduces the reported failure, so the fix no longer waits for an alpha confirmation.",
+      "replaces": "Keep the contributor’s exact aliases for Home Assistant’s active language, the stored language used by the card picker and explicit card language overrides. Map nb to Norwegian Bokmål, zh-Hans to Simplified Chinese and es-419 to general Spanish. Clarify the shared translations in the docs and add mounted-card, fallback and override tests. No new setting is needed. A generic regional fallback could select the wrong Chinese script. Carry the contributor’s reviewed commit, tests and documentation together in a replacement PR in this repository based on current master. Keep #234 open for testing. Ask the contributor to try v1.25.0-alpha.234.1 with their Home Assistant locale and no card language override, then report the version, locale and result for zone cleaning, battery and locate."
     }
   ],
   "flags": [],
@@ -192,6 +200,11 @@
       "at": "2026-12-31T18:44:44Z",
       "by": "workflow:215ab8a2e686958c6f20f4cb9e44ca54",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T18:46:59Z",
+      "by": "workflow:215ab8a2e686958c6f20f4cb9e44ca54",
+      "action": "position"
     }
   ],
   "pending": {
