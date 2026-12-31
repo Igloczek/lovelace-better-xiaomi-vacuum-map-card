@@ -41,10 +41,11 @@ export function getRoomRunModeKey(mode: MapMode): string {
  * camera show the same map, so they share its run, and a camera that switches between the maps of
  * a multi-map vacuum tells them apart by its map id attribute.
  */
-function getShownMap(card: XiaomiVacuumMapCard): { map: string; mapId: string | undefined } {
+export function getShownMap(card: XiaomiVacuumMapCard) {
     const source = card._getCurrentPreset()?.map_source;
     const camera = source?.camera;
     return {
+        camera,
         map: roomRunModeKey(camera ? ["camera", camera] : ["image", source?.image ?? ""]),
         mapId: camera ? getCameraReportedMapId(card._hass?.states[camera]?.attributes) : undefined,
     };
@@ -112,7 +113,8 @@ export function dismissActiveRoomRun(card: XiaomiVacuumMapCard): void {
  * The run a room service call is about to start, taken just before the call is sent: its start
  * time, and the vacuum's state and `last_changed` as shown then. A fast integration can report
  * `cleaning` before Home Assistant answers the call, so a baseline taken after the answer would
- * mistake the real start for the state shown at Start.
+ * mistake the real start for the state shown at Start. `shownMap` is the map the selection was made
+ * on, when the card may show another one by now.
  */
 export function prepareActiveRoomRun(
     card: XiaomiVacuumMapCard,
@@ -120,9 +122,10 @@ export function prepareActiveRoomRun(
     roomIds: string[],
     mode: MapMode,
     zones?: ActiveRunZone[],
+    shownMap = getShownMap(card),
 ): ActiveRoomRun {
     const stateObj = card._hass?.states[entity];
-    const { map, mapId } = getShownMap(card);
+    const { map, mapId } = shownMap;
     return {
         entity,
         roomIds,
