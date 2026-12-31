@@ -79,6 +79,14 @@
       "by": "workflow:a4d873f023ac41f1b821f7973e3fd08e",
       "text": "Keep the PR’s capture of the starting map before template rendering. With automatic clearing enabled, preserve only fresh selections made after Clear or a mode or preset switch, including switching away and back. When Home Assistant accepts the run, clear the submitted selection even after same-mode edits, repeat changes or a configuration refresh. No contributor action is needed.",
       "evidence": "Three delayed-response tests failed on 88f92e45 and passed on 7584b0c7. The new selection survived. With cleaning_order enabled, the two-camera test showed run numbers for the submitted rooms only on the starting map."
+    },
+    {
+      "at": "2026-12-31T19:12:11Z",
+      "by": "workflow:320ca43ff7992add3e0bc547137fc4f0",
+      "text": "Close #239 as a duplicate of #248, which carries the contributor's commit and shipped in v1.26.0. The run stays on the map where Start was pressed, including with a templated service call. With automatic clearing enabled, a fresh selection made after Clear or a mode or preset switch is kept, while the submitted selection is cleared when Home Assistant accepts the run, even after same-mode edits, repeat changes or a configuration refresh. No contributor confirmation is required for this fix, and none is claimed. No changes are needed from the contributor.",
+      "evidence": "#248 merged as 714ef268 with co-author credit and is in v1.26.0. In test/regressions/run-in-flight-switch.test.ts, the tests for keeping a selection made in another mode and for showing a templated run only on its original floor both fail on the commit before the merge; all 20 tests in the file pass on the v1.26.0 source. These are simulated card tests; the contributor has not confirmed the fix on their setup.",
+      "newEvidence": "Replacement PR #248 was merged and shipped in v1.26.0 on 2026-12-31. The maintainer's 2026-12-29 decision, which names this pull request, lets logic fixes proven by our own red-first test ship without the reporter's confirmation, so the earlier request to confirm the test build no longer applies. The test build v1.25.0-alpha.239.1 has been removed.",
+      "replaces": "Keep the PR’s capture of the starting map before template rendering. With automatic clearing enabled, preserve only fresh selections made after Clear or a mode or preset switch, including switching away and back. When Home Assistant accepts the run, clear the submitted selection even after same-mode edits, repeat changes or a configuration refresh. No contributor action is needed."
     }
   ],
   "flags": [],
@@ -210,6 +218,11 @@
       "at": "2026-12-31T19:09:46Z",
       "by": "workflow:320ca43ff7992add3e0bc547137fc4f0",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T19:12:11Z",
+      "by": "workflow:320ca43ff7992add3e0bc547137fc4f0",
+      "action": "position"
     }
   ],
   "pending": {
