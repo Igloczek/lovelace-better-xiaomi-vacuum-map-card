@@ -65,6 +65,12 @@
       "by": "workflow:f231ff10a490eafec5bf5a8a24185fac",
       "text": "Keep the contributor’s reciprocal wheel scaling. Replace the shared rounding tolerance with exact wheel scale limits while preserving pointer anchoring. Include regression coverage for both limits from intermediate scales. No action is needed from the contributor.",
       "evidence": "Pre-release v1.25.0-alpha.240.1 is published from verified commit 98a92ca2 on replacement PR #249 (opened because push access to the contributor's fork was denied), with xiaomi-vacuum-map-card.js attached and all checks green (Build, Validate HACS, Chromium+WebKit visual tests, and CodeRabbit)."
+    },
+    {
+      "at": "2026-12-31T19:19:00Z",
+      "by": "workflow:2894fa519de6ab38ed2056fcec514055",
+      "text": "Keep the contributor’s reciprocal wheel scaling. Replace the shared rounding tolerance with exact wheel scale limits while preserving pointer anchoring. Include regression coverage for both limits from intermediate scales. No action is needed from the contributor.",
+      "evidence": "The contributor's commit and the exact limits were merged through #249 (95fbf330), with the contributor as co-author, and shipped in v1.26.0. All 8 wheel-limit tests in test/visual/zoom-anchor.spec.ts fail in Chromium on the commit before the merge and pass on the released source in Chromium and WebKit. The contributor has not confirmed it."
     }
   ],
   "flags": [],
@@ -166,6 +172,11 @@
       "at": "2026-12-31T19:14:51Z",
       "by": "workflow:2894fa519de6ab38ed2056fcec514055",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T19:19:00Z",
+      "by": "workflow:2894fa519de6ab38ed2056fcec514055",
+      "action": "position"
     }
   ],
   "pending": {
