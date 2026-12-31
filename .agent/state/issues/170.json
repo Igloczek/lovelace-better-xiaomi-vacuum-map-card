@@ -6,7 +6,10 @@
   "kind": "issue",
   "reporter": "Igloczek",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:6c599c8e2c83afae820059e29657b732",
+    "since": "2026-12-31T21:18:39Z"
+  },
   "resolution": "answer",
   "problem": "tracker of upstream issues fixed here",
   "acceptance": "maintainer's own tracker: stays open while upstream reporters are pointed here; no reporter confirmation applies",
@@ -26,6 +29,11 @@
       "at": "2026-12-13T15:33:50Z",
       "by": "Chief of staff",
       "action": "init"
+    },
+    {
+      "at": "2026-12-31T21:18:39Z",
+      "by": "workflow:6c599c8e2c83afae820059e29657b732",
+      "action": "claim"
     }
   ]
 }
