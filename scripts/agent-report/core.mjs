@@ -262,7 +262,7 @@ const DROP_KEYS =
 
 // A sensor named after one of these holds the private value as its state (`sensor.vacuum_wifi_ssid`).
 const PRIVATE_SENSOR =
-    /(?:^|_)(?:b?ssid|(?:wifi|network|host)_?name|serial(?:_?number)?|sn|mac(?:_address)?|ip(?:_address)?|token)(?:_\d+)?$/;
+    /(?:^|_)(?:b?ssid|(?:wi_?fi|network|host)_?name|serial(?:_?(?:number|no))?|sn|mac(?:_address)?|ip(?:_address)?|token)(?:_\d+)?$/;
 
 function isPrivateSensor(id, entry) {
     const [domain, name] = id.split(".");
@@ -318,20 +318,24 @@ function scrubString(s, tally) {
             return repl.replace("$1", args[1] ?? "");
         });
     }
-    return out.replace(IPV6_CANDIDATE, chunk => {
+    return out.replace(IPV6_CANDIDATE, (chunk, offset, whole) => {
         const address = chunk.replace(/(?<!:):$/, "");
-        if (!isLikelyIPv6(address)) return chunk;
+        const isSlice = /^[\d:]+$/.test(address) && /[\w)\]]\[\s*$/.test(whole.slice(Math.max(0, offset - 8), offset));
+        if (isSlice || !isLikelyIPv6(address)) return chunk;
         tally.ipv6 = (tally.ipv6 ?? 0) + 1;
         return `<ip>${chunk.slice(address.length)}`;
     });
 }
 
-const IPV6_CANDIDATE = /(?<![0-9A-Za-z])[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{0,4}){2,8}(?![0-9A-Za-z])/g;
+const IPV6_CANDIDATE =
+    /(?<![0-9A-Za-z])(?:[0-9A-Fa-f]{1,4}(?=:[0-9A-Fa-f]{0,4}:)|:(?=:))(?::[0-9A-Fa-f]{0,4}){1,8}(?![0-9A-Za-z])/g;
 
-// CSS pseudo-elements and template slices (`d::bef`, `10::2`) are valid short addresses too.
+// Short text such as `d::bef` or `10::2` is a valid address too, so it needs more evidence.
 function isLikelyIPv6(text) {
+    if (!isIPv6(text)) return false;
     const groups = text.split(":");
-    return isIPv6(text) && /\d/.test(text) && (groups.length > 3 || groups[0].length > 2);
+    if (groups.filter(Boolean).length > 2) return true;
+    return /\d/.test(text) && (groups.length > 3 || groups[0].length > 2);
 }
 
 // Device-specific chunks inside unique_id values (serials, DUIDs, MAC-derived hex). The word

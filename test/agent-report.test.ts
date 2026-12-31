@@ -279,6 +279,8 @@ describe("agent report redaction", () => {
         { entity_id: "sensor.bartek_roborock_network_name" },
         { entity_id: "sensor.bartek_roborock_serialnumber" },
         { entity_id: "sensor.bartek_roborock_hostname" },
+        { entity_id: "sensor.bartek_roborock_a", original_name: "Wi-Fi name" },
+        { entity_id: "sensor.bartek_roborock_a", original_name: "Serial No" },
     ])("removes the value of a sensor that holds a network name, a host or a serial: %o", entry => {
         expect(JSON.stringify(buildReport(withSensors([{ ...entry, state: "PrivateValue" }])))).not.toContain(
             "PrivateValue",
@@ -313,23 +315,37 @@ describe("agent report redaction", () => {
         ["connect to 2001:db8::1: timed out", "connect to <ip>: timed out"],
         ["addr:fe80::1 lost", "addr:<ip> lost"],
         ["[2001:db8:0:0:0:0:0:1]:8123", "[<ip>]:8123"],
+        ["http://[2001:db8::1]:8123/ failed", "http://[<ip>]:8123/ failed"],
+        ["peer[fe80::1] lost", "peer[<ip>] lost"],
+        ["from ::ffff:c0a8:117 port 1", "from <ip> port 1"],
+        ["addr:::ffff:c0a8:117 lost", "addr:<ip> lost"],
+        ["from fdab:abcd:abcd::beef: lost", "from <ip>: lost"],
     ])("removes tokens and IPv6 addresses from logs: %s", (message, expected) => {
         expect(reportedLog(message)).toBe(expected);
     });
 
-    it.each(["ha-card::before { top: 0 }", "ha-card::after {}", "{{ x[::2] }}", "{{ x[::-1] }}", "std::vector"])(
-        "keeps styles and templates as written: %s",
-        text => {
-            const raw = rawSnapshot();
-            Object.assign(raw.cards[0].config, { card_mod: { style: text } });
-            expect(buildReport(raw).card_config.card_mod.style).toBe(text);
-        },
-    );
+    it.each([
+        "ha-card::before { top: 0 }",
+        "ha-card::after {}",
+        "{{ x[::2] }}",
+        "{{ x[::-1] }}",
+        "{{ x[100::2] }}",
+        "{{ x[100::-1] }}",
+        "{{ (x | list)[ 100::2 ] }}",
+        "d::bef",
+        "std::vector",
+    ])("keeps styles and templates as written: %s", text => {
+        const raw = rawSnapshot();
+        Object.assign(raw.cards[0].config, { card_mod: { style: text } });
+        expect(buildReport(raw).card_config.card_mod.style).toBe(text);
+    });
 
     it("stays fast on a long run of hex digits", () => {
         const payload = "ab12".repeat(50_000);
         const start = performance.now();
         reportedLog(`${payload}:${payload}`);
+        reportedLog(":".repeat(200_000));
+        reportedLog("a:".repeat(100_000));
         expect(performance.now() - start).toBeLessThan(1000);
     });
 
