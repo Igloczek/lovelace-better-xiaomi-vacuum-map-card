@@ -53,6 +53,14 @@
       "by": "workflow:61796dfa84d1c4c90e5371f24a92e372",
       "text": "Pursue the live_path fix in #235 independently of #239. Keep the reopen regression scenario and replace the 15-minute cutoff with evidence that the earlier run ended. Evaluate vacuum state history for ambiguous reopens. Without reliable evidence, preserving the path can still join separate runs, so full acceptance remains open. No changes are needed from the contributor now.",
       "evidence": "Test build v1.25.0-alpha.235.1 from replacement PR #252 (422f4e79) is published with xiaomi-vacuum-map-card.js attached and all 9 checks green; it uses Home Assistant vacuum state history to separate runs while preserving pauses, with rollback to v1.24.1 verified safe and Recorder/mixed-tab limits documented on the release page. Full acceptance remains open pending contributor confirmation."
+    },
+    {
+      "at": "2026-12-31T18:52:14Z",
+      "by": "workflow:8aabdda7a90c28de6a0151fce5f4218a",
+      "text": "Close #235 in favour of #252, which carries the contributor's commit and shipped in v1.26.0. The card separates runs using the vacuum's recorded docked or idle state instead of a 15-minute cutoff. Without Recorder history or a saved timestamp, separate runs can still appear joined, as documented. No changes are needed from the contributor.",
+      "evidence": "#252 merged as a5f124c2 with co-author credit and is in v1.26.0. test/regressions/live-path-new-run.test.ts passes all 48 cases on the release; on the source before the fix, the reported case fails by joining both runs. This is a simulated card test; the contributor has not confirmed it on their setup.",
+      "newEvidence": "The replacement PR #252 merged and shipped in v1.26.0, and the regression test reproduces the reported joining before the fix and passes on the release. The maintainer's 2026-12-29 decision, which covers this PR, lets such fixes ship without an alpha confirmation. The earlier position, to pursue the fix with acceptance still open, is therefore out of date.",
+      "replaces": "Pursue the live_path fix in #235 independently of #239. Keep the reopen regression scenario and replace the 15-minute cutoff with evidence that the earlier run ended. Evaluate vacuum state history for ambiguous reopens. Without reliable evidence, preserving the path can still join separate runs, so full acceptance remains open. No changes are needed from the contributor now."
     }
   ],
   "flags": [],
@@ -144,6 +152,11 @@
       "at": "2026-12-31T18:49:32Z",
       "by": "workflow:8aabdda7a90c28de6a0151fce5f4218a",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T18:52:14Z",
+      "by": "workflow:8aabdda7a90c28de6a0151fce5f4218a",
+      "action": "position"
     }
   ],
   "pending": {
