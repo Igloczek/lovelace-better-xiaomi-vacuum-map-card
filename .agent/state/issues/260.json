@@ -20,7 +20,14 @@
       "status": "open"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-31T17:03:47Z",
+      "by": "workflow:e2a272c2c839e00cd0ce1053b2740f80",
+      "text": "Accepted: the card should announce its current selection once when it is ready, each time it is reattached and after a preset switch, even when empty, so a recreated card clears a listener's old rooms. This belongs in PR #260 for #259 and goes to the reporter as a test build before merging.",
+      "evidence": "johnnyh1975 reported on PR #260 (2026-12-30) that a listener on window keeps the old rooms after Home Assistant recreates the card. Reproduced at 31fca1d in the DOM test harness: the listener still held the room after a new, empty card was mounted, with no new event, because emitPublicSelection in src/card/selection.ts records a first empty state without dispatching it. The API council accepted the announcement. History and back, dashboard save and leaving edit mode are not yet proven in a real Home Assistant."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -34,6 +41,11 @@
       "at": "2026-12-31T17:01:20Z",
       "by": "workflow:e2a272c2c839e00cd0ce1053b2740f80",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T17:03:47Z",
+      "by": "workflow:e2a272c2c839e00cd0ce1053b2740f80",
+      "action": "position"
     }
   ]
 }
