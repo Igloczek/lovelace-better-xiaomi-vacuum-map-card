@@ -6,7 +6,10 @@
   "kind": "issue",
   "reporter": "Igloczek",
   "affectedUsers": [],
-  "owner": null,
+  "owner": {
+    "name": "workflow:d10d7c466a3b4f50113625cac943c252",
+    "since": "2026-12-31T16:51:16Z"
+  },
   "resolution": "fix",
   "problem": "On vacuum_platform: Roborock (core integration) the generated config has no status or battery tile, because battery_level/status are no longer vacuum attributes (upstream #908, #906, #946); needs a scrubbed entity-registry dump and status strings to write the tile regexes and status mapping against",
   "acceptance": "A Roborock core user's generated config shows correct status and battery tiles (built from their own registry/state capture, kept as a test fixture)",
@@ -26,6 +29,11 @@
       "at": "2026-12-13T15:34:06Z",
       "by": "Chief of staff",
       "action": "init"
+    },
+    {
+      "at": "2026-12-31T16:51:16Z",
+      "by": "workflow:d10d7c466a3b4f50113625cac943c252",
+      "action": "claim"
     }
   ]
 }
