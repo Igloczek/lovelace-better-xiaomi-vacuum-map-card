@@ -18,7 +18,7 @@ import { createContext, selectionChanged } from "./selection";
  * calibration is valid; the image load calls this again.
  */
 export function placeDefaultRectangle(card: XiaomiVacuumMapCard): void {
-    if (!card.defaultRectanglePending) return;
+    if (card.defaultRectanglePending !== true) return;
     const mode = card._getCurrentMode();
     if (!mode?.isManualRectangleSelection() || card.selectedManualRectangles.length > 0) {
         card.defaultRectanglePending = false;

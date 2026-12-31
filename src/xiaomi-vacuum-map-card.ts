@@ -135,7 +135,7 @@ import {
 } from "./card/area-mapping";
 import { entityNamesChanged, refreshGeneratedIconsAndTiles, rememberRegistrySnapshot } from "./card/registry";
 import { cardLanguageChanged, followCardLanguage } from "./card/language";
-import { handleServiceCallGet } from "./card/run";
+import { handleServiceCallGet, updatePendingRunMap } from "./card/run";
 import { activityAt, activityStyle, resetActivities, type Activity, type ActivityState } from "./card/control-activity";
 import {
     createActionFeedback,
@@ -232,7 +232,7 @@ export class XiaomiVacuumMapCard extends LitElement {
     mapRefreshButtonEntity?: string;
     selectedManualRectangles: ManualRectangle[] = [];
     /** A fresh zone selection still waits for its default zone (see `placeDefaultRectangle`). */
-    defaultRectanglePending = false;
+    defaultRectanglePending: boolean | "preset" = false;
     selectedManualPoint?: ManualPoint;
     selectedManualPath: ManualPath = new ManualPath([], createContext(this));
     selectedPredefinedRectangles: PredefinedMultiRectangle[] = [];
@@ -270,6 +270,8 @@ export class XiaomiVacuumMapCard extends LitElement {
      * icons re-render: they treat the vacuum as starting meanwhile (see `getIconHass`).
      */
     @state() serviceCallInFlight = false;
+    /** Identifies a fresh selection across edits and rebuilds that keep it. */
+    selectionRevision = 0;
     /**
      * When the run button last sent a run (`Date.now()`), so the second tap of a double tap is not a
      * second run (`RUN_REPEAT_GUARD_MS`).
@@ -381,6 +383,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         const firstHass = !this._hass && hass;
         const oldHass = this._hass;
         this._hass = hass;
+        if (this.serviceCallInFlight) updatePendingRunMap(this);
         this.lastHassUpdate = new Date();
         if (firstHass) {
             this._firstHass();

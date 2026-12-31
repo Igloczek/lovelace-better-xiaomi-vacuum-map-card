@@ -98,6 +98,8 @@ function clearSelectionObjects(card: XiaomiVacuumMapCard): void {
  * not show the old preset's rooms, zones or points on the new preset's map.
  */
 export function clearPresetSelection(card: XiaomiVacuumMapCard): void {
+    card.defaultRectanglePending = card._getCurrentMode()?.isManualRectangleSelection() ? "preset" : false;
+    card.selectionRevision++;
     card.selectedManualRectangles = [];
     card.selectedManualPoint = undefined;
     card.selectedManualPath.clear();
@@ -113,6 +115,7 @@ export function clearPresetSelection(card: XiaomiVacuumMapCard): void {
  * not refer to the camera's metadata and survives a re-set of the same preset.
  */
 export function clearRoomSelection(card: XiaomiVacuumMapCard): void {
+    card.selectionRevision++;
     card.selectedRooms = [];
     card.selectableRooms = [];
     card.unavailableRooms = [];
@@ -156,6 +159,7 @@ export function setCurrentMode(
     let held: SelectionSnapshot | undefined;
     const maxSelections = newMode?.maxSelections;
     if (!snapshot) {
+        card.selectionRevision++;
         card.selectedManualRectangles = [];
         card.selectedManualPoint = undefined;
         card.selectedManualPath.clear();

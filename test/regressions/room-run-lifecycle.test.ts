@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ACTIVE_ROOM_RUN_STORE_KEY } from "../../src/const";
 import {
     ACTIVE_ROOM_RUN_MAX_AGE_MS,
+    AMBIGUOUS_RUN_MAP,
     ACTIVE_ROOM_RUN_START_GRACE_MS,
     ActiveRoomRun,
     advanceActiveRoomRun,
@@ -148,12 +149,16 @@ describe("isActiveRoomRunOnMap", () => {
         expect(isActiveRoomRunOnMap(run({ map: "a" }), "b", undefined)).toBe(false);
     });
 
-    it("tells apart the maps one camera reports by their map id, when both sides know it", () => {
+    it("tells apart the maps one camera reports by their map id, when the camera reports one", () => {
         expect(isActiveRoomRunOnMap(run({ map: "a", mapId: "map_id=1" }), "a", "map_id=1")).toBe(true);
         expect(isActiveRoomRunOnMap(run({ map: "a", mapId: "map_id=1" }), "a", "map_id=2")).toBe(false);
         // A camera that is unavailable for a moment reports no attributes; that is not another map.
         expect(isActiveRoomRunOnMap(run({ map: "a", mapId: "map_id=1" }), "a", undefined)).toBe(true);
-        expect(isActiveRoomRunOnMap(run({ map: "a" }), "a", "map_id=2")).toBe(true);
+        expect(isActiveRoomRunOnMap(run({ map: "a" }), "a", "map_id=2")).toBe(false);
+    });
+
+    it("never shows an ambiguous run even when the camera loses its floor id", () => {
+        expect(isActiveRoomRunOnMap(run({ map: AMBIGUOUS_RUN_MAP }), "a", undefined)).toBe(false);
     });
 
     it("shows a run stored before runs knew their map on any map", () => {
