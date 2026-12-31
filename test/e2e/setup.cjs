@@ -256,6 +256,12 @@ function renamesCard() {
     });
 }
 
+/** A core Roborock card with no `tiles` of its own: roborock-tiles.spec.ts reads the generated ones. */
+function roborockTilesCard() {
+    const { tiles, map_modes, ...config } = areaOutlinesCard(false);
+    return config;
+}
+
 /**
  * Home Assistant areas mapped to the fake vacuum's segments, the way a user assigns them in the
  * vacuum's settings: `vacuum.clean_area` resolves each area to its segments (issue #120).
@@ -827,7 +833,10 @@ async function main() {
             title: "E2E registry renames",
             config: {
                 title: "E2E registry renames",
-                views: [{ title: "Renames", path: "renames", cards: [renamesCard()] }],
+                views: [
+                    { title: "Renames", path: "renames", cards: [renamesCard()] },
+                    { title: "Roborock", path: "roborock", cards: [roborockTilesCard()] },
+                ],
             },
         },
         {

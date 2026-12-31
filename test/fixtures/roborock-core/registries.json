@@ -1,0 +1,516 @@
+{
+    "a298": [
+        {
+            "entity_id": "binary_sensor.robot_mop_attached",
+            "unique_id": "water_box_carriage_status_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "binary_sensor.robot_water_box_attached",
+            "unique_id": "water_box_status_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "binary_sensor.robot_water_shortage",
+            "unique_id": "water_shortage_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "binary_sensor.robot_cleaning",
+            "unique_id": "in_cleaning_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "binary_sensor.robot_charging",
+            "unique_id": "battery_charging_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "button.robot_reset_sensor_consumable",
+            "unique_id": "reset_sensor_consumable_serial_1",
+            "disabled_by": "integration"
+        },
+        {
+            "entity_id": "button.robot_reset_air_filter_consumable",
+            "unique_id": "reset_air_filter_consumable_serial_1",
+            "disabled_by": "integration"
+        },
+        {
+            "entity_id": "button.robot_reset_side_brush_consumable",
+            "unique_id": "reset_side_brush_consumable_serial_1",
+            "disabled_by": "integration"
+        },
+        {
+            "entity_id": "button.robot_reset_main_brush_consumable",
+            "unique_id": "reset_main_brush_consumable_serial_1",
+            "disabled_by": "integration"
+        },
+        {
+            "entity_id": "image.robot_floor1",
+            "unique_id": "serial_1_map_floor",
+            "disabled_by": "user"
+        },
+        {
+            "entity_id": "number.robot_volume",
+            "unique_id": "volume_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "%"
+        },
+        {
+            "entity_id": "select.robot_mop_intensity",
+            "unique_id": "water_box_mode_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "select.robot_mop_mode",
+            "unique_id": "mop_mode_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "select.robot_cleaning_mode",
+            "unique_id": "cleaning_mode_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "image.robot_floor1_2",
+            "unique_id": "serial_1_map_floor_2",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_main_brush_time_left",
+            "unique_id": "main_brush_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_side_brush_time_left",
+            "unique_id": "side_brush_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_filter_time_left",
+            "unique_id": "filter_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_sensor_time_left",
+            "unique_id": "sensor_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_cleaning_time",
+            "unique_id": "cleaning_time_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "min"
+        },
+        {
+            "entity_id": "sensor.robot_total_cleaning_time",
+            "unique_id": "total_cleaning_time_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_total_cleaning_count",
+            "unique_id": "total_cleaning_count_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_status",
+            "unique_id": "status_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_cleaning_area",
+            "unique_id": "cleaning_area_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "m²"
+        },
+        {
+            "entity_id": "sensor.robot_total_cleaning_area",
+            "unique_id": "total_cleaning_area_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "m²"
+        },
+        {
+            "entity_id": "sensor.robot_vacuum_error",
+            "unique_id": "vacuum_error_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_battery",
+            "unique_id": "battery_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "%"
+        },
+        {
+            "entity_id": "sensor.robot_last_clean_begin",
+            "unique_id": "last_clean_start_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_last_clean_end",
+            "unique_id": "last_clean_end_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_cleaning_progress",
+            "unique_id": "clean_percent_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "%"
+        },
+        {
+            "entity_id": "sensor.robot_current_room",
+            "unique_id": "current_room_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "switch.robot_do_not_disturb",
+            "unique_id": "dnd_switch_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "switch.robot_off_peak_charging",
+            "unique_id": "off_peak_switch_serial_1",
+            "disabled_by": "integration"
+        },
+        {
+            "entity_id": "time.robot_do_not_disturb_begin",
+            "unique_id": "dnd_start_time_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "time.robot_do_not_disturb_end",
+            "unique_id": "dnd_end_time_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "time.robot_off_peak_start",
+            "unique_id": "off_peak_start_serial_1",
+            "disabled_by": "integration"
+        },
+        {
+            "entity_id": "time.robot_off_peak_end",
+            "unique_id": "off_peak_end_serial_1",
+            "disabled_by": "integration"
+        },
+        {
+            "entity_id": "vacuum.robot",
+            "unique_id": "serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "button.robot_routine_1",
+            "unique_id": "ROUTINE1_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "button.robot_routine_2",
+            "unique_id": "ROUTINE2_serial_1",
+            "disabled_by": null
+        }
+    ],
+    "a38": [
+        {
+            "entity_id": "binary_sensor.robot_template",
+            "unique_id": "template_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "binary_sensor.robot_water_box_carriage_status",
+            "unique_id": "water_box_carriage_status_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "binary_sensor.robot_water_box_status",
+            "unique_id": "water_box_status_serial_1",
+            "disabled_by": "user"
+        },
+        {
+            "entity_id": "binary_sensor.robot_in_cleaning",
+            "unique_id": "in_cleaning_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "binary_sensor.robot_battery_charging",
+            "unique_id": "battery_charging_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "number.robot_volume",
+            "unique_id": "volume_serial_1",
+            "disabled_by": "user",
+            "unit_of_measurement": "%"
+        },
+        {
+            "entity_id": "select.robot_water_box_mode",
+            "unique_id": "water_box_mode_serial_1",
+            "disabled_by": "user"
+        },
+        {
+            "entity_id": "select.robot_selected_map",
+            "unique_id": "selected_map_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_main_brush_time_left",
+            "unique_id": "main_brush_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_side_brush_time_left",
+            "unique_id": "side_brush_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_filter_time_left",
+            "unique_id": "filter_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_sensor_time_left",
+            "unique_id": "sensor_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_cleaning_time",
+            "unique_id": "cleaning_time_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "min"
+        },
+        {
+            "entity_id": "sensor.robot_total_cleaning_time",
+            "unique_id": "total_cleaning_time_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_total_cleaning_count",
+            "unique_id": "total_cleaning_count_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_status",
+            "unique_id": "status_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_cleaning_area",
+            "unique_id": "cleaning_area_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "m²"
+        },
+        {
+            "entity_id": "sensor.robot_total_cleaning_area",
+            "unique_id": "total_cleaning_area_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "m²"
+        },
+        {
+            "entity_id": "sensor.robot_vacuum_error",
+            "unique_id": "vacuum_error_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_battery",
+            "unique_id": "battery_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "%"
+        },
+        {
+            "entity_id": "sensor.robot_last_clean_start",
+            "unique_id": "last_clean_start_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_last_clean_end",
+            "unique_id": "last_clean_end_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_current_room",
+            "unique_id": "current_room_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "switch.robot_dnd_switch",
+            "unique_id": "dnd_switch_serial_1",
+            "disabled_by": "user"
+        },
+        {
+            "entity_id": "switch.robot_off_peak_switch",
+            "unique_id": "off_peak_switch_serial_1",
+            "disabled_by": "user"
+        },
+        {
+            "entity_id": "time.robot_dnd_start_time",
+            "unique_id": "dnd_start_time_serial_1",
+            "disabled_by": "user"
+        },
+        {
+            "entity_id": "time.robot_dnd_end_time",
+            "unique_id": "dnd_end_time_serial_1",
+            "disabled_by": "user"
+        },
+        {
+            "entity_id": "time.robot_off_peak_start",
+            "unique_id": "off_peak_start_serial_1",
+            "disabled_by": "user"
+        },
+        {
+            "entity_id": "time.robot_off_peak_end",
+            "unique_id": "off_peak_end_serial_1",
+            "disabled_by": "user"
+        },
+        {
+            "entity_id": "vacuum.robot",
+            "unique_id": "serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "button.robot_reset_sensor_consumable",
+            "unique_id": "reset_sensor_consumable_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "button.robot_reset_air_filter_consumable",
+            "unique_id": "reset_air_filter_consumable_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "button.robot_reset_side_brush_consumable",
+            "unique_id": "reset_side_brush_consumable_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "button.robot_reset_main_brush_consumable",
+            "unique_id": "reset_main_brush_consumable_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "image.robot_map_floor",
+            "unique_id": "serial_1_map_floor",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "binary_sensor.robot_water_shortage",
+            "unique_id": "water_shortage_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "select.robot_cleaning_mode",
+            "unique_id": "cleaning_mode_serial_1",
+            "disabled_by": null
+        }
+    ],
+    "a27": [
+        {
+            "entity_id": "binary_sensor.robot_water_box_carriage_status",
+            "unique_id": "water_box_carriage_status_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "binary_sensor.robot_in_cleaning",
+            "unique_id": "in_cleaning_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "select.robot_water_box_mode",
+            "unique_id": "water_box_mode_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "select.robot_mop_mode",
+            "unique_id": "mop_mode_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_main_brush_time_left",
+            "unique_id": "main_brush_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_side_brush_time_left",
+            "unique_id": "side_brush_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_filter_time_left",
+            "unique_id": "filter_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_sensor_time_left",
+            "unique_id": "sensor_time_left_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "h"
+        },
+        {
+            "entity_id": "sensor.robot_cleaning_time",
+            "unique_id": "cleaning_time_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "min"
+        },
+        {
+            "entity_id": "sensor.robot_total_cleaning_count",
+            "unique_id": "total_cleaning_count_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_status",
+            "unique_id": "status_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "sensor.robot_cleaning_area",
+            "unique_id": "cleaning_area_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "m²"
+        },
+        {
+            "entity_id": "sensor.robot_battery",
+            "unique_id": "battery_serial_1",
+            "disabled_by": null,
+            "unit_of_measurement": "%"
+        },
+        {
+            "entity_id": "sensor.robot_current_room",
+            "unique_id": "current_room_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "vacuum.robot",
+            "unique_id": "serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "button.robot_reset_sensor_consumable",
+            "unique_id": "reset_sensor_consumable_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "button.robot_reset_air_filter_consumable",
+            "unique_id": "reset_air_filter_consumable_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "button.robot_reset_side_brush_consumable",
+            "unique_id": "reset_side_brush_consumable_serial_1",
+            "disabled_by": null
+        },
+        {
+            "entity_id": "button.robot_reset_main_brush_consumable",
+            "unique_id": "reset_main_brush_consumable_serial_1",
+            "disabled_by": null
+        }
+    ]
+}

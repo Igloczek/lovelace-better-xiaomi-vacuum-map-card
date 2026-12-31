@@ -186,6 +186,44 @@ describe("point placeholders follow the mode's selection type", () => {
     });
 });
 
+describe("evaluate_data_as_template without service_data", () => {
+    const start = { service: "script.start", target: { entity_id: "[[entity_id]]" }, evaluate_data_as_template: true };
+
+    it("leaves a single call unchanged and asks Home Assistant for no template", async () => {
+        const m = mode({ selection_type: "ROOM", service_call_schema: start });
+        expect(await m.getServiceCalls(noRender, ENTITY, ["1"], 1, {})).toEqual([
+            { domain: "script", service: "start", serviceData: undefined, target: { entity_id: ENTITY } },
+        ]);
+    });
+
+    it("still renders the other steps, in order", async () => {
+        const rendered: string[] = [];
+        const hass = {
+            connection: {
+                subscribeMessage: async (
+                    callback: (msg: { result: Record<string, unknown> }) => void,
+                    message: { template: string },
+                ) => {
+                    rendered.push(message.template);
+                    callback({ result: { count: 2 } });
+                    return () => undefined;
+                },
+            },
+        } as unknown as HomeAssistantFixed;
+        const clean = {
+            service: "vacuum.clean",
+            service_data: { count: "{{ 1 + 1 }}" },
+            evaluate_data_as_template: true,
+        };
+        const m = mode({ selection_type: "ROOM", service_call_schema: [start, clean] });
+        expect(await m.getServiceCalls(hass, ENTITY, ["1"], 1, {})).toEqual([
+            { domain: "script", service: "start", serviceData: undefined, target: { entity_id: ENTITY } },
+            { domain: "vacuum", service: "clean", serviceData: { count: 2 }, target: undefined },
+        ]);
+        expect(rendered).toEqual(['{"count":"{{ 1 + 1 }}"}']);
+    });
+});
+
 describe("Home Assistant version dependent payloads (Deebot / Ecovacs)", () => {
     const hassAt = (version?: string): HomeAssistantFixed =>
         ({ config: version === undefined ? {} : { version } }) as unknown as HomeAssistantFixed;

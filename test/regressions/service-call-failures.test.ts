@@ -143,6 +143,21 @@ describe("the run button", () => {
         expect(selectedIds(card)).toEqual(["1"]);
     });
 
+    it("sends a call that evaluates its data as a template but has none", async () => {
+        const { card, hass } = await mount({}, [
+            {
+                ...ROOM_MODE,
+                service_call_schema: { service: "script.clean", evaluate_data_as_template: true },
+            },
+        ]);
+        await clickRoom(card, "1");
+
+        await runSelection(card);
+
+        expect(vi.mocked(hass.callService).mock.calls[0]?.slice(0, 3)).toEqual(["script", "clean", undefined]);
+        expect(cardMessage(card)?.tone).toBe("success");
+    });
+
     it("clears the selection only after Home Assistant accepted the call", async () => {
         const { card, hass } = await mount();
         await clickRoom(card, "1");

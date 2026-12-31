@@ -21,12 +21,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.typing import ConfigType
 
 DOMAIN = "roborock"
-PLATFORMS = [Platform.SELECT, Platform.VACUUM]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.SELECT, Platform.SENSOR, Platform.VACUUM]
 CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Any(None, dict)}, extra=vol.ALLOW_EXTRA)
 
 
 def device_info() -> dict:
-    """The device both entities belong to: the card finds the select through the vacuum's device."""
+    """The device every entity belongs to: the card finds the others through the vacuum's device."""
     return {
         "identifiers": {(DOMAIN, "fake_roborock")},
         "name": "Fake Roborock",

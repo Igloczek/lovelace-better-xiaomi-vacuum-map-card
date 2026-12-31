@@ -781,7 +781,7 @@ A battery tile that is green while the vacuum charges, and red below 20 %:
 
 ```yaml
 tiles:
-  - tile_id: battery
+  - tile_id: battery_level
     entity: sensor.roborock_battery
     label: Battery
     unit: "%"

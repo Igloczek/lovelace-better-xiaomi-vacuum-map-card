@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.27.0
+
+### Added
+
+- Cards on Home Assistant's Roborock integration (`vacuum_platform: Roborock`) show status and
+  battery tiles by default. If you use `append_tiles: true` and already added your own, give yours
+  `tile_id: status` or `tile_id: battery_level` to avoid seeing two. See the
+  [Roborock page](docs/templates/Roborock.md#tiles). Thanks to cataseven.
+
+### Fixed
+
+- On the same integration, the cleaned area and cleaning time tiles always show the current or last
+  run. They could show lifetime totals before.
+- A map mode whose service call uses `evaluate_data_as_template` but has no `service_data` now runs.
+  Pressing the run button used to fail and send nothing.
+
 ## 1.26.0
 
 ### Added
