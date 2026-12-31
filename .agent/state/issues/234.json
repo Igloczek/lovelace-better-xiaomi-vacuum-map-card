@@ -216,6 +216,11 @@
       "at": "2026-12-31T18:47:09Z",
       "by": "workflow:215ab8a2e686958c6f20f4cb9e44ca54/agent",
       "action": "item set original"
+    },
+    {
+      "at": "2026-12-31T18:48:25Z",
+      "by": "workflow:215ab8a2e686958c6f20f4cb9e44ca54",
+      "action": "about to post close"
     }
   ],
   "pending": {
@@ -230,6 +235,10 @@
     "9a7dd0492053328ed174dffa9bee14e1:post": {
       "hash": "faa99fb6c3c5a81c",
       "at": "2026-12-27T08:17:45Z"
+    },
+    "215ab8a2e686958c6f20f4cb9e44ca54:close": {
+      "hash": "ae7fa97d29f1f91c",
+      "at": "2026-12-31T18:48:23Z"
     }
   }
 }
