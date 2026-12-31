@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.26.0
+
+### Added
+
+- The card speaks your language when Home Assistant is set to Norwegian Bokmål (`nb`), Simplified
+  Chinese (`zh-Hans`) or Latin American Spanish (`es-419`, shown in general Spanish). It used to
+  fall back to English. Thanks to IoannisArmamentos.
+
+### Changed
+
+- Zooming out with the mouse wheel or trackpad now mirrors zooming in, so the same step in and out
+  brings you back to where you were. A large step stops at the zoom limit instead of being ignored.
+  Thanks to IoannisArmamentos.
+
+### Fixed
+
+- Roomba+ can clean more than five rooms in one run, in all three room modes. A `max_selections` you
+  set yourself still applies. The [Roomba+ page](docs/templates/johnnyh1975RoombaPlus.md) now covers
+  Prime robots and the live path. Thanks to johnnyh1975.
+- Rooms you pick on another floor or in another mode while a run is still being sent are no longer
+  cleared when it starts, and the cleaning order no longer appears on the wrong floor. Thanks to
+  IoannisArmamentos.
+- Switching floors no longer leaves the previous floor's room outlines and tap areas on the map.
+  Thanks to IoannisArmamentos.
+- A preset with `conditions` appears or disappears as soon as they change, whichever preset is open.
+  Thanks to IoannisArmamentos.
+- The number of repeats is limited to what the selected mode allows as soon as you switch modes.
+  Thanks to IoannisArmamentos.
+- Templates in a preset's `activate` call are now filled in when `evaluate_data_as_template` is on.
+  If a template fails, the card shows an error and sends nothing. Thanks to IoannisArmamentos.
+- One malformed saved zone or point no longer hides all the others, and text with a dollar sign,
+  such as `$&`, reaches the service call unchanged. Thanks to IoannisArmamentos.
+- With `live_path`, a run that started while the dashboard was closed no longer continues the
+  previous run's line, as long as Home Assistant's history shows the vacuum docked or idle in
+  between. See [`live_path`](docs/configuration.md#live-path-options). Thanks to IoannisArmamentos.
+
 ## 1.25.0
 
 ### Added
