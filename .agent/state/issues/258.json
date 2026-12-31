@@ -52,6 +52,12 @@
       "by": "workflow:663564fec7b86896326031cab33d8bb8",
       "text": "Accept PR #258: remove max_selections from all three Roomba+ room modes while preserving explicit card-level limits, update the Roomba+ template guide for Prime robots and live_path, and route to Build for verification, 6+ room service-call test coverage, CodeRabbit review, and an alpha test build.",
       "evidence": "PR #261 (Refs #258, head d745dcb9) removes max_selections: 5 from all three Roomba+ room modes, updates docs/templates/johnnyh1975RoombaPlus.md for Prime robots and live_path, and adds card-level 7-room and explicit-limit tests in test/regressions/roomba-plus-room-limit.test.ts. All CI checks, scripts/verify --ci, scripts/guard origin/master, and CodeRabbit passed, and pre-release v1.25.0-alpha.258.1 is published with xiaomi-vacuum-map-card.js."
+    },
+    {
+      "at": "2026-12-31T16:59:25Z",
+      "by": "workflow:321225d44ac0ee07716b6f132b60f6a4",
+      "text": "Accept PR #258: remove max_selections from all three Roomba+ room modes while preserving explicit card-level limits, update the Roomba+ template guide for Prime robots and live_path, and route to Build for verification, 6+ room service-call test coverage, CodeRabbit review, and an alpha test build.",
+      "evidence": "johnnyh1975 confirmed v1.25.0-alpha.258.1 with real Roomba+ 4.9.1 and a simulated robot: eight rooms went out in one service call in each of the three modes, and an explicit max_selections: 3 still stopped at three (https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/258#issuecomment-8211332561). test/regressions/roomba-plus-room-limit.test.ts passes with the fix and fails with master's Roomba+ template. The comment does not mention the guide; the reporter's own guide text is in #261. PR #261 is not merged, and the latest stable release, v1.25.0, still has the five-room limit."
     }
   ],
   "flags": [],
@@ -133,6 +139,11 @@
       "at": "2026-12-31T16:56:32Z",
       "by": "workflow:321225d44ac0ee07716b6f132b60f6a4",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T16:59:25Z",
+      "by": "workflow:321225d44ac0ee07716b6f132b60f6a4",
+      "action": "position"
     }
   ],
   "pending": {
