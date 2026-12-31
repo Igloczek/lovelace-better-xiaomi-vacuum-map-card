@@ -10,7 +10,9 @@ Recorded: 2026-12-31.
 - GitHub ignores path filters on tag pushes, so `Validate HACS` still runs on a release tag. The
   changelog commit before a release starts no run on `master`.
 - Every action is pinned to a full commit SHA with its version in a comment. There is no
-  `dependabot.yml`, so the weekly maintenance round compares each SHA with the newest release.
+  `dependabot.yml`, so the weekly maintenance round compares each SHA with the newest release. The exception is
+  `hacs/action`: its releases stopped in 2022, so it is pinned to a dated commit of `main` and
+  compared with the head of `main`.
 - `contents: read` is enough for Build and Validate HACS: the repository's default token was already
   read-only and both were green with it. `hacs/action` is pinned, but its `action.yml` runs the
   `ghcr.io/hacs/action:main` image, so the pin does not fix the code that runs; the read-only token
