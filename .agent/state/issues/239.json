@@ -49,7 +49,8 @@
           "by": "workflow:a4d873f023ac41f1b821f7973e3fd08e/agent",
           "test": "test/regressions/run-in-flight-switch.test.ts — keeps a selection made in another mode while the call is in flight, and shows a templated run only on its original floor and keeps the new floor's selection. Both failed on 88f92e45 and passed on 7584b0c7. The latter checks placement with cleaning_order: true."
         }
-      ]
+      ],
+      "commit": "714ef26846446423aaf9eec63b5c4a5f26cc85e8"
     }
   ],
   "positions": [
@@ -199,6 +200,11 @@
       "at": "2026-12-27T16:35:48Z",
       "by": "workflow:a4d873f023ac41f1b821f7973e3fd08e",
       "action": "post"
+    },
+    {
+      "at": "2026-12-31T17:15:44Z",
+      "by": "Chief of staff",
+      "action": "item commit original"
     }
   ],
   "pending": {
