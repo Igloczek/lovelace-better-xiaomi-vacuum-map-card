@@ -40,7 +40,14 @@
       "commit": "1501a13104750d6b470d07aa6a5fac21b45acf53"
     }
   ],
-  "positions": [],
+  "positions": [
+    {
+      "at": "2026-12-31T19:23:36Z",
+      "by": "workflow:646d2ec1a487b08da324c89bb83b74b0",
+      "text": "Dollar sequences such as `$&` must stay literal in filled templates, embedded service data and all localized messages. v1.26.0 does this except for the second value in the calibration warning, so the issue stays open until a stable release fixes that too.",
+      "evidence": "The three dollar tests in test/regressions/malformed-dynamic-values.test.ts fail on the parent of commit 1501a131 and pass on the v1.26.0 source. On that same source, a missing calibration attribute named `a$&b` is shown in the warning as `a{1}b`, because src/card/render.ts:214 still uses a string replacement."
+    }
+  ],
   "flags": [],
   "comments": [],
   "closed": null,
@@ -69,6 +76,11 @@
       "at": "2026-12-31T19:21:29Z",
       "by": "workflow:646d2ec1a487b08da324c89bb83b74b0",
       "action": "claim"
+    },
+    {
+      "at": "2026-12-31T19:23:36Z",
+      "by": "workflow:646d2ec1a487b08da324c89bb83b74b0",
+      "action": "position"
     }
   ]
 }
