@@ -5,7 +5,9 @@
   "title": "Pull request for #259: rooms selected on the map card stay private to the card, so another card on the same dashboard cannot use them and people pick the same rooms a second time. johnnyh1975 (reporter of #259) tested commit 31fca1d and reports one remaining case: after selecting rooms, opening another Home Assistant page and coming back (or saving the dashboard), the map card is created anew with an empty selection but a listener on window still holds the old rooms. Explicit request: consider sending the current selection once when the card becomes ready or reconnects, even if it is empty. They call it not a blocker.",
   "kind": "pr",
   "reporter": "Igloczek",
-  "affectedUsers": [],
+  "affectedUsers": [
+    "johnnyh1975"
+  ],
   "owner": {
     "name": "workflow:e2a272c2c839e00cd0ce1053b2740f80",
     "since": "2026-12-31T17:01:20Z"
@@ -46,6 +48,11 @@
       "at": "2026-12-31T17:03:47Z",
       "by": "workflow:e2a272c2c839e00cd0ce1053b2740f80",
       "action": "position"
+    },
+    {
+      "at": "2026-12-31T17:04:07Z",
+      "by": "workflow:e2a272c2c839e00cd0ce1053b2740f80/agent",
+      "action": "affected user johnnyh1975 (https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/260#issuecomment-8211343948)"
     }
   ]
 }
