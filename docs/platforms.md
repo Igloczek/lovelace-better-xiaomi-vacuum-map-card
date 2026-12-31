@@ -1,9 +1,10 @@
 # Supported vacuum platforms
 
-*Better Xiaomi Vacuum Map Card* carries the upstream platform templates with four changes:
+*Better Xiaomi Vacuum Map Card* carries the upstream platform templates with five changes:
 duration tiles convert from the unit the sensor reports, the Deebot total cleaning time has its
 own `tile_id` (`total_cleaning_time`) so it is no longer dropped, Roomba+ has
-[tiles](templates/johnnyh1975RoombaPlus.md#tiles), and the templates whose integration follows the
+[tiles](templates/johnnyh1975RoombaPlus.md#tiles), core Roborock has
+[status and battery tiles](templates/Roborock.md#tiles), and the templates whose integration follows the
 room order set [`cleaning_order`](#cleaning-order-per-platform). A
 platform page lists the templates it provides, the entities the card discovers and the service
 calls it uses. Set the platform in a preset with `vacuum_platform` and leave everything else as the

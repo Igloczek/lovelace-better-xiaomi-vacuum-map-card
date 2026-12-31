@@ -17,9 +17,6 @@ reviewed before release. See [CONTRIBUTING.md](CONTRIBUTING.md) for the local wo
 
 ## Next
 
-- **Roborock status and battery templates.** The generic duration handling is in place; the
-  Roborock-specific tile templates need a real Roborock-core registry dump (the `unique_id`
-  patterns and the status strings) before the regexes can be trusted.
 - **Smaller stacked horizontal cards.** Now that a narrow horizontal card stacks, `min_columns: 9`
   is no longer needed to keep the map usable; letting a stacked card take a third or half of a
   section would give owners of a compact dashboard a smaller card, at the cost of a taller,
@@ -62,7 +59,6 @@ Each needs a test that fails first. Items marked *needs council* touch the API (
 
 | Item | Why it waits | Unblocks when (data request) |
 |---|---|---|
-| Roborock status/battery tiles | The templates need the integration's real registry entries | A scrubbed Roborock-core registry dump and a status string sample are available ([#53](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/53)) |
 | Templated predefined selections | No concrete use case and a large Jinja subscription change | A report that entity-backed selections cannot serve ([#48](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/48)) |
 | Valetudo JSON map / icons | No Valetudo instance to verify | A captured map fixture or a Valetudo instance ([#50](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/50)) |
 | Ecovacs SVG viewbox | No Ecovacs fixture | An Ecovacs SVG camera capture ([#51](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/51)) |

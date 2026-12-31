@@ -113,9 +113,21 @@
     "tiles": {
         "from_sensors": [
             {
+                "tile_id": "status",
+                "icon": "mdi:robot-vacuum",
+                "unique_id_regex": "^(q7_)?status_(?!indicator_)",
+                "label": "tile.status.label"
+            },
+            {
+                "tile_id": "battery_level",
+                "unique_id_regex": "^battery_(?!charging_)",
+                "label": "tile.battery_level.label",
+                "unit": "%"
+            },
+            {
                 "tile_id": "main_brush_left",
                 "icon": "mdi:brush",
-                "unique_id_regex": "main_brush_time_left_",
+                "unique_id_regex": "^main_brush_time_left_",
                 "label": "tile.main_brush_left.label",
                 "unit": "unit.hour_shortcut",
                 "duration_unit": "h"
@@ -123,7 +135,7 @@
             {
                 "tile_id": "sensor_dirty_left",
                 "icon": "mdi:eye-outline",
-                "unique_id_regex": "sensor_time_left_",
+                "unique_id_regex": "^sensor_time_left_",
                 "label": "tile.sensor_dirty_left.label",
                 "unit": "unit.hour_shortcut",
                 "duration_unit": "h"
@@ -131,14 +143,14 @@
             {
                 "tile_id": "filter_left",
                 "icon": "mdi:air-filter",
-                "unique_id_regex": "filter_time_left_",
+                "unique_id_regex": "^filter_time_left_",
                 "label": "tile.filter_left.label",
                 "unit": "unit.hour_shortcut",
                 "duration_unit": "h"
             },
             {
                 "tile_id": "side_brush_left",
-                "unique_id_regex": "side_brush_time_left_",
+                "unique_id_regex": "^side_brush_time_left_",
                 "icon": "mdi:brush",
                 "label": "tile.side_brush_left.label",
                 "unit": "unit.hour_shortcut",
@@ -147,13 +159,13 @@
             {
                 "tile_id": "cleaning_count",
                 "icon": "mdi:counter",
-                "unique_id_regex": "total_cleaning_count_",
+                "unique_id_regex": "^total_cleaning_count_",
                 "label": "tile.cleaning_count.label"
             },
             {
                 "tile_id": "cleaned_area",
                 "icon": "mdi:texture-box",
-                "unique_id_regex": "cleaning_area_",
+                "unique_id_regex": "^cleaning_area_",
                 "label": "tile.cleaned_area.label",
                 "unit": "unit.meter_squared_shortcut",
                 "precision": 2
@@ -161,7 +173,7 @@
             {
                 "tile_id": "cleaning_time",
                 "icon": "mdi:history",
-                "unique_id_regex": "cleaning_time_",
+                "unique_id_regex": "^cleaning_time_",
                 "label": "tile.cleaning_time.label",
                 "unit": "unit.minute_shortcut",
                 "duration_unit": "min"
