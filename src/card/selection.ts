@@ -484,6 +484,10 @@ interface PublicSelectionState {
     presetReady: boolean;
     /** The announcement queued by the latest attach has run; changes before it are part of it. */
     attachSettled: boolean;
+    /** An empty state was held back; the update that makes the preset available sends it. */
+    owed: boolean;
+    /** Listeners are running; a change they make is sent after all of them heard this event. */
+    dispatching: boolean;
     last?: PublicSelectionRecord;
 }
 
@@ -492,7 +496,7 @@ const publicSelectionStates = new WeakMap<XiaomiVacuumMapCard, PublicSelectionSt
 function publicSelectionState(card: XiaomiVacuumMapCard): PublicSelectionState {
     let state = publicSelectionStates.get(card);
     if (!state) {
-        state = { presetReady: false, attachSettled: false };
+        state = { presetReady: false, attachSettled: false, owed: false, dispatching: false };
         publicSelectionStates.set(card, state);
     }
     return state;
@@ -563,6 +567,24 @@ function dispatchPublicSelection(card: XiaomiVacuumMapCard, detail: SelectionEve
  */
 export function emitPublicSelection(card: XiaomiVacuumMapCard): void {
     const state = publicSelectionState(card);
+    if (state.dispatching) return;
+    let detail = nextPublicSelection(card, state);
+    while (detail) {
+        state.dispatching = true;
+        dispatchPublicSelection(card, detail);
+        state.dispatching = false;
+        // A listener may have changed or detached the card.
+        detail = nextPublicSelection(card, state);
+    }
+}
+
+/** Sends the empty state held back by `isPresetSettled` once an update made the preset available. */
+export function emitOwedPublicSelection(card: XiaomiVacuumMapCard): void {
+    if (publicSelectionState(card).owed) emitPublicSelection(card);
+}
+
+/** The event that is due, recorded as sent; undefined when listeners already know the state. */
+function nextPublicSelection(card: XiaomiVacuumMapCard, state: PublicSelectionState): SelectionEventDetail | undefined {
     if (
         !card.connected ||
         !state.attachSettled ||
@@ -572,7 +594,7 @@ export function emitPublicSelection(card: XiaomiVacuumMapCard): void {
         card.oldConfig ||
         card.configErrors.length > 0
     ) {
-        return;
+        return undefined;
     }
     const detail = buildSelectionEventDetail(card);
     const key = JSON.stringify(detail);
@@ -584,18 +606,19 @@ export function emitPublicSelection(card: XiaomiVacuumMapCard): void {
     ]);
     const hasSelection = detail.selection.length > 0;
     const last = state.last;
-    if (last?.key === key) return;
+    state.owed = false;
+    if (last?.key === key) return undefined;
     if (last?.hasSelection && last.identityKey !== identityKey) {
         state.last = undefined;
-        dispatchPublicSelection(card, last.clearDetail);
-        // A listener may have changed or detached the card: read its state again.
-        emitPublicSelection(card);
-        return;
+        return last.clearDetail;
     }
     const announced = !!last?.key && last.identityKey === identityKey;
-    if (!announced && !hasSelection && !isPresetSettled(card, state)) return;
+    if (!announced && !hasSelection && !isPresetSettled(card, state)) {
+        state.owed = true;
+        return undefined;
+    }
     state.last = { key, identityKey, hasSelection, clearDetail: { ...detail, selection: [] } };
-    dispatchPublicSelection(card, detail);
+    return detail;
 }
 
 /** False while the preset is set up, or when the next update replaces it with an available one. */

@@ -1526,8 +1526,8 @@ Notes for listeners:
   them apart; `event.target` is retargeted across shadow roots.
 - Only the active preset is announced. A new card can start on another preset, so handle events for
   other entities as in the example instead of returning early.
-- Home Assistant creates a new card, with nothing selected, after you visit another page or save the
-  dashboard. The new card's first event replaces the old rooms.
+- Home Assistant creates a new card, with its default selection (usually empty), after you visit
+  another page or save the dashboard. The new card's first event replaces the old rooms.
 - Nothing is sent when a card is removed. If your card needs the map to be on the page, check
   `sourceCard?.isConnected` before using the rooms.
 - A listener added after the announcement gets the next change, not the current state.

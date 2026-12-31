@@ -158,6 +158,7 @@ import {
     announcePublicSelection,
     createContext,
     drawSelection,
+    emitOwedPublicSelection,
     getSelection,
     resetPublicSelection,
     setCurrentMode,
@@ -967,6 +968,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         const changed =
             oldHass && this.hass && checkIfEntitiesChanged(this.entitiesToManuallyUpdate, oldHass, this.hass);
         this._updateElements(changed);
+        emitOwedPublicSelection(this);
         updateMapResizeObserver(this);
         // A mode that cleans areas draws them from the vacuum's area mapping; a registry change may
         // have re-mapped them.

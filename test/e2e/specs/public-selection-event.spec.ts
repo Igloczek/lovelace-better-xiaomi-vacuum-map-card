@@ -80,7 +80,7 @@ test("a listener follows the card through another page and a dashboard save", as
     await selectRoom(page);
     const config = await getDashboardConfig("e2e-selection");
     await saveDashboardConfig("e2e-selection", config);
-    await expectAnnouncedState(page);
+    expect(await expectAnnouncedState(page)).toEqual([]);
 });
 
 test("a card created in edit mode announces itself once editing ends", async ({ loggedIn: page }) => {

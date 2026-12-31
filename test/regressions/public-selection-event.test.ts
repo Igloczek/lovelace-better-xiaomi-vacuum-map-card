@@ -528,6 +528,72 @@ describe("public selection event (issue #259)", () => {
         expect(events).toHaveLength(1);
     });
 
+    it("gives every listener the final state last when one of them changes the selection", async () => {
+        useHarnessClock();
+        const clearing = (event: Event): void => {
+            if ((event as CustomEvent<SelectionEventDetail>).detail.selection.length > 0) {
+                fireLovelaceAction("selection.clear", "clearing_map");
+            }
+        };
+        window.addEventListener(EVENT_PUBLIC_SELECTION, clearing);
+        cleanups.push(() => window.removeEventListener(EVENT_PUBLIC_SELECTION, clearing));
+        const events = capturePublicEvents();
+        const fixture = loadSyntheticFixture();
+        const handle = await mountCard(
+            {
+                ...fixtureConfig(fixture),
+                action_handler_id: "clearing_map",
+                map_modes: [mode({ selection_type: "ROOM", id_type: "string" })],
+            },
+            fixtureHass(fixture),
+        );
+        cleanups.push(() => handle.cleanup());
+        events.splice(0);
+        await handle.element.selectableRooms.find(r => String(r.toVacuum()) === "0")!.click();
+        await settle(handle.element);
+        expect(events.map(event => event.detail.selection)).toEqual([["0"], []]);
+    });
+
+    it("sends a held-back empty state once a missing entity makes the preset available", async () => {
+        useHarnessClock();
+        const events = capturePublicEvents();
+        const fixture = loadSyntheticFixture();
+        const base = fixtureConfig(fixture);
+        const gate = "input_boolean.gate";
+        const hass = withState(withSecondCamera(withSecondVacuum(fixtureHass(fixture))), gate, { state: "on" }).hass;
+        const config = (actionHandlerId: string): XiaomiVacuumMapCardConfig =>
+            ({
+                ...base,
+                preset_name: "Downstairs",
+                action_handler_id: actionHandlerId,
+                additional_presets: [
+                    {
+                        ...base,
+                        preset_name: "Upstairs",
+                        entity: SECOND_VACUUM,
+                        map_source: { camera: SECOND_CAMERA },
+                        conditions: [{ entity: gate, value: "on" }],
+                    },
+                ],
+            }) as XiaomiVacuumMapCardConfig;
+        const handle = await mountCard(config("first"), hass);
+        cleanups.push(() => handle.cleanup());
+        await selectPreset(handle, 1);
+        events.splice(0);
+
+        const without = { ...hass, states: { ...hass.states } } as typeof hass;
+        delete without.states[gate];
+        await handle.updateHass(without);
+        handle.element.setConfig(config("second"));
+        await settle(handle.element);
+        expect(events).toHaveLength(0);
+
+        await handle.updateHass(hass);
+        expect(events.map(event => event.detail)).toMatchObject([
+            { action_handler_id: "second", preset_index: 1, selection: [] },
+        ]);
+    });
+
     it("announces an empty preset after a switch from an empty preset", async () => {
         useHarnessClock();
         const events = capturePublicEvents();
