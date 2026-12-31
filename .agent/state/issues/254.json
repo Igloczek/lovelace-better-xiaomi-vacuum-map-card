@@ -131,9 +131,21 @@
       "kind": "post",
       "url": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/254#issuecomment-8190102813",
       "at": "2026-12-29T15:15:11Z"
+    },
+    {
+      "kind": "final",
+      "url": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/254#issuecomment-8261281565",
+      "release": "v1.25.0",
+      "at": "2026-12-31T17:43:34Z",
+      "starAsked": "johnnyh1975"
     }
   ],
-  "closed": null,
+  "closed": {
+    "at": "2026-12-31T17:43:34Z",
+    "reason": "completed",
+    "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/254#issuecomment-8261281565",
+    "release": "v1.25.0"
+  },
   "history": [
     {
       "at": "2026-12-27T11:09:48Z",
@@ -284,6 +296,11 @@
       "at": "2026-12-31T17:43:30Z",
       "by": "workflow:58716c0b65d95ef40dbfdedaf846037c",
       "action": "about to post final"
+    },
+    {
+      "at": "2026-12-31T17:43:37Z",
+      "by": "workflow:58716c0b65d95ef40dbfdedaf846037c",
+      "action": "final"
     }
   ],
   "pending": {
@@ -302,5 +319,6 @@
   },
   "finalMode": {
     "close": true
-  }
+  },
+  "starAsked": "johnnyh1975"
 }
