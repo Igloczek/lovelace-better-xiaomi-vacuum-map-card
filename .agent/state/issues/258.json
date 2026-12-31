@@ -18,10 +18,13 @@
     {
       "id": "original",
       "summary": "The Roomba+ maintainer reports that all three room modes stop at five selected rooms even though clean_room and smart_start accept longer lists. They want to select more than five rooms while retaining configured limits and to update the template guide for Prime robots and live_path.",
-      "status": "fix-in-build",
+      "status": "reporter-confirmed",
       "evidence": {
-        "at": "2026-12-29T22:46:52Z",
-        "by": "build:258",
+        "at": "2026-12-31T16:59:52Z",
+        "by": "johnnyh1975",
+        "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/258#issuecomment-8211332561",
+        "quote": "I selected eight rooms in each mode. Each time, one service call carried all eight in the order tapped, and the robot got one start command with all eight",
+        "commentAt": "2026-12-30T05:40:34Z",
         "version": "v1.25.0-alpha.258.1"
       },
       "log": [
@@ -35,6 +38,15 @@
           "status": "fix-in-build",
           "at": "2026-12-29T22:46:52Z",
           "by": "build:258",
+          "version": "v1.25.0-alpha.258.1"
+        },
+        {
+          "status": "reporter-confirmed",
+          "at": "2026-12-31T16:59:52Z",
+          "by": "johnnyh1975",
+          "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/258#issuecomment-8211332561",
+          "quote": "I selected eight rooms in each mode. Each time, one service call carried all eight in the order tapped, and the robot got one start command with all eight",
+          "commentAt": "2026-12-30T05:40:34Z",
           "version": "v1.25.0-alpha.258.1"
         }
       ]
@@ -144,6 +156,11 @@
       "at": "2026-12-31T16:59:25Z",
       "by": "workflow:321225d44ac0ee07716b6f132b60f6a4",
       "action": "position"
+    },
+    {
+      "at": "2026-12-31T16:59:55Z",
+      "by": "workflow:321225d44ac0ee07716b6f132b60f6a4/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
