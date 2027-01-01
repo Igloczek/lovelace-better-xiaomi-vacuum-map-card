@@ -59,6 +59,12 @@
       "by": "workflow:0fe5046af3b51c6540715007cd16dbdb",
       "text": "Accept: generated cards on the core Roborock integration should include status and battery tiles by default, read from the vacuum's own status and battery sensors. The registry data received is enough to start; no new configuration option is needed.",
       "evidence": "Released in v1.27.0 (PR #263, commit 108a8424). `test/regressions/roborock-core-tiles.test.ts` uses registry data from three owners (#53, #120, #151) with synthetic states: 29 of 29 tests pass at 2b47dd4a, and 14 fail with the previous Roborock template. The published card file contains the new sensor patterns. cataseven tested 1.27.0 on a physical Qrevo Edge 2 (docked, no `tiles` list) and reports that all ten tiles, status and battery included, match their sensors: https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/53#issuecomment-8267312764. Not observed during a live run on 1.27.0; one model tested."
+    },
+    {
+      "at": "2027-01-01T08:07:23Z",
+      "by": "workflow:d74b45f65ba8cd52339e10f2480a89c4",
+      "text": "Accept: generated cards on the core Roborock integration should include status and battery tiles by default, read from the vacuum's own status and battery sensors. The registry data received is enough to start; no new configuration option is needed.",
+      "evidence": "Released in v1.27.0 (PR #263, commit 108a8424). `test/regressions/roborock-core-tiles.test.ts` uses registry data from three owners (#53, #120, #151) with synthetic states: 29 of 29 tests pass at ac943097; per PR #263, 14 fail with the previous Roborock template. The published card file contains the new sensor patterns. cataseven tested 1.27.0 on a physical Qrevo Edge 2 (docked, no `tiles` list) and reports that all ten tiles, status and battery included, match their sensors: https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/53#issuecomment-8267312764. Not observed during a live run on 1.27.0; one model tested."
     }
   ],
   "flags": [],
@@ -140,6 +146,11 @@
       "at": "2027-01-01T08:03:56Z",
       "by": "workflow:d74b45f65ba8cd52339e10f2480a89c4",
       "action": "claim"
+    },
+    {
+      "at": "2027-01-01T08:07:23Z",
+      "by": "workflow:d74b45f65ba8cd52339e10f2480a89c4",
+      "action": "position"
     }
   ],
   "pending": {
