@@ -17,10 +17,11 @@
     {
       "id": "original",
       "summary": "Dollar sequences change when inserted into templates and messages",
-      "status": "open",
+      "status": "test-passing",
       "evidence": {
-        "at": "2026-12-31T19:24:00Z",
-        "by": "workflow:646d2ec1a487b08da324c89bb83b74b0/agent"
+        "at": "2027-01-01T01:50:46Z",
+        "by": "build-242",
+        "test": "test/regressions/runtime-calibration.test.ts"
       },
       "log": [
         {
@@ -39,6 +40,12 @@
           "status": "open",
           "at": "2026-12-31T19:24:00Z",
           "by": "workflow:646d2ec1a487b08da324c89bb83b74b0/agent"
+        },
+        {
+          "status": "test-passing",
+          "at": "2027-01-01T01:50:46Z",
+          "by": "build-242",
+          "test": "test/regressions/runtime-calibration.test.ts"
         }
       ],
       "commit": "f35789167b7ae53cfcf0007fb0db9163de8d7978"
@@ -95,6 +102,11 @@
       "at": "2027-01-01T01:50:43Z",
       "by": "build-242",
       "action": "item commit original"
+    },
+    {
+      "at": "2027-01-01T01:50:46Z",
+      "by": "build-242",
+      "action": "item set original"
     }
   ]
 }
