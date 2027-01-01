@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.29.0
+
+### Added
+
+- French: the setup modes, the card editor's action buttons and messages and the "strong" fan speed
+  are now translated instead of showing in English. Thanks to rrdarkenzede.
+
 ## 1.28.0
 
 ### Added
