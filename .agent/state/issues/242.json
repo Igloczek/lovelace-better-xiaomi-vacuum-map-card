@@ -7,8 +7,9 @@
   "reporter": "IoannisArmamentos",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:646d2ec1a487b08da324c89bb83b74b0",
-    "since": "2026-12-31T19:21:29Z"
+    "name": "workflow:9556d3b2cb86f81d5ee5aece79c5fa89",
+    "since": "2027-01-01T02:56:06Z",
+    "from": "workflow:646d2ec1a487b08da324c89bb83b74b0"
   },
   "resolution": "fix",
   "problem": "Dollar sequences change when inserted into templates and messages",
@@ -107,6 +108,11 @@
       "at": "2027-01-01T01:50:46Z",
       "by": "build-242",
       "action": "item set original"
+    },
+    {
+      "at": "2027-01-01T02:56:06Z",
+      "by": "workflow:9556d3b2cb86f81d5ee5aece79c5fa89",
+      "action": "claim"
     }
   ]
 }
