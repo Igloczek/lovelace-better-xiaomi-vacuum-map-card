@@ -4,7 +4,7 @@
   "issue": 53,
   "title": "Roborock core: need a scrubbed registry dump and status strings for the status/battery tiles",
   "kind": "issue",
-  "reporter": "Igloczek",
+  "reporter": "cataseven",
   "affectedUsers": [],
   "owner": {
     "name": "workflow:d74b45f65ba8cd52339e10f2480a89c4",
@@ -151,6 +151,11 @@
       "at": "2027-01-01T08:07:23Z",
       "by": "workflow:d74b45f65ba8cd52339e10f2480a89c4",
       "action": "position"
+    },
+    {
+      "at": "2027-01-01T09:04:54Z",
+      "by": "Chief of staff",
+      "action": "tester cataseven (https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/53#issuecomment-8220679868)"
     }
   ],
   "pending": {
@@ -158,5 +163,12 @@
       "hash": "b4980ceda72734d9",
       "at": "2026-12-31T21:17:36Z"
     }
+  },
+  "tester": {
+    "login": "cataseven",
+    "at": "2027-01-01T09:04:54Z",
+    "by": "Chief of staff",
+    "evidence": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/53#issuecomment-8220679868",
+    "reporterWas": "Igloczek"
   }
 }
