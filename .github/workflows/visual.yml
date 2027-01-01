@@ -7,6 +7,10 @@ name: 'Visual'
 # labelled pull request started no run, so the last green result described an older head and the
 # new commit had no visual check. The job-level `if` also re-reads the label, so `opened`,
 # `synchronize` and `reopened` stay inert for unlabelled pull requests.
+#
+# Documentation and agent files are checked locally before a push, not here
+# (.agent/oss/topics/engineering.md, "Changes"). Keep the list the same in build.yml, hacs.yaml and
+# visual.yml. On pull requests it is safe only while master requires no status check.
 on:
   workflow_dispatch:
   pull_request:
@@ -17,6 +21,18 @@ on:
       - labeled
     branches:
       - master
+    paths-ignore:
+      - '.agent/**'
+      - 'AGENTS.md'
+      - 'CHANGELOG.md'
+      - 'CONTRIBUTING.md'
+      - 'FORK.md'
+      - 'README.md'
+      - 'RELEASING.md'
+      - 'ROADMAP.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/triage.md'
 
 permissions:
   contents: read
@@ -41,19 +57,21 @@ jobs:
       # The committed baselines in test/visual/__screenshots__/ were generated in this exact image.
       # Do not replace it with a runner-installed browser: Chromium build and fonts must match.
       #
-      # Bumping @playwright/test means bumping this tag and PLAYWRIGHT_VERSION together, then
+      # Bumping @playwright/test means bumping this tag, its digest and PLAYWRIGHT_VERSION together, then
       # regenerating every baseline in the new image. There is deliberately no `playwright install`
       # step: if the two versions drift, the guard below fails, and if it were removed the run would
       # fail with "Executable doesn't exist" instead of silently downloading a different Chromium
       # into this image and comparing against baselines from another browser build.
-      image: mcr.microsoft.com/playwright:v1.66.1-jammy
+      image: mcr.microsoft.com/playwright:v1.66.1-jammy@sha256:5998689d6e9096a1dcf8340e960a35fe4369b933bc0746d0e1ec83348e084673
       options: --user 1001
     env:
       HOME: /tmp
       # Must match both `@playwright/test` in package.json and the image tag above.
       PLAYWRIGHT_VERSION: '1.66.1'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install dependencies
         run: npm ci
@@ -78,7 +96,7 @@ jobs:
 
       - name: Upload Playwright report
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-${{ matrix.shard }}
           path: |

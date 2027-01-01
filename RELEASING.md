@@ -41,8 +41,8 @@ Check that workflow when changing release packaging. `Validate HACS` fails while
    free first: on an existing tag `gh release create` publishes that old commit and no release
    workflow run follows. A stale tag in the way is deleted, never skipped around.
 6. **`CHANGELOG.md` entry and release notes**, in plain English under `### Added` / `### Fixed`.
-7. **Confirm** the uploaded `xiaomi-vacuum-map-card.js` and that `Validate HACS` and the rest of
-   `master` CI pass.
+7. **Confirm** the uploaded `xiaomi-vacuum-map-card.js` and that `Validate HACS` passes on the tag.
+   A changelog-only commit starts no Build run on `master`: the Build of the last code commit counts.
 8. **Upstream tracking issue:** when the release fixes an upstream issue or pull request, add its
    row (full upstream URL, the problem, the stable release, the author's name without `@`) to the
    table in [#170](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/170)
