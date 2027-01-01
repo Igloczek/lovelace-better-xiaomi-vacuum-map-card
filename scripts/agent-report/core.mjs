@@ -319,9 +319,8 @@ function scrubString(s, tally) {
         });
     }
     return out.replace(IPV6_CANDIDATE, (chunk, offset, whole) => {
-        const address = chunk.replace(/(?<!:):$/, "");
-        const isSlice = /^[\d:]+$/.test(address) && /[\w)\]]\[\s*$/.test(whole.slice(Math.max(0, offset - 8), offset));
-        if (isSlice || !isLikelyIPv6(address)) return chunk;
+        const address = chunk.replace(/(?<!:):$|(?<=::):$/, "");
+        if (!isLikelyIPv6(address) || isTemplateSlice(address, whole.slice(0, offset))) return chunk;
         tally.ipv6 = (tally.ipv6 ?? 0) + 1;
         return `<ip>${chunk.slice(address.length)}`;
     });
@@ -330,11 +329,21 @@ function scrubString(s, tally) {
 const IPV6_CANDIDATE =
     /(?<![0-9A-Za-z])(?:[0-9A-Fa-f]{1,4}(?=:[0-9A-Fa-f]{0,4}:)|:(?=:))(?::[0-9A-Fa-f]{0,4}){1,8}(?![0-9A-Za-z])/g;
 
+// `{{ x[100::2] }}`: at most three numbers in a subscript, inside an open template expression.
+function isTemplateSlice(text, before) {
+    return (
+        /^\d*:\d*:\d*$/.test(text) &&
+        /[\w)\]]\[\s*$/.test(before.slice(-8)) &&
+        Math.max(before.lastIndexOf("{{"), before.lastIndexOf("{%")) >
+            Math.max(before.lastIndexOf("}}"), before.lastIndexOf("%}"))
+    );
+}
+
 // Short text such as `d::bef` or `10::2` is a valid address too, so it needs more evidence.
 function isLikelyIPv6(text) {
     if (!isIPv6(text)) return false;
     const groups = text.split(":");
-    if (groups.filter(Boolean).length > 2) return true;
+    if (groups.filter(Boolean).length > 2 || groups[0].length === 4) return true;
     return /\d/.test(text) && (groups.length > 3 || groups[0].length > 2);
 }
 
