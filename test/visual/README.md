@@ -8,9 +8,30 @@ is involved: `index.html` plus `harness.js` mount the card element with a mock `
 `npm test` (Vitest) does not run this suite. It runs in `.github/workflows/visual.yml` on
 `workflow_dispatch` and on every push to a pull request that carries the `visual` label
 (`opened`, `synchronize`, `reopened` and `labeled` events). Unlabelled pull requests skip the job.
-CI splits the suite into four shards (`--fully-parallel --shard=N/4`), each on one worker; on one
-worker the whole suite takes about 25 minutes on a hosted runner. The `Visual (Playwright)` check is
-green only when every shard is.
+The `Visual (Playwright)` check is green only when every shard is.
+
+## Shards and time budget
+
+The suite must finish within about 10 minutes, in the workflow and locally. On one worker it takes
+about 24 minutes on a hosted runner, about three quarters of it in WebKit, so CI runs it as four
+shards, each on one worker. `scripts/visual-shard.mjs <shard>/<total>` splits by **recorded duration**
+(`durations.json`), not by test count: a count split left one shard running 11 minutes while another
+finished in 3. Every shard computes the same split, runs its part through `--test-list` and fails if
+Playwright selects anything else, so the shards together run every test once.
+
+A new test runs without a recorded duration; it is estimated from its spec. When shards drift apart
+(one more than about 2 minutes behind another), record the durations again from recent CI runs:
+
+```sh
+gh run view <run id> -R Igloczek/lovelace-better-xiaomi-vacuum-map-card --log > run.log   # a few runs
+node scripts/visual-shard.mjs --record run*.log
+```
+
+A single shard runs on its own as `node scripts/visual-shard.mjs 2/4 --ignore-snapshots`. Several at
+once need their own server port and output directory, which `scripts/verify --ci` (in the CI image)
+and `scripts/verify --with-visual` (on the host) set up: `VERIFY_VISUAL_SHARDS` of them (default 4),
+on ports `VISUAL_PORT` + N (default 4180 + N), with output in `test-results/ci-shard-N/`. Do not
+give one shard more workers: WebKit's frame timing depends on the load.
 
 ## Engines and waiting
 
@@ -296,7 +317,7 @@ Chromium. A marker moved 14 px past the room's outline fails it in both engines.
 
 Run the whole suite exactly as CI does, baselines compared, with `scripts/verify --ci` (it also runs the
 Build and offline HACS checks): it reads the image and Playwright version from `visual.yml`, builds
-the bundle inside that image and runs four shards side by side, each on one worker. A failing shard
+the bundle inside that image and runs the shards side by side. A failing shard
 prints its log; its diffs and traces stay in `test-results/ci-shard-N/`. Run it before every push that
 can affect rendering, so the `visual` label's CI run only confirms it.
 

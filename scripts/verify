@@ -28,7 +28,10 @@
 # (no Docker, the CI image cannot be pulled), so nothing may be read as green.
 #
 # Environment: VERIFY_BASE overrides the base ref for --changed. VERIFY_VISUAL_SHARDS (default 4,
-# as visual.yml) sets how many shards --ci runs side by side, each on one worker.
+# as visual.yml) sets how many shards --ci and --with-visual run side by side, each on one worker
+# with its own server port (VISUAL_PORT + N, default 4180 + N) and output directory
+# (test-results/ci-shard-N). A port already in use fails the shard instead of testing another
+# checkout's bundle.
 # Independent steps run in parallel; each step's log is kept and printed in full only on failure.
 
 set -uo pipefail
@@ -193,6 +196,22 @@ visual_image="$(sed -n 's/^ *image: *\(mcr\.microsoft\.com\/playwright:[^ ]*\).*
 visual_playwright="$(sed -n "s/^ *PLAYWRIGHT_VERSION: *'\{0,1\}\([0-9.]*\).*/\1/p" .github/workflows/visual.yml | head -1)"
 shards="${VERIFY_VISUAL_SHARDS:-4}"
 
+# run_shards [playwright arguments]: every shard of the visual suite side by side, each on one
+# worker with its own server port and output directory (scripts/visual-shard.mjs).
+run_shards() {
+    local n base="${VISUAL_PORT:-4180}"
+    rm -rf test-results/ci-shard-*
+    for n in $(seq 1 "$shards"); do
+        start "visual-$n" env VISUAL_PORT=$((base + n)) VISUAL_OWN_SERVER=1 node scripts/visual-shard.mjs "$n/$shards" \
+            --reporter=list --output "test-results/ci-shard-$n" "$@"
+    done
+    if ! wait_all; then
+        echo
+        echo "Diffs and traces: test-results/ci-shard-*/ (npx playwright show-trace <trace.zip>)"
+        return 1
+    fi
+}
+
 # visual_in_image: the visual job of visual.yml in its image, all shards side by side.
 visual_in_image() {
     local user_args=() modules_args=()
@@ -253,17 +272,8 @@ if [ "$visual_shards" = 1 ]; then
     echo "==> visual in $(sed -n 's/^PRETTY_NAME=//p' /etc/os-release | tr -d '"'), Playwright $installed, $shards shards"
     start bundle npm run --silent build
     wait_all || exit 1
-    rm -rf test-results/ci-shard-*
-    for n in $(seq 1 "$shards"); do
-        start "visual-$n" env VISUAL_PORT=$((4180 + n)) npx playwright test --fully-parallel \
-            --shard="$n/$shards" --reporter=list --output "test-results/ci-shard-$n"
-    done
-    if ! wait_all; then
-        echo
-        echo "Diffs and traces: test-results/ci-shard-*/ (npx playwright show-trace <trace.zip>)"
-        exit 1
-    fi
-    exit 0
+    run_shards
+    exit $?
 fi
 
 if [ "$mode" = changed ]; then
@@ -313,11 +323,10 @@ else
     fi
 
     if [ "$status" = 0 ] && [ "$with_visual" = 1 ]; then
-        # Long suites stream their output instead of logging it.
         if [ "${VERIFY_VISUAL_SNAPSHOTS:-0}" = 1 ]; then
-            run_fg visual npx playwright test || status=1
+            run_shards || status=1
         else
-            run_fg visual npx playwright test --ignore-snapshots || status=1
+            run_shards --ignore-snapshots || status=1
         fi
     fi
     if [ "$status" = 0 ] && [ "$with_e2e" = 1 ]; then

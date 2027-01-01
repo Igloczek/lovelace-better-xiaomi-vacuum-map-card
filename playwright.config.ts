@@ -80,7 +80,7 @@ export default defineConfig({
     webServer: {
         command: "node test/visual/server.cjs",
         url: `http://127.0.0.1:${VISUAL_PORT}/`,
-        reuseExistingServer: !process.env.CI,
+        reuseExistingServer: !process.env.CI && !process.env.VISUAL_OWN_SERVER,
         timeout: 30_000,
         env: { VISUAL_PORT },
     },

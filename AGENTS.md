@@ -63,6 +63,8 @@ Search them before guessing (`memory_search`); add notes in the same pull reques
   Chromium + WebKit; exit 3 `INCOMPLETE` is not green), plus `scripts/verify --with-e2e` when Home
   Assistant behaviour or the e2e harness changes. Iterate with `--changed`. Add the `visual` label
   only after the local visual run passed.
+- Time budget: the visual suite takes at most about 10 minutes, in CI and locally. Keep the shards
+  balanced by recorded duration, never with more workers per shard (`test/visual/README.md`).
 - Regression guard before an alpha or release: `scripts/guard <base-ref>` (Vitest suite on the
   recorded fixtures with coverage; changed `src/` lines must be run by tests).
 - Test levels: logic in Vitest DOM tests (`test/`, harness clock), rendering in `test/visual/`,
