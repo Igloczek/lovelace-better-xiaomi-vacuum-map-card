@@ -7,6 +7,23 @@
 - French: the setup modes, the card editor's action buttons and messages and the "strong" fan speed
   are now translated instead of showing in English. Thanks to rrdarkenzede.
 
+### Security
+
+- The tool your AI agent runs to [report a problem](docs/report-a-problem.md) could send your Home
+  Assistant access token to another server. This is fixed, and we don't know of anyone it happened to.
+  - **Who it concerns:** you, if your agent had an access token when it used a copy of the tool
+    downloaded between 14 November 2026 and 1 January 2027, and your dashboard resources had an entry
+    for this card or the original Xiaomi Vacuum Map Card, even an old one, with a full address on
+    another server, such as a CDN. That server could receive the token.
+  - **Who it doesn't:** anyone who never used the tool, or whose agent had no token. If all your
+    entries for these cards started with `/hacsfiles/` or `/local/`, as they do after a normal
+    install, the token only went to your own Home Assistant.
+  - **What to do:** if it may concern you, delete that token: in Home Assistant, click your name, open
+    the **Security** tab and find it under **Long-lived access tokens**. If something else uses it,
+    create a new one there first. If you already deleted it, it no longer works. Updating the card
+    makes no difference here, because the tool is not part of it. If your agent kept a copy of the
+    tool, have it download a new one before the next report.
+
 ## 1.28.0
 
 ### Added
