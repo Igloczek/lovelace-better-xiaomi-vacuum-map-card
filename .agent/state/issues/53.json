@@ -192,12 +192,21 @@
       "at": "2027-01-01T09:08:11Z",
       "by": "workflow:9a827f73d5eeb26d4798ce62e995ffd1",
       "action": "final mode"
+    },
+    {
+      "at": "2027-01-01T09:08:14Z",
+      "by": "workflow:9a827f73d5eeb26d4798ce62e995ffd1",
+      "action": "about to post final"
     }
   ],
   "pending": {
     "8fc1512f80c3f40700c48bada3573bca:post": {
       "hash": "b4980ceda72734d9",
       "at": "2026-12-31T21:17:36Z"
+    },
+    "9a827f73d5eeb26d4798ce62e995ffd1:final": {
+      "hash": "da838e93836fc6e5",
+      "at": "2027-01-01T09:08:13Z"
     }
   },
   "tester": {
