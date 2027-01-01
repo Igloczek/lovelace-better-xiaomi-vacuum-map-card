@@ -20,9 +20,9 @@
       "summary": "Dollar sequences change when inserted into templates and messages",
       "status": "test-passing",
       "evidence": {
-        "at": "2027-01-01T01:50:46Z",
-        "by": "build-242",
-        "test": "test/regressions/runtime-calibration.test.ts"
+        "at": "2027-01-01T02:58:11Z",
+        "by": "workflow:9556d3b2cb86f81d5ee5aece79c5fa89/agent",
+        "test": "test/regressions/malformed-dynamic-values.test.ts` and `test/regressions/runtime-calibration.test.ts"
       },
       "log": [
         {
@@ -47,6 +47,12 @@
           "at": "2027-01-01T01:50:46Z",
           "by": "build-242",
           "test": "test/regressions/runtime-calibration.test.ts"
+        },
+        {
+          "status": "test-passing",
+          "at": "2027-01-01T02:58:11Z",
+          "by": "workflow:9556d3b2cb86f81d5ee5aece79c5fa89/agent",
+          "test": "test/regressions/malformed-dynamic-values.test.ts` and `test/regressions/runtime-calibration.test.ts"
         }
       ],
       "commit": "f35789167b7ae53cfcf0007fb0db9163de8d7978"
@@ -126,6 +132,11 @@
       "at": "2027-01-01T02:57:57Z",
       "by": "workflow:9556d3b2cb86f81d5ee5aece79c5fa89",
       "action": "position"
+    },
+    {
+      "at": "2027-01-01T02:58:11Z",
+      "by": "workflow:9556d3b2cb86f81d5ee5aece79c5fa89/agent",
+      "action": "item set original"
     }
   ]
 }
