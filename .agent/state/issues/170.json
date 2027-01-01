@@ -7,9 +7,9 @@
   "reporter": "Igloczek",
   "affectedUsers": [],
   "owner": {
-    "name": "workflow:335bed125477a29adf55d989ac21679f",
-    "since": "2027-01-01T05:58:34Z",
-    "from": "workflow:6c599c8e2c83afae820059e29657b732"
+    "name": "workflow:c3b551bcd1015413b4e6aec0dc15b270",
+    "since": "2027-01-01T06:03:29Z",
+    "from": "workflow:335bed125477a29adf55d989ac21679f"
   },
   "resolution": "answer",
   "problem": "tracker of upstream issues fixed here",
@@ -79,6 +79,11 @@
       "at": "2027-01-01T06:00:24Z",
       "by": "workflow:335bed125477a29adf55d989ac21679f",
       "action": "position"
+    },
+    {
+      "at": "2027-01-01T06:03:29Z",
+      "by": "workflow:c3b551bcd1015413b4e6aec0dc15b270",
+      "action": "claim"
     }
   ],
   "pending": {
