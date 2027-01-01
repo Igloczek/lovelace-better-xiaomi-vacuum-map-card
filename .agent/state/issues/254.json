@@ -118,7 +118,12 @@
       "at": "2026-12-29T23:17:57Z",
       "by": "workflow:be9b62bd1b9e2f929b24676a92e31d02",
       "kind": "final-refused",
-      "detail": "REFUSED: the reviewer could not run (Warning: this sign-in ends between 2027-01-04 and 2027-01-07 (in 6 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unatte); failing closed"
+      "detail": "REFUSED: the reviewer could not run (Warning: this sign-in ends between 2027-01-04 and 2027-01-07 (in 6 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unatte); failing closed",
+      "resolved": {
+        "at": "2027-01-01T08:02:57Z",
+        "by": "Chief of staff (daily sweep)",
+        "evidence": "The final comment passed the gate on a later run and the pull request is closed: https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/pull/254#issuecomment-8261281565"
+      }
     }
   ],
   "comments": [
@@ -307,6 +312,11 @@
       "at": "2026-12-31T17:43:41Z",
       "by": "workflow:58716c0b65d95ef40dbfdedaf846037c",
       "action": "closed at"
+    },
+    {
+      "at": "2027-01-01T08:02:57Z",
+      "by": "Chief of staff (daily sweep)",
+      "action": "resolve flag final-refused"
     }
   ],
   "pending": {
