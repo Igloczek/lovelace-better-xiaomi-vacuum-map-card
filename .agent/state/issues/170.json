@@ -33,6 +33,12 @@
       "by": "workflow:335bed125477a29adf55d989ac21679f",
       "text": "This issue is the maintainer's tracker of upstream reports covered by stable releases of this fork. It stays open. Each stable release that covers an upstream report gets a table row and one short comment here.",
       "evidence": "RELEASING.md step 8 sets the row and the comment. v1.29.0 is a published stable release containing PR #266, which imports French texts for the setup modes, the card editor's action buttons and messages and the \"strong\" fan speed from https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card/pull/989. 63 English texts still have no French version. The table has no row for it yet."
+    },
+    {
+      "at": "2027-01-01T06:05:20Z",
+      "by": "workflow:c3b551bcd1015413b4e6aec0dc15b270",
+      "text": "This issue is the maintainer's tracker of upstream reports covered by stable releases of this fork. It stays open. Each stable release that covers an upstream report gets a table row and one short comment here.",
+      "evidence": "RELEASING.md step 8 sets the row and the comment. v1.29.0 is a published stable release containing PR #266, which imports French texts for the setup modes, the card editor's action buttons and messages and the \"strong\" fan speed from https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card/pull/989. 63 of 240 English texts still have no French version. Its row is in the table, and no v1.29.0 comment has been posted yet."
     }
   ],
   "flags": [],
@@ -84,6 +90,11 @@
       "at": "2027-01-01T06:03:29Z",
       "by": "workflow:c3b551bcd1015413b4e6aec0dc15b270",
       "action": "claim"
+    },
+    {
+      "at": "2027-01-01T06:05:20Z",
+      "by": "workflow:c3b551bcd1015413b4e6aec0dc15b270",
+      "action": "position"
     }
   ],
   "pending": {
