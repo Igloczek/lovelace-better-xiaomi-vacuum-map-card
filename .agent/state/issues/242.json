@@ -58,6 +58,14 @@
       "by": "workflow:646d2ec1a487b08da324c89bb83b74b0",
       "text": "Dollar sequences such as `$&` must stay literal in filled templates, embedded service data and all localized messages. v1.26.0 does this except for the second value in the calibration warning, so the issue stays open until a stable release fixes that too.",
       "evidence": "The three dollar tests in test/regressions/malformed-dynamic-values.test.ts fail on the parent of commit 1501a131 and pass on the v1.26.0 source. On that same source, a missing calibration attribute named `a$&b` is shown in the warning as `a{1}b`, because src/card/render.ts:214 still uses a string replacement."
+    },
+    {
+      "at": "2027-01-01T02:57:57Z",
+      "by": "workflow:9556d3b2cb86f81d5ee5aece79c5fa89",
+      "text": "Dollar sequences such as `$&` must stay literal in filled templates, embedded service data and all localized messages. v1.28.0 does this everywhere, including the second value in the calibration warning that v1.26.0 missed. The issue stays open until the reporter confirms.",
+      "evidence": "On the v1.28.0 source, test/regressions/malformed-dynamic-values.test.ts (templates, embedded service data, localized messages) and test/regressions/runtime-calibration.test.ts (calibration warning) pass. Putting the old string replacements back makes exactly their five dollar tests fail. The published v1.28.0 card file contains all three corrected replacements.",
+      "newEvidence": "Stable v1.28.0 is out and contains commit f3578916 (#268), which fixes the second value in the calibration warning, the one gap the earlier position named in v1.26.0.",
+      "replaces": "Dollar sequences such as `$&` must stay literal in filled templates, embedded service data and all localized messages. v1.26.0 does this except for the second value in the calibration warning, so the issue stays open until a stable release fixes that too."
     }
   ],
   "flags": [],
@@ -113,6 +121,11 @@
       "at": "2027-01-01T02:56:06Z",
       "by": "workflow:9556d3b2cb86f81d5ee5aece79c5fa89",
       "action": "claim"
+    },
+    {
+      "at": "2027-01-01T02:57:57Z",
+      "by": "workflow:9556d3b2cb86f81d5ee5aece79c5fa89",
+      "action": "position"
     }
   ]
 }
