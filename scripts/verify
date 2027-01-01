@@ -195,6 +195,10 @@ run_fg() {
 visual_image="$(sed -n 's/^ *image: *\(mcr\.microsoft\.com\/playwright:[^ ]*\).*/\1/p' .github/workflows/visual.yml | head -1)"
 visual_playwright="$(sed -n "s/^ *PLAYWRIGHT_VERSION: *'\{0,1\}\([0-9.]*\).*/\1/p" .github/workflows/visual.yml | head -1)"
 shards="${VERIFY_VISUAL_SHARDS:-4}"
+if ! [[ "$shards" =~ ^[1-9][0-9]*$ ]]; then
+    echo "scripts/verify: VERIFY_VISUAL_SHARDS must be a positive number, not '$shards'" >&2
+    exit 2
+fi
 
 # run_shards [playwright arguments]: every shard of the visual suite side by side, each on one
 # worker with its own server port and output directory (scripts/visual-shard.mjs).

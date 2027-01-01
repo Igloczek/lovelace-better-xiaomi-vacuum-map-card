@@ -10,8 +10,8 @@
 // `--test-list`. It then checks Playwright selects exactly that part, so the shards together run
 // every test once. A test with no recorded duration is still run; only the balance is estimated.
 
-import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -93,10 +93,15 @@ function playwright(args, options) {
 }
 
 function list(args) {
-    const output = execFileSync(
+    const listing = spawnSync(
         ...playwright([...args, "--list", "--reporter=json"], { encoding: "utf8", maxBuffer: 1 << 28 }),
     );
-    return listedTests(JSON.parse(output));
+    if (listing.status !== 0) {
+        const errors = listing.stdout.startsWith("{") ? JSON.parse(listing.stdout).errors : [];
+        const detail = errors.map(error => error.message).join("\n") || listing.stderr;
+        throw new Error(`playwright test --list failed:\n${detail}`);
+    }
+    return listedTests(JSON.parse(listing.stdout));
 }
 
 function main([first, ...rest]) {
@@ -129,13 +134,15 @@ function main([first, ...rest]) {
                 `about ${Math.round(shard.seconds / 60)} min by recorded durations`,
         );
         // `--fully-parallel` as before: the split goes by test, not by spec file.
-        const run = spawnSync(...playwright(["--test-list", file, "--fully-parallel", ...rest], { stdio: "inherit" }));
+        const run = spawnSync(
+            ...playwright(["--test-list", file, "--fully-parallel", "--forbid-only", ...rest], { stdio: "inherit" }),
+        );
         return run.status ?? 1;
     } finally {
         rmSync(directory, { recursive: true, force: true });
     }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
     process.exitCode = main(process.argv.slice(2));
 }
