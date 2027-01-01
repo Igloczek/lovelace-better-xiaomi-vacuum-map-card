@@ -1480,6 +1480,61 @@ This card handles following actions:
         action: selection.clear
   ```
 
+## Selection event
+
+Whenever the card's active selection or repeat count changes on a live dashboard (outside the card
+editor), the card element dispatches a bubbling, composed `CustomEvent` named
+`better-xiaomi-vacuum-map-card-selection`. Other cards on the same dashboard can listen for it on
+`window` (or `document`) without sharing helper state across devices or reading private card
+properties.
+
+Each event is a full snapshot of what that card shows now: replace your stored state with it, and
+expect repeats. The card also sends its current selection, even when empty, once when it is ready,
+each time it is attached to the page again, and after a preset switch.
+
+```js
+let sourceCard;
+window.addEventListener("better-xiaomi-vacuum-map-card-selection", (event) => {
+  const card = event.composedPath()[0];
+  const { entity, selection_type, selection } = event.detail;
+  const rooms = entity === myVacuumEntity && selection_type === "ROOM" ? selection : [];
+  // Another map card with nothing selected for us does not replace a card still on the page.
+  if (rooms.length === 0 && card !== sourceCard && sourceCard?.isConnected) return;
+  sourceCard = card;
+  selectedRooms = rooms;
+});
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `entity` | `string \| undefined` | Vacuum entity of the active preset. |
+| `camera` | `string \| undefined` | `map_source.camera` of the active preset (`undefined` for a static `image`). |
+| `preset_index` | `number \| undefined` | Zero-based index of the active preset. |
+| `preset_name` | `string \| undefined` | `preset_name` of the active preset, when configured. |
+| `action_handler_id` | `string \| undefined` | Card's configured `action_handler_id`, when set (for disambiguation or sending `ll-custom` actions such as `selection.clear`). |
+| `selection_type` | `string \| undefined` | Active mode's selection type (e.g. `"ROOM"`, `"MANUAL_RECTANGLE"`, `"PREDEFINED_RECTANGLE"`, `"MANUAL_POINT"`, `"PREDEFINED_POINT"`, `"MANUAL_PATH"`, `"MANUAL_ROTATABLE_RECTANGLE"`). |
+| `selection` | `unknown[]` | Deep-copied, unrepeated, usable selection items. For `"ROOM"`, room IDs in tapped order with the mode's `id_type` applied (excluding stale or unsendable rooms). |
+| `repeats` | `number` | Current repeat count (`>= 1`), reported separately rather than duplicated or appended inside `selection`. |
+
+The shape of `selection` depends on `selection_type`: room ids for `"ROOM"`, `[x1, y1, x2, y2]` items
+for rectangles (`[x1, y1, … x4, y4]` corners for `"MANUAL_ROTATABLE_RECTANGLE"`), `[x, y]` items for
+`"MANUAL_PATH"`, and one flat `[x, y]` for `"MANUAL_POINT"` and `"PREDEFINED_POINT"`.
+
+Notes for listeners:
+
+- Several map cards can show the same vacuum. Read `event.composedPath()[0]` during the event to tell
+  them apart; `event.target` is retargeted across shadow roots.
+- Only the active preset is announced. A new card can start on another preset, so handle events for
+  other entities as in the example instead of returning early.
+- Home Assistant creates a new card, with its default selection (usually empty), after you visit
+  another page or save the dashboard. The new card's first event replaces the old rooms.
+- Nothing is sent when a card is removed. If your card needs the map to be on the page, check
+  `sourceCard?.isConnected` before using the rooms.
+- A listener added after the announcement gets the next change, not the current state.
+- Don't change the map on every event: each change sends another one.
+- Switching presets while something is selected first sends an empty selection for the preset being
+  left, then the state of the new one. Background refreshes that change nothing send nothing.
+
 ## FAQ
 
 - **Make sure to check

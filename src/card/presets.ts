@@ -30,6 +30,7 @@ import {
     rebuildSelection,
     selectionChanged,
     setCurrentMode,
+    setPublicSelectionReady,
     setSelectedModeIndex,
 } from "./selection";
 import { callServiceForReason } from "./run";
@@ -268,6 +269,7 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
 
     // Every call supersedes the generation of an earlier one, whatever preset it was for.
     const generation = nextPresetGeneration(card);
+    setPublicSelectionReady(card, false);
     // Without hass the generators can only answer empty lists and the mode cannot be built (rooms
     // and entity-backed selections read hass); the first hass sets the preset again (`_firstHass`)
     // and does both then, so a mount generates once.
@@ -307,6 +309,7 @@ export function setPresetIndex(card: XiaomiVacuumMapCard, index: number, user = 
                 // The old preset was cleared synchronously. Keep every choice since then, even
                 // an empty selection after deleting the last zone or switching modes twice.
                 if (card.defaultRectanglePending === "preset") card.defaultRectanglePending = true;
+                setPublicSelectionReady(card, true);
                 rebuildSelection(card);
             })
             .catch(error => {

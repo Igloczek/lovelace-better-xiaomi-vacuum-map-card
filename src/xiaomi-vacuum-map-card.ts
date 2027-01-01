@@ -154,7 +154,16 @@ import {
     renderMapFeedback,
     scheduleFloatingFeedback,
 } from "./card/action-feedback";
-import { createContext, drawSelection, getSelection, setCurrentMode, updateSelectables } from "./card/selection";
+import {
+    announcePublicSelection,
+    createContext,
+    drawSelection,
+    emitOwedPublicSelection,
+    getSelection,
+    resetPublicSelection,
+    setCurrentMode,
+    updateSelectables,
+} from "./card/selection";
 import { cardStyles } from "./card/styles";
 import { placeDefaultRectangle } from "./card/zones";
 import { pressable } from "./pressable-directive";
@@ -514,6 +523,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         connectActiveRun(this);
         connectLivePath(this);
         this._updateElements();
+        announcePublicSelection(this);
         // A load that arrived while the card was detached is replayed once the first render has
         // produced the image and canvas elements again.
         if (this.mapImageLoadedWhileDetached) {
@@ -564,6 +574,7 @@ export class XiaomiVacuumMapCard extends LitElement {
             zoomerContent.style.transitionDuration = "0s";
         }
         this._flushMapView();
+        resetPublicSelection(this);
         this.connected = false;
     }
 
@@ -957,6 +968,7 @@ export class XiaomiVacuumMapCard extends LitElement {
         const changed =
             oldHass && this.hass && checkIfEntitiesChanged(this.entitiesToManuallyUpdate, oldHass, this.hass);
         this._updateElements(changed);
+        emitOwedPublicSelection(this);
         updateMapResizeObserver(this);
         // A mode that cleans areas draws them from the vacuum's area mapping; a registry change may
         // have re-mapped them.

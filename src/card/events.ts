@@ -15,7 +15,7 @@ import { getInternalVariables } from "./presets";
 import { getModes } from "./presets";
 import { getRoomsConfig } from "./rooms";
 import { runSelection } from "./run";
-import { setCurrentMode } from "./selection";
+import { selectionChanged, setCurrentMode } from "./selection";
 import { setInternalVariable } from "./presets";
 
 export function isInEditor(card: XiaomiVacuumMapCard): boolean {
@@ -140,17 +140,20 @@ export async function handleLovelaceDomEvent(card: XiaomiVacuumMapCard, e: Event
             case ActionType.REPEATS_DECREMENT:
                 if (currentMode) {
                     card.repeats = ((card.repeats + currentMode.maxRepeats - 2) % currentMode.maxRepeats) + 1;
+                    selectionChanged(card);
                 }
                 break;
             case ActionType.REPEATS_INCREMENT:
                 if (currentMode) {
                     card.repeats = (card.repeats % currentMode.maxRepeats) + 1;
+                    selectionChanged(card);
                 }
                 break;
             case ActionType.REPEATS_SET:
                 // Wraps within 1..max_repeats: 0 is the maximum, past the maximum continues from 1.
                 if (currentMode && wholeNumber(data["value"]) !== undefined) {
                     card.repeats = wrapIndex((wholeNumber(data["value"]) as number) - 1, currentMode.maxRepeats) + 1;
+                    selectionChanged(card);
                 }
                 break;
             case ActionType.SELECTION_CLEAR:

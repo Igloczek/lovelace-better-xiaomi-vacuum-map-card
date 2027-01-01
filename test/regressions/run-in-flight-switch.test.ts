@@ -1,9 +1,9 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { getIconHass } from "../../src/card/active-run";
 import { setPresetIndex } from "../../src/card/presets";
-import { rebuildSelection, setCurrentMode } from "../../src/card/selection";
-import { ACTIVE_ROOM_RUN_STORE_KEY } from "../../src/const";
+import { rebuildSelection, setCurrentMode, type SelectionEventDetail } from "../../src/card/selection";
+import { ACTIVE_ROOM_RUN_STORE_KEY, EVENT_PUBLIC_SELECTION } from "../../src/const";
 import { loadActiveRoomRun, roomRunModeKey, saveActiveRoomRun } from "../../src/model/active-room-run";
 import type { XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import type { CardHandle } from "../harness";
@@ -47,6 +47,17 @@ async function click(card: CardHandle, selector: string): Promise<void> {
 
 const selectedRooms = (card: CardHandle) => card.element.selectedRooms.map(room => String(room.toVacuum()));
 
+let announced: string[] | undefined;
+const recordSelection = (event: Event): void => {
+    announced = (event as CustomEvent<SelectionEventDetail>).detail.selection.map(String);
+};
+
+/** The rooms the card shows, which listeners of the public selection event must know too. */
+function expectRooms(card: CardHandle, rooms: string[]): void {
+    expect(selectedRooms(card)).toEqual(rooms);
+    expect(announced).toEqual(rooms);
+}
+
 function delayService(hass: ReturnType<typeof fixtureHass>): () => void {
     let answer!: () => void;
     vi.mocked(hass.callService).mockImplementation(
@@ -55,7 +66,13 @@ function delayService(hass: ReturnType<typeof fixtureHass>): () => void {
     return () => answer();
 }
 
-afterEach(() => window.localStorage.removeItem(ACTIVE_ROOM_RUN_STORE_KEY));
+beforeEach(() => window.addEventListener(EVENT_PUBLIC_SELECTION, recordSelection));
+
+afterEach(() => {
+    window.removeEventListener(EVENT_PUBLIC_SELECTION, recordSelection);
+    announced = undefined;
+    window.localStorage.removeItem(ACTIVE_ROOM_RUN_STORE_KEY);
+});
 
 it("keeps a selection made in another mode while the call is in flight", async () => {
     useHarnessClock();
@@ -71,7 +88,7 @@ it("keeps a selection made in another mode while the call is in flight", async (
 
     answer();
     await settle(card.element);
-    expect(selectedRooms(card)).toEqual(["1"]);
+    expectRooms(card, ["1"]);
 });
 
 async function switchFloor(card: CardHandle, index: number): Promise<void> {
@@ -127,10 +144,10 @@ it.each([
         if (scenario === "fresh selection in same mode") setCurrentMode(card.element, 0);
         if (scenario === "unchanged after rebuild") rebuildSelection(card.element);
         for (const id of taps) await click(card, `.room-${id}-wrapper .room-outline`);
-        expect(selectedRooms(card)).toEqual([String(taps.at(-1) ?? 0)]);
+        expectRooms(card, [String(taps.at(-1) ?? 0)]);
         answer();
         await settle(card.element);
-        expect(selectedRooms(card)).toEqual(expected);
+        expectRooms(card, expected);
     },
 );
 
@@ -162,7 +179,7 @@ it("shows a templated run only on its original floor and keeps the new floor's s
     expect(hass.callService).not.toHaveBeenCalled();
     await switchFloor(card, 1);
     await click(card, ".room-1-wrapper .room-outline");
-    expect(selectedRooms(card)).toEqual(["1"]);
+    expectRooms(card, ["1"]);
     const changedAt = "2026-11-01T10:00:10.000Z";
     await card.updateHass(withState(hass, settings.entity, { state: "idle", last_changed: changedAt }).hass);
     answer({ result: { rooms: ["0", "2"] } });
@@ -210,10 +227,10 @@ it("keeps rooms picked on a replacement camera in the same preset", async () => 
     await settle(card.element);
     await card.fireMapLoad();
     await click(card, ".room-7-wrapper .room-outline");
-    expect(selectedRooms(card)).toEqual(["7"]);
+    expectRooms(card, ["7"]);
     answer();
     await settle(card.element);
-    expect(selectedRooms(card)).toEqual(["7"]);
+    expectRooms(card, ["7"]);
 });
 
 it.each([
@@ -285,12 +302,12 @@ it("keeps a room picked after a mode round trip while preset controls load", asy
     setCurrentMode(card.element, 0);
     await settle(card.element);
     await click(card, ".room-7-wrapper .room-outline");
-    expect(selectedRooms(card)).toEqual(["7"]);
+    expectRooms(card, ["7"]);
     finish();
     await settle(card.element);
     answer();
     await settle(card.element);
-    expect(selectedRooms(card)).toEqual(["7"]);
+    expectRooms(card, ["7"]);
 });
 
 it("keeps a selection on a new floor of the same camera", async () => {
@@ -307,10 +324,10 @@ it("keeps a selection on a new floor of the same camera", async () => {
     await click(card, ".map-actions-item.main");
     await card.updateHass(withState(hass, camera, { attributes: { ...attributes, map_id: 2 } }).hass);
     await click(card, ".room-1-wrapper .room-outline");
-    expect(selectedRooms(card)).toEqual(["1"]);
+    expectRooms(card, ["1"]);
     answer();
     await settle(card.element);
-    expect(selectedRooms(card)).toEqual(["1"]);
+    expectRooms(card, ["1"]);
 });
 
 it.each([false, true])(
@@ -397,9 +414,9 @@ it("keeps configured script rooms when the camera changes floor during another r
     setCurrentMode(card.element, 1);
     await settle(card.element);
     await click(card, ".room-clean_table-wrapper .room-outline");
-    expect(selectedRooms(card)).toEqual(["clean_table"]);
+    expectRooms(card, ["clean_table"]);
     await card.updateHass(withState(hass, camera, { attributes: { ...attributes, map_id: 2 } }).hass);
     answer();
     await settle(card.element);
-    expect(selectedRooms(card)).toEqual(["clean_table"]);
+    expectRooms(card, ["clean_table"]);
 });

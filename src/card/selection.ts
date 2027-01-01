@@ -2,7 +2,7 @@ import { svg, SVGTemplateResult } from "lit";
 import { forwardHaptic } from "custom-card-helpers";
 import type { PredefinedPointConfig, RoomOutlinesMode } from "../types/types";
 import { PredefinedZoneConfig, VariablesStorage } from "../types/types";
-import { EVENT_SELECTION_CHANGED } from "../const";
+import { EVENT_PUBLIC_SELECTION, EVENT_SELECTION_CHANGED } from "../const";
 import { dispatchEditorEvent } from "./editor-protocol";
 import { ManualRectangle } from "../model/map_objects/manual-rectangle";
 import { Context } from "../model/map_objects/context";
@@ -18,6 +18,7 @@ import { dismissActiveRoomRun, getActiveRunZones } from "./active-run";
 import { getActiveRoomOrder, isActiveRoomRunShownLocked } from "./active-run";
 import { isAreaId } from "../model/room-config";
 import { configuredRoomIds, getAreas, getLiveRoomIds, isRoomIdSendable, modeTargetsAreas } from "./rooms";
+import { getAllAvailablePresets, getAllPresets } from "./presets";
 import { areaOutlinesKey } from "./area-mapping";
 import { buildSelectableRooms } from "./rooms";
 import { placeDefaultRectangle } from "./zones";
@@ -459,9 +460,199 @@ function dropKeptUnavailableRooms(card: XiaomiVacuumMapCard): void {
     }
 }
 
+export interface SelectionEventDetail {
+    readonly entity: string | undefined;
+    readonly camera: string | undefined;
+    readonly preset_index: number | undefined;
+    readonly preset_name: string | undefined;
+    readonly action_handler_id: string | undefined;
+    readonly selection_type: string | undefined;
+    readonly selection: unknown[];
+    readonly repeats: number;
+}
+
+interface PublicSelectionRecord {
+    /** The payload last sent; empty once the card was detached, so the next one is always sent. */
+    readonly key: string;
+    readonly identityKey: string;
+    readonly hasSelection: boolean;
+    readonly clearDetail: SelectionEventDetail;
+}
+
+interface PublicSelectionState {
+    /** The current preset reached its final mode; until then an empty selection says nothing yet. */
+    presetReady: boolean;
+    /** The announcement queued by the latest attach has run; changes before it are part of it. */
+    attachSettled: boolean;
+    /** An empty state was held back; the update that makes the preset available sends it. */
+    owed: boolean;
+    /** Listeners are running; a change they make is sent after all of them heard this event. */
+    dispatching: boolean;
+    last?: PublicSelectionRecord;
+}
+
+const publicSelectionStates = new WeakMap<XiaomiVacuumMapCard, PublicSelectionState>();
+
+function publicSelectionState(card: XiaomiVacuumMapCard): PublicSelectionState {
+    let state = publicSelectionStates.get(card);
+    if (!state) {
+        state = { presetReady: false, attachSettled: false, owed: false, dispatching: false };
+        publicSelectionStates.set(card, state);
+    }
+    return state;
+}
+
+/**
+ * Unrepeated, defensively copied selection items for the public selection event. Unlike
+ * `getSelection`, this never duplicates items under `RepeatsType.REPEAT` or appends the repeat
+ * count under `RepeatsType.INTERNAL` (`repeats` is carried as its own field).
+ */
+function getRawSelection(card: XiaomiVacuumMapCard, mode: MapMode | undefined): unknown[] {
+    if (!mode) return [];
+    let selection: unknown[] = [];
+    switch (mode.selectionType) {
+        case SelectionType.MANUAL_RECTANGLE:
+        case SelectionType.MANUAL_ROTATABLE_RECTANGLE:
+            selection = card.selectedManualRectangles.map(r => [...r.toVacuum(null)]);
+            break;
+        case SelectionType.PREDEFINED_RECTANGLE:
+            selection = card.selectedPredefinedRectangles.flatMap(r => r.toVacuum(null).map(z => [...z]));
+            break;
+        case SelectionType.ROOM:
+            selection = getUsableSelectedRooms(card, mode).map(r => mode.toServiceRoomId(r.toVacuum()));
+            break;
+        case SelectionType.MANUAL_PATH:
+            selection = card.selectedManualPath.toVacuum(null).map(p => [...p]);
+            break;
+        case SelectionType.MANUAL_POINT:
+            selection = card.selectedManualPoint ? [...card.selectedManualPoint.toVacuum(null)] : [];
+            break;
+        case SelectionType.PREDEFINED_POINT:
+            selection = card.selectedPredefinedPoints.flatMap(p => [...p.toVacuum(null)]);
+            break;
+    }
+    return selection;
+}
+
+function buildSelectionEventDetail(card: XiaomiVacuumMapCard): SelectionEventDetail {
+    const preset = card._getCurrentPreset();
+    const mode = card._getCurrentMode();
+    return {
+        entity: preset?.entity,
+        camera: preset?.map_source?.camera,
+        preset_index: card.presetIndex,
+        preset_name: preset?.preset_name,
+        action_handler_id: card.config?.action_handler_id,
+        selection_type: mode ? SelectionType[mode.selectionType] : undefined,
+        selection: getRawSelection(card, mode),
+        repeats: card.repeats,
+    };
+}
+
+function dispatchPublicSelection(card: XiaomiVacuumMapCard, detail: SelectionEventDetail): void {
+    card.dispatchEvent(
+        new CustomEvent<SelectionEventDetail>(EVENT_PUBLIC_SELECTION, {
+            bubbles: true,
+            composed: true,
+            detail,
+        }),
+    );
+}
+
+/**
+ * Sends the public selection event when the card is live (attached, outside the editor, with a
+ * valid config and `hass`) and its state differs from the last one sent, so the last event always
+ * describes what the card shows now. Every attach and every new identity (preset, vacuum, camera)
+ * is announced once, even when empty; leaving an identity with a selection clears it first.
+ */
+export function emitPublicSelection(card: XiaomiVacuumMapCard): void {
+    const state = publicSelectionState(card);
+    if (state.dispatching) return;
+    let detail = nextPublicSelection(card, state);
+    while (detail) {
+        state.dispatching = true;
+        dispatchPublicSelection(card, detail);
+        state.dispatching = false;
+        // A listener may have changed or detached the card.
+        detail = nextPublicSelection(card, state);
+    }
+}
+
+/** Sends the empty state held back by `isPresetSettled` once an update made the preset available. */
+export function emitOwedPublicSelection(card: XiaomiVacuumMapCard): void {
+    if (publicSelectionState(card).owed) emitPublicSelection(card);
+}
+
+/** The event that is due, recorded as sent; undefined when listeners already know the state. */
+function nextPublicSelection(card: XiaomiVacuumMapCard, state: PublicSelectionState): SelectionEventDetail | undefined {
+    if (
+        !card.connected ||
+        !state.attachSettled ||
+        card.isInEditor ||
+        !card.config ||
+        !card.hass ||
+        card.oldConfig ||
+        card.configErrors.length > 0
+    ) {
+        return undefined;
+    }
+    const detail = buildSelectionEventDetail(card);
+    const key = JSON.stringify(detail);
+    const identityKey = JSON.stringify([
+        detail.entity ?? null,
+        detail.camera ?? null,
+        detail.preset_index ?? null,
+        detail.action_handler_id ?? null,
+    ]);
+    const hasSelection = detail.selection.length > 0;
+    const last = state.last;
+    state.owed = false;
+    if (last?.key === key) return undefined;
+    if (last?.hasSelection && last.identityKey !== identityKey) {
+        state.last = undefined;
+        return last.clearDetail;
+    }
+    const announced = !!last?.key && last.identityKey === identityKey;
+    if (!announced && !hasSelection && !isPresetSettled(card, state)) {
+        state.owed = true;
+        return undefined;
+    }
+    state.last = { key, identityKey, hasSelection, clearDetail: { ...detail, selection: [] } };
+    return detail;
+}
+
+/** False while the preset is set up, or when the next update replaces it with an available one. */
+function isPresetSettled(card: XiaomiVacuumMapCard, state: PublicSelectionState): boolean {
+    const preset = card.presetIndex === undefined ? undefined : getAllPresets(card)[card.presetIndex];
+    return state.presetReady && !!preset && getAllAvailablePresets(card).includes(preset);
+}
+
+export function setPublicSelectionReady(card: XiaomiVacuumMapCard, ready: boolean): void {
+    publicSelectionState(card).presetReady = ready;
+}
+
+/**
+ * Queues the announcement of an attach. It is not sent synchronously, so a companion card attached
+ * after this one in the same view is already listening; a detach cancels it.
+ */
+export function announcePublicSelection(card: XiaomiVacuumMapCard): void {
+    card._scheduleDelayedCallback(() => {
+        publicSelectionState(card).attachSettled = true;
+        emitPublicSelection(card);
+    }, 0);
+}
+
+/** After a detach the next attach announces again, and can still clear what was selected before. */
+export function resetPublicSelection(card: XiaomiVacuumMapCard): void {
+    const state = publicSelectionState(card);
+    state.attachSettled = false;
+    if (state.last) state.last = { ...state.last, key: "" };
+}
+
 export function selectionChanged(card: XiaomiVacuumMapCard): void {
     dropKeptUnavailableRooms(card);
     selectionChangedFeedback(card);
+    emitPublicSelection(card);
 
     // Only the editor shows the selection; the card computes it when a run starts.
     if (card.isInEditor) {
