@@ -73,6 +73,14 @@
       "evidence": "The reporter confirmed v1.28.0-alpha.259.1 with their companion card (https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/259#issuecomment-8270888720), using simulated robots and a prototype listener. They reported tapped order on PR #260 for the earlier commit 31fca1d. The alpha tag and the PR #260 head are the same commit (eab7e7d3), and it merges with master (f3578916) without conflicts. On that merge, test/regressions/public-selection-event.test.ts passes (24 of 24); with master's source, 22 of the 24 fail. The latest stable release, v1.27.0, does not contain the event.",
       "newEvidence": "On 2027-01-01 the reporter tested v1.28.0-alpha.259.1 with their companion card: it held exactly the rooms the map showed after History and back, a dashboard save and a preset switch, and \"Nothing I need is missing. Works for me\". This meets the condition the earlier position set for merging PR #260.",
       "replaces": "Accepted: the card gets an always-on public event, better-xiaomi-vacuum-map-card-selection, that tells other cards on the same dashboard what is selected, in tapped order. It is sent on every change including clearing, and the current state is sent once, even when empty, when the card is ready, each time it is attached to the page again and after a preset switch. PR #260 stays unmerged until the reporter confirms test build v1.28.0-alpha.259.1 with their companion card."
+    },
+    {
+      "at": "2027-01-01T02:54:39Z",
+      "by": "workflow:f6dd3120df20ce5ecd4d8e709200b0d2",
+      "text": "Done: the always-on public event better-xiaomi-vacuum-map-card-selection, which tells other cards on the same dashboard what is selected, in tapped order, ships in stable release v1.28.0. It is sent on every change including clearing, and the current state is sent once, even when empty, when the card is ready, each time it is attached to the page again and after a preset switch. The reporter confirmed it on test build v1.28.0-alpha.259.1, so the final comment names v1.28.0 and closes the issue.",
+      "evidence": "The reporter confirmed v1.28.0-alpha.259.1 with their companion card, using simulated robots and a prototype listener (https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/259#issuecomment-8270888720); they reported tapped order on PR #260 for the earlier commit 31fca1d. Stable v1.28.0 contains the merge of PR #260 (6ef19d58), and its published card file contains the event. Its src/ differs from the confirmed build by one unrelated line, the calibration warning fix (#268). test/regressions/public-selection-event.test.ts passes on source identical to v1.28.0 (24 of 24). The event is documented in docs/configuration.md#selection-event at v1.28.0.",
+      "newEvidence": "PR #260 was merged as 6ef19d58, and stable release v1.28.0, published 2027-01-01T02:50:23Z, contains it. The earlier position held the final comment for that release.",
+      "replaces": "Accepted and confirmed: the card gets an always-on public event, better-xiaomi-vacuum-map-card-selection, that tells other cards on the same dashboard what is selected, in tapped order. It is sent on every change including clearing, and the current state is sent once, even when empty, when the card is ready, each time it is attached to the page again and after a preset switch. The reporter confirmed test build v1.28.0-alpha.259.1, so PR #260 can merge and ship in a stable release, provided its shipped code stays as confirmed apart from a conflict-free merge of master. The final comment waits for that release."
     }
   ],
   "flags": [],
@@ -154,6 +162,11 @@
       "at": "2027-01-01T02:52:55Z",
       "by": "workflow:f6dd3120df20ce5ecd4d8e709200b0d2",
       "action": "claim"
+    },
+    {
+      "at": "2027-01-01T02:54:39Z",
+      "by": "workflow:f6dd3120df20ce5ecd4d8e709200b0d2",
+      "action": "position"
     }
   ],
   "pending": {
