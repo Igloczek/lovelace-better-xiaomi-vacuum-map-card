@@ -18,11 +18,13 @@
     {
       "id": "original",
       "summary": "Rooms selected on the map card stay private to the card, so another card on the same dashboard (such as an integration card's start dialog) cannot use them without making the user pick the same rooms a second time. Reporter asks for a supported way for other dashboard cards to know when the selection changes or is cleared (proposing a bubbling, composed CustomEvent carrying entity, camera, selection type, and selected IDs in tapped order, and offering to open a PR once the API is decided).",
-      "status": "fix-in-build",
+      "status": "reporter-confirmed",
       "evidence": {
-        "at": "2026-12-31T23:50:31Z",
-        "by": "Build #259",
-        "version": "v1.28.0-alpha.259.1"
+        "at": "2027-01-01T02:17:04Z",
+        "by": "johnnyh1975",
+        "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/259#issuecomment-8270888720",
+        "quote": "Nothing I need is missing. Works for me, thank you for taking this up so thoroughly!",
+        "commentAt": "2027-01-01T02:13:45Z"
       },
       "log": [
         {
@@ -36,6 +38,14 @@
           "at": "2026-12-31T23:50:31Z",
           "by": "Build #259",
           "version": "v1.28.0-alpha.259.1"
+        },
+        {
+          "status": "reporter-confirmed",
+          "at": "2027-01-01T02:17:04Z",
+          "by": "johnnyh1975",
+          "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/259#issuecomment-8270888720",
+          "quote": "Nothing I need is missing. Works for me, thank you for taking this up so thoroughly!",
+          "commentAt": "2027-01-01T02:13:45Z"
         }
       ]
     }
@@ -128,6 +138,11 @@
       "at": "2027-01-01T02:16:45Z",
       "by": "workflow:ad2c62ced76e53ea16a2ea9fbe3fe821",
       "action": "position"
+    },
+    {
+      "at": "2027-01-01T02:17:05Z",
+      "by": "workflow:ad2c62ced76e53ea16a2ea9fbe3fe821/agent",
+      "action": "item set original"
     }
   ],
   "pending": {
