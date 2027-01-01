@@ -187,6 +187,11 @@
       "at": "2027-01-01T09:07:36Z",
       "by": "workflow:9a827f73d5eeb26d4798ce62e995ffd1",
       "action": "position"
+    },
+    {
+      "at": "2027-01-01T09:08:11Z",
+      "by": "workflow:9a827f73d5eeb26d4798ce62e995ffd1",
+      "action": "final mode"
     }
   ],
   "pending": {
@@ -201,5 +206,8 @@
     "by": "Chief of staff",
     "evidence": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/53#issuecomment-8220679868",
     "reporterWas": "Igloczek"
+  },
+  "finalMode": {
+    "close": true
   }
 }
