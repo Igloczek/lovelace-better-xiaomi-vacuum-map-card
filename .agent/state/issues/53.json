@@ -18,11 +18,13 @@
     {
       "id": "original",
       "summary": "On vacuum_platform: Roborock (core integration) the generated config has no status or battery tile, because battery_level/status are no longer vacuum attributes (upstream #908, #906, #946); needs a scrubbed entity-registry dump and status strings to write the tile regexes and status mapping against",
-      "status": "test-passing",
+      "status": "reporter-confirmed",
       "evidence": {
-        "at": "2026-12-31T20:03:06Z",
-        "by": "Build #53",
-        "test": "test/regressions/roborock-core-tiles.test.ts (PR #263)"
+        "at": "2027-01-01T09:05:00Z",
+        "by": "cataseven",
+        "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/53#issuecomment-8267312764",
+        "quote": "From my side this issue is solved.",
+        "commentAt": "2026-12-31T22:48:04Z"
       },
       "log": [
         {
@@ -30,6 +32,14 @@
           "at": "2026-12-31T20:03:06Z",
           "by": "Build #53",
           "test": "test/regressions/roborock-core-tiles.test.ts (PR #263)"
+        },
+        {
+          "status": "reporter-confirmed",
+          "at": "2027-01-01T09:05:00Z",
+          "by": "cataseven",
+          "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/53#issuecomment-8267312764",
+          "quote": "From my side this issue is solved.",
+          "commentAt": "2026-12-31T22:48:04Z"
         }
       ],
       "commit": "108a8424f3ec57858dc1814847e29d9b6fa22350"
@@ -156,6 +166,11 @@
       "at": "2027-01-01T09:04:54Z",
       "by": "Chief of staff",
       "action": "tester cataseven (https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/53#issuecomment-8220679868)"
+    },
+    {
+      "at": "2027-01-01T09:05:06Z",
+      "by": "Chief of staff",
+      "action": "item set original"
     }
   ],
   "pending": {
