@@ -101,7 +101,8 @@
     "at": "2027-01-01T02:55:14Z",
     "reason": "completed",
     "comment": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/259#issuecomment-8271566311",
-    "release": "v1.28.0"
+    "release": "v1.28.0",
+    "githubClosedAt": "2027-01-01T02:55:14Z"
   },
   "history": [
     {
@@ -193,6 +194,11 @@
       "at": "2027-01-01T02:55:17Z",
       "by": "workflow:f6dd3120df20ce5ecd4d8e709200b0d2",
       "action": "final"
+    },
+    {
+      "at": "2027-01-01T02:55:20Z",
+      "by": "workflow:f6dd3120df20ce5ecd4d8e709200b0d2",
+      "action": "closed at"
     }
   ],
   "pending": {
