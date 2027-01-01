@@ -312,22 +312,25 @@ function scrubString(s, tally) {
     const secret = scrubSecrets(s);
     let out = secret.text;
     for (const [k, n] of Object.entries(secret.hits)) tally[k] = (tally[k] ?? 0) + n;
+    // Before the patterns below: they would take an IPv4 ending or a MAC-like part out of an address.
+    out = out.replace(IPV6_CANDIDATE, (chunk, offset, whole) => {
+        // The last part may be a port or the colon of `<address>: timed out`.
+        const address = isIPv6(chunk) ? chunk : chunk.replace(/:[^:]*$/, "");
+        if (!isLikelyIPv6(address) || isTemplateSlice(address, whole.slice(0, offset))) return chunk;
+        tally.ipv6 = (tally.ipv6 ?? 0) + 1;
+        return `<ip>${chunk.slice(address.length)}`;
+    });
     for (const [name, re, repl] of PERSONAL_PATTERNS) {
         out = out.replace(re, (...args) => {
             tally[name] = (tally[name] ?? 0) + 1;
             return repl.replace("$1", args[1] ?? "");
         });
     }
-    return out.replace(IPV6_CANDIDATE, (chunk, offset, whole) => {
-        const address = chunk.replace(/(?<!:):$|(?<=::):$/, "");
-        if (!isLikelyIPv6(address) || isTemplateSlice(address, whole.slice(0, offset))) return chunk;
-        tally.ipv6 = (tally.ipv6 ?? 0) + 1;
-        return `<ip>${chunk.slice(address.length)}`;
-    });
+    return out;
 }
 
 const IPV6_CANDIDATE =
-    /(?<![0-9A-Za-z])(?:[0-9A-Fa-f]{1,4}(?=:[0-9A-Fa-f]{0,4}:)|:(?=:))(?::[0-9A-Fa-f]{0,4}){1,8}(?![0-9A-Za-z])/g;
+    /(?<![0-9A-Za-z])(?:[0-9A-Fa-f]{1,4}(?=:[0-9A-Fa-f]{0,4}:)|:(?=:))(?::[0-9A-Fa-f]{0,4}){1,8}(?:(?:\.\d{1,3}){3})?(?![0-9A-Za-z])/g;
 
 // `{{ x[100::2] }}`: at most three numbers in a subscript, inside an open template expression.
 function isTemplateSlice(text, before) {
