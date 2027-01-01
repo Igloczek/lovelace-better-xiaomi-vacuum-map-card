@@ -137,6 +137,17 @@
       "at": "2027-01-01T02:58:11Z",
       "by": "workflow:9556d3b2cb86f81d5ee5aece79c5fa89/agent",
       "action": "item set original"
+    },
+    {
+      "at": "2027-01-01T02:58:30Z",
+      "by": "workflow:9556d3b2cb86f81d5ee5aece79c5fa89",
+      "action": "about to post fixed-in"
     }
-  ]
+  ],
+  "pending": {
+    "9556d3b2cb86f81d5ee5aece79c5fa89:fixed-in": {
+      "hash": "c81bed7632d8902d",
+      "at": "2027-01-01T02:58:28Z"
+    }
+  }
 }
