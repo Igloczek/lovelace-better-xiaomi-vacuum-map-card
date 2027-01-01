@@ -187,6 +187,13 @@ function read(): LivePathStorage {
     }
 }
 
+/** The latest time a `Date` can hold (ECMAScript); `toISOString` throws past it. */
+const MAX_TIME = 8.64e15;
+
+function isTime(value: unknown): value is number {
+    return typeof value === "number" && value >= 0 && value <= MAX_TIME;
+}
+
 function isTrack(value: unknown): value is LivePathTrack {
     const track = value as LivePathTrack | undefined;
     return (
@@ -196,16 +203,15 @@ function isTrack(value: unknown): value is LivePathTrack {
         (track.vacuumState === undefined || typeof track.vacuumState === "string") &&
         (track.pending === undefined ||
             (!!track.pending &&
-                Number.isFinite(track.pending.start) &&
-                Number.isFinite(track.pending.end) &&
-                track.pending.start >= 0 &&
+                isTime(track.pending.start) &&
+                isTime(track.pending.end) &&
                 track.pending.start < track.pending.end &&
                 (track.pending.legacy === undefined || typeof track.pending.legacy === "boolean") &&
                 Array.isArray(track.pending.samples) &&
                 track.pending.samples.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)))) &&
-        (track.positionAt === undefined || (Number.isFinite(track.positionAt) && track.positionAt >= 0)) &&
-        (track.lastRunEnd === undefined || (Number.isFinite(track.lastRunEnd) && track.lastRunEnd >= 0)) &&
-        (track.seenAt === undefined || (Number.isFinite(track.seenAt) && track.seenAt >= 0))
+        (track.positionAt === undefined || isTime(track.positionAt)) &&
+        (track.lastRunEnd === undefined || isTime(track.lastRunEnd)) &&
+        (track.seenAt === undefined || isTime(track.seenAt))
     );
 }
 

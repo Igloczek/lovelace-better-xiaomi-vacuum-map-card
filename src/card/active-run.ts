@@ -35,13 +35,19 @@ export function getRoomRunModeKey(mode: MapMode): string {
     return key;
 }
 
+interface ShownMap {
+    camera: string | undefined;
+    map: string;
+    mapId: string | undefined;
+}
+
 /**
  * The map the current preset shows: its source (camera entity, else image URL), and the map id the
  * camera reports, if any. Only the source is configuration; presets and cards showing the same
  * camera show the same map, so they share its run, and a camera that switches between the maps of
  * a multi-map vacuum tells them apart by its map id attribute.
  */
-export function getShownMap(card: XiaomiVacuumMapCard) {
+export function getShownMap(card: XiaomiVacuumMapCard): ShownMap {
     const source = card._getCurrentPreset()?.map_source;
     const camera = source?.camera;
     return {
