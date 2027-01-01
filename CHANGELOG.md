@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.28.0
+
+### Added
+
+- Other cards on the same dashboard can follow what is selected on the map, such as a start dialog
+  that opens with the rooms you already picked. The card sends a
+  `better-xiaomi-vacuum-map-card-selection` event with the vacuum, the preset, the selected rooms in
+  the order you tapped them and the number of repeats. See
+  [Selection event](docs/configuration.md#selection-event). Thanks to johnnyh1975.
+
+### Fixed
+
+- A calibration warning that contains a dollar sign, such as `$&`, shows it as written.
+
 ## 1.27.0
 
 ### Added
