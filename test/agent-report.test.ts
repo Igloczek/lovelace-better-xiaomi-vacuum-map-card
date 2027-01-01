@@ -1,5 +1,10 @@
+import { execFile } from "node:child_process";
 import fs from "node:fs";
+import { createServer, type IncomingHttpHeaders } from "node:http";
+import type { AddressInfo } from "node:net";
+import os from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import {
     buildReport,
@@ -185,6 +190,34 @@ describe("agent report collection", () => {
         expect(raw.system_log).toEqual({ __error: "unknown command" });
     });
 
+    it("never sends the Home Assistant token to the host that serves the card", async ({ onTestFinished }) => {
+        const requests: IncomingHttpHeaders[] = [];
+        const cdn = createServer((request, response) => {
+            requests.push(request.headers);
+            response.end('var v="v1.25.0"');
+        });
+        await new Promise<void>(resolve => cdn.listen(0, "127.0.0.1", resolve));
+        const directory = fs.mkdtempSync(path.join(os.tmpdir(), "agent-report-"));
+        onTestFinished(() => {
+            cdn.close();
+            fs.rmSync(directory, { recursive: true });
+        });
+        const { port } = cdn.address() as AddressInfo;
+        const snapshot = path.join(directory, "raw.json");
+        const resources = [{ url: `http://127.0.0.1:${port}/xiaomi-vacuum-map-card.js`, type: "module" }];
+        fs.writeFileSync(snapshot, JSON.stringify({ ...rawSnapshot(), resources }));
+
+        const { stdout } = await promisify(execFile)(
+            process.execPath,
+            [path.resolve("scripts/agent-report/cli.mjs"), "collect", "--raw", snapshot],
+            { env: { ...process.env, HA_URL: "http://ha.invalid:8123", HA_TOKEN: JWT } },
+        );
+
+        expect(JSON.parse(stdout).card.version).toBe("v1.25.0");
+        expect(requests).toHaveLength(1);
+        expect(JSON.stringify(requests)).not.toContain(JWT);
+    });
+
     it("reads the card version from the bundle", () => {
         expect(cardVersionFromBundle('var a="v1.0.1",b=1')).toBe("v1.0.1");
         expect(cardVersionFromBundle("nothing")).toBeNull();
@@ -226,6 +259,121 @@ describe("agent report redaction", () => {
         }
         expect(report.states["vacuum.vacuum"].attributes.friendly_name).toBe("<friendly name>");
         expect(report.camera_attributes.entity_picture).toBe("/api/image_proxy/image.map?<redacted>");
+    });
+
+    function withSensors(sensors: Record<string, unknown>[]) {
+        const raw = rawSnapshot();
+        for (const { state, ...entry } of sensors) {
+            raw.states.push({ entity_id: entry.entity_id, state, attributes: {} } as never);
+            raw.entity_registry.push({ unique_id: "x", platform: "roborock", device_id: "dev123", ...entry } as never);
+        }
+        return raw;
+    }
+
+    it.each([
+        { entity_id: "sensor.bartek_roborock_a", translation_key: "wifi_ssid" },
+        { entity_id: "sensor.bartek_roborock_a", translation_key: "serial_number" },
+        { entity_id: "sensor.bartek_roborock_a", original_name: "SSID" },
+        { entity_id: "sensor.bartek_roborock_ssid_2" },
+        { entity_id: "sensor.bartek_roborock_wifi_name" },
+        { entity_id: "sensor.bartek_roborock_network_name" },
+        { entity_id: "sensor.bartek_roborock_serialnumber" },
+        { entity_id: "sensor.bartek_roborock_hostname" },
+        { entity_id: "sensor.bartek_roborock_a", original_name: "Wi-Fi name" },
+        { entity_id: "sensor.bartek_roborock_a", original_name: "Serial No" },
+    ])("removes the value of a sensor that holds a network name, a host or a serial: %o", entry => {
+        expect(JSON.stringify(buildReport(withSensors([{ ...entry, state: "PrivateValue" }])))).not.toContain(
+            "PrivateValue",
+        );
+    });
+
+    it("keeps the state of other entities on a device named like a private value", () => {
+        const text = JSON.stringify(
+            buildReport(
+                withSensors([
+                    { entity_id: "vacuum.mac", state: "kept-vacuum" },
+                    { entity_id: "sensor.mac_battery", state: "kept-battery" },
+                    { entity_id: "sensor.sn_robot_description", state: "kept-description" },
+                ]),
+            ),
+        );
+        for (const kept of ["kept-vacuum", "kept-battery", "kept-description"]) expect(text).toContain(kept);
+    });
+
+    function reportedLog(message: string): string {
+        const raw = rawSnapshot();
+        raw.system_log = [{ level: "ERROR", name: "vacuum", message: [message], source: ["v.py", 1], count: 1 }];
+        return buildReport(raw).logs.ha[0].message[0];
+    }
+
+    const HEX_TOKEN = "0123456789abcdef".repeat(2);
+
+    it.each([
+        [`token ${HEX_TOKEN} refused`, "token <redacted-token> refused"],
+        [`token_${HEX_TOKEN} refused`, "token_<redacted-token> refused"],
+        ["refused by fe80::1ff:fe23:4567:890a at 10:20:30", "refused by <ip> at 10:20:30"],
+        ["connect to 2001:db8::1: timed out", "connect to <ip>: timed out"],
+        ["addr:fe80::1 lost", "addr:<ip> lost"],
+        ["[2001:db8:0:0:0:0:0:1]:8123", "[<ip>]:8123"],
+        ["http://[2001:db8::1]:8123/ failed", "http://[<ip>]:8123/ failed"],
+        ["peer[fe80::1] lost", "peer[<ip>] lost"],
+        ["peer[2001:1234::5678] lost", "peer[<ip>] lost"],
+        ["peer[2001::5678] lost", "peer[<ip>] lost"],
+        ["{{ x[100::2] }} failed for peer[2001::5678]", "{{ x[100::2] }} failed for peer[<ip>]"],
+        ["from fdab::beef lost", "from <ip> lost"],
+        ["from 2001:db8:1:2:3:4:192.168.7.9 lost", "from <ip> lost"],
+        ["from ::ffff:192.168.7.9 lost", "from <ip> lost"],
+        ["to 2001:db8:1:2:3:4:5:6:8123 lost", "to <ip>:8123 lost"],
+        ["to 2001:db8:1:2:3:4:5:6:51820: lost", "to <ip>:51820: lost"],
+        ["on fe80::1%eth0 and fe80::1/64", "on <ip>%eth0 and <ip>/64"],
+        ["from fe80:0:ac:aa:ed:dc:cf:bd lost", "from <ip> lost"],
+        ["192.168.7.9:8123 and 11:22:33:44:55:66 at 10:20:30.123", "<ip>:8123 and <mac> at 10:20:30.123"],
+        ["route 2001:db8:1:: lost", "route <ip> lost"],
+        ["route 2001:db8:1::: lost", "route <ip>: lost"],
+        ["from ::ffff:c0a8:117 port 1", "from <ip> port 1"],
+        ["addr:::ffff:c0a8:117 lost", "addr:<ip> lost"],
+        ["from fdab:abcd:abcd::beef: lost", "from <ip>: lost"],
+    ])("removes tokens and IPv6 addresses from logs: %s", (message, expected) => {
+        expect(reportedLog(message)).toBe(expected);
+    });
+
+    it.each([
+        "ha-card::before { top: 0 }",
+        "ha-card::after {}",
+        "{{ x[::2] }}",
+        "{{ x[::-1] }}",
+        "{{ x[100::2] }}",
+        "{{ x[100::-1] }}",
+        "{% set y = x[100::2] %}",
+        "{{ (x | list)[ 100::2 ] }}",
+        "d::bef",
+        "std::vector",
+    ])("keeps styles and templates as written: %s", text => {
+        const raw = rawSnapshot();
+        Object.assign(raw.cards[0].config, { card_mod: { style: text } });
+        expect(buildReport(raw).card_config.card_mod.style).toBe(text);
+    });
+
+    it("stays fast on a long run of hex digits", () => {
+        const payload = "ab12".repeat(50_000);
+        const start = performance.now();
+        reportedLog(`${payload}:${payload}`);
+        reportedLog(":".repeat(200_000));
+        reportedLog("a:".repeat(100_000));
+        expect(performance.now() - start).toBeLessThan(1000);
+    });
+
+    it("aliases a device id in a list and hides the host of the card's resource", () => {
+        const raw = rawSnapshot();
+        const deviceId = "fedcba9876543210".repeat(2);
+        const parsed = JSON.parse(JSON.stringify(raw).replaceAll("dev123", deviceId));
+        parsed.cards[0].config.target = { device_id: [deviceId] };
+        parsed.resources = [{ url: "https://user:pw@my.home.example/local/better/xiaomi-vacuum-map-card.js?v=1" }];
+
+        const report = buildReport(parsed);
+
+        expect(report.card_config.target.device_id).toEqual(["device_1"]);
+        expect(report.card.resource_url).toBe("https://<host>/local/better/xiaomi-vacuum-map-card.js?v=1");
     });
 
     it("aliases entity ids consistently across config, states and registry", () => {
