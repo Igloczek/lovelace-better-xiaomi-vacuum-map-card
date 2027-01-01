@@ -377,6 +377,11 @@ describe("the reason the warning gives", () => {
         expect(reason(card)).toBe(`${SENSOR} has no attribute points`);
     });
 
+    it.each(["a$&b", "a$$b"])("names the missing attribute %s literally", async attribute => {
+        const card = await expectInvalid(config({ entity: SENSOR, attribute }), hassWith(SENSOR, "ok"));
+        expect(reason(card)).toBe(`${SENSOR} has no attribute ${attribute}`);
+    });
+
     it("names a camera that publishes no calibration points", async () => {
         const camera = fixture.camera.entity_id;
         const { calibration_points: _points, ...attributes } = fixture.camera.attributes;

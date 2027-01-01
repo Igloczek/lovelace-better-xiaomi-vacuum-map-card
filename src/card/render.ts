@@ -211,7 +211,7 @@ export function showInvalidCalibrationWarning(card: XiaomiVacuumMapCard): Templa
 
 function describeCalibrationProblem(card: XiaomiVacuumMapCard, problem: CalibrationProblem): string {
     const text = (key: string, first: string | number = "", second: string | number = ""): string =>
-        card._localize([`validation.calibration.${key}`, "{0}", `${first}`]).replace("{1}", `${second}`);
+        card._localize([`validation.calibration.${key}`, "{0}", `${first}`]).replace("{1}", () => `${second}`);
     switch (problem.reason) {
         case "no_value":
             if (problem.missing) return text("not_found", problem.entity);
